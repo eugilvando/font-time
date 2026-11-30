@@ -16,9 +16,9 @@ O Font Time é um gerenciador de fontes para quem guarda muitas famílias tipogr
 | macOS · Apple Silicon e Intel | [Instalador universal (.dmg)](https://github.com/eugilvando/font-time/releases/download/v0.6.0/font-time_0.6.0_macos-universal.dmg) | Abra a imagem e arraste o Font Time para Aplicativos. |
 | Ubuntu 24.04 LTS · AMD64/x86-64 | [Pacote Debian (.deb)](https://github.com/eugilvando/font-time/releases/download/v0.6.0/font-time_0.6.0_ubuntu-24.04_amd64.deb) | Na pasta do download, execute `sudo apt install ./font-time_0.6.0_ubuntu-24.04_amd64.deb`. |
 
-No Windows, o teste de atualização da 0.4.1 para a 0.5.0 confirmou a preservação da pasta monitorada, do idioma, dos favoritos e das coleções. O app instalado indexou a fonte de teste e a manteve inativa.
+No Windows, o teste de atualização da 0.5.0 para a 0.6.0 confirmou a preservação da pasta monitorada, do idioma, dos favoritos e das coleções. O app instalado indexou a fonte de teste e a manteve inativa.
 
-**macOS e Ubuntu são edições experimentais.** A instalação, a primeira abertura e a indexação de uma fonte foram testadas no macOS Intel e no Ubuntu 24.04. O pacote universal contém executáveis para Intel e Apple Silicon. O teste em hardware Apple Silicon e a notarização da Apple seguem pendentes.
+**macOS e Ubuntu são edições experimentais.** Na versão 0.6.0, a instalação, a primeira abertura e a indexação de uma fonte foram testadas no macOS Intel e no Ubuntu 24.04. O pacote universal contém executáveis para Intel e Apple Silicon. O teste em hardware Apple Silicon e a notarização da Apple seguem pendentes.
 
 Os arquivos SHA-256 para conferir os downloads e as novidades de cada versão ficam na [página de releases](https://github.com/eugilvando/font-time/releases).
 
@@ -27,7 +27,8 @@ Os arquivos SHA-256 para conferir os downloads e as novidades de cada versão fi
 1. Na barra lateral, clique em **Adicionar pasta** e selecione a pasta principal das fontes. Para usar o OneDrive, escolha a pasta sincronizada no computador e mantenha disponíveis localmente os arquivos que quiser visualizar ou ativar.
 2. Expanda **Pastas** para navegar pelas subpastas encontradas. Digite uma frase no campo **Digite um texto** para ver a mesma amostra em várias famílias.
 3. Clique no círculo ao lado de uma família para ativá-la. O indicador verde mostra que ela está ativa. A seção **Ativas** reúne as famílias disponíveis para uso.
-4. Quando terminar o projeto, desative as fontes que já não usa. Por padrão, as fontes ativadas pelo Font Time continuam disponíveis ao fechar o aplicativo. Você pode mudar esse comportamento em **Configurações**.
+4. Para incluir novas fontes, escolha a pasta principal em **Configurações** e arraste os arquivos para a janela. Eles são copiados para essa pasta e continuam inativos até você ativá-los. Sem uma pasta principal definida, vão para a biblioteca interna do Font Time.
+5. Quando terminar o projeto, desative as fontes que já não usa. Por padrão, as fontes ativadas pelo Font Time continuam disponíveis ao fechar o aplicativo. Você pode mudar esse comportamento em **Configurações**.
 
 ## Funcionalidades
 
@@ -35,17 +36,19 @@ Os arquivos SHA-256 para conferir os downloads e as novidades de cada versão fi
 | --- | --- |
 | Biblioteca e pastas monitoradas | Navegar por subpastas, acompanhar alterações e localizar fontes nos formatos TTF, OTF, TTC e OTC. |
 | Busca e filtros | Pesquisar por nome e consultar todas, recentes, favoritas, ativas ou inativas. As categorias tipográficas abrangem toda a biblioteca. |
+| Importar arrastando | Soltar arquivos TTF, OTF, TTC e OTC na janela para copiá-los à pasta principal, sem ativar. |
+| Seleção e menu de contexto | Selecionar intervalos com Shift+clique e usar o botão direito para ativar, desativar, favoritar, organizar ou mostrar o arquivo no Explorador. |
 | Prévia em lista ou grade | Escolher o texto e o tamanho da amostra. A lista ajuda a avaliar uma frase inteira, e a grade facilita reconhecer o desenho das letras. |
-| Amostras e comparação | Abrir uma família para explorar seus estilos e comparar até quatro famílias lado a lado. |
+| Amostras e comparação | Abrir uma família para explorar estilos, licenças, cascata, glifos e detalhes, e comparar até quatro famílias lado a lado. |
 | Favoritas e coleções | Marcar famílias para reencontrá-las e reunir escolhas por projeto. |
 | Google Fonts | Explorar o catálogo e baixar famílias pelo aplicativo. |
-| Aparência e idioma | Escolher tema claro, escuro ou do sistema e usar a interface em português do Brasil, inglês ou espanhol. |
+| Aparência e idioma | Escolher tema claro, escuro ou do sistema, ajustar a escala e usar a interface em português do Brasil, inglês ou espanhol, com a fonte do sistema. |
 
 ## Novidades da versão 0.6.0
 
 - Ícone novo em cor sólida e interface com a fonte do sistema, com nomes de fonte maiores.
 - **Shift+clique** seleciona um intervalo. O menu do botão direito marca favoritas e mostra o arquivo no Explorador.
-- Arraste fontes para a janela para copiá-las à pasta principal da coleção. Elas continuam inativas até você ativar.
+- Arraste fontes para a janela para copiá-las à pasta principal da coleção. O aviso mostra o destino, e elas continuam inativas até você ativar.
 - A lista se atualiza quando você volta à janela, e as mensagens de erro seguem o idioma do aplicativo.
 
 ## Recursos da versão 0.5.0
@@ -71,7 +74,7 @@ Os arquivos SHA-256 para conferir os downloads e as novidades de cada versão fi
 
 ### Filtros e ficha da fonte na 0.5.0
 
-Capturas da interface em português com uma biblioteca de demonstração.
+Capturas da interface em português com uma biblioteca de demonstração, anteriores ao ícone e à tipografia da versão 0.6.0.
 
 ![Painel de filtros com categoria e estado selecionados](docs/font-time-filtros-050.png)
 
@@ -100,7 +103,7 @@ npm ci
 npm run dev
 ~~~
 
-Use `npm run build` para gerar `src-tauri/target/release/font-time.exe`. O comando `npm run instalador` gera o instalador para Windows.
+Use `npm test` para os testes da interface e `cargo test --manifest-path src-tauri/Cargo.toml --locked` para os testes em Rust. Use `npm run build` para gerar `src-tauri/target/release/font-time.exe`. O comando `npm run instalador` gera o instalador para Windows.
 
 Os dados do Font Time ficam em `%APPDATA%\com.eugilvando.fonttime`. O instalador Windows da versão 0.4.1 incorpora a chave pública do projeto para conferir a assinatura das próximas atualizações. Quem usa a versão 0.3.3 atualiza manualmente uma vez.
 
