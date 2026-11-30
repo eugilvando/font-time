@@ -4,7 +4,7 @@
   //
   // opciones: [{ valor, etiqueta?, icono?, titulo? }]
   // ancho: px de cada opción (si no, el de la más ancha); alto: px de cada opción.
-  let { opciones, valor, onelegir, ancho = null, alto = 26, relleno = 14, fuente = "600 12px", etiqueta = "" } = $props();
+  let { opciones, valor, onelegir, ancho = null, alto = 26, relleno = 14, fuente = "600 var(--fs-small)", etiqueta = "" } = $props();
 
   const indice = $derived(Math.max(0, opciones.findIndex((o) => o.valor === valor)));
   const n = $derived(opciones.length);

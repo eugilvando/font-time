@@ -1,8 +1,9 @@
 <script>
   import { tick } from "svelte";
   import { t } from "../lib/i18n.svelte.js";
-  import { ajustes } from "../lib/ajustes.svelte.js";
-  import { llamar, actualizarFuentes } from "../lib/fuentes.svelte.js";
+  import { ajustes, esWindows } from "../lib/ajustes.svelte.js";
+  import { llamar, actualizarFuentes, mostrarEnExplorador } from "../lib/fuentes.svelte.js";
+  import { biblioteca, alternarFavorita, aFavoritas } from "../lib/biblioteca.svelte.js";
   import { configurar, grupoDe } from "../lib/organizacion.svelte.js";
   import { avisar } from "../lib/avisos.svelte.js";
   import CampoGrupo from "./CampoGrupo.svelte";
@@ -16,6 +17,13 @@
   const encender=$derived(editables.filter(f=>!f.activa));
   const apagar=$derived(editables.filter(f=>f.activa));
   const clave=f=>f.claveVista||f.nombre;
+  const todasFavoritas=$derived(familias.length>0 && familias.every(n=>biblioteca.favoritas.includes(n)));
+  const ruta=$derived(foco?.estiloVista?.archivo || foco?.archivo);
+  function favoritas() {
+    menu.hidePopover();
+    if(todasFavoritas) for(const n of familias) alternarFavorita(n);
+    else aFavoritas(familias);
+  }
   const args=()=>({familias:filas.filter(f=>!f.estiloVista).map(f=>f.nombre),estilos:filas.filter(f=>f.estiloVista).map(f=>({
     familia:f.nombre,nombre:f.estiloVista.nombre,peso:f.estiloVista.peso,cursiva:f.estiloVista.cursiva
   }))});
@@ -74,6 +82,8 @@
   <button role="menuitem" disabled={!apagar.length} onclick={()=>alternar(apagar,false)}>{t("ctx.deactivate",{n:apagar.length})}</button>
   <hr/>
   <button role="menuitem" onclick={()=>{menu.hidePopover();onabrir(foco);}}>{t("ctx.view")}</button>
+  <button role="menuitem" onclick={favoritas}>{t(todasFavoritas?"fav.quitar":"fav.poner")}{familias.length>1?` (${familias.length})`:""}</button>
+  <button role="menuitem" disabled={!ruta} onclick={()=>{menu.hidePopover();mostrarEnExplorador(ruta);}}>{t(esWindows?"ruta.mostrar":"ruta.mostrarOtro")}</button>
   <button role="menuitem" onclick={()=>gestionar("tags")}>{t("ctx.tags")}</button>
   <button role="menuitem" onclick={()=>gestionar("group")}>{t("org.editGroup")}</button>
   <hr/>
@@ -107,7 +117,7 @@
   hr {border:0;border-top:1px solid var(--line2);margin:4px;}
   dialog {padding:20px;width:min(450px,85%);max-height:82%;overflow:auto;}
   dialog::backdrop {background:var(--velo);}
-  h2 {font-size:18px;margin:0 0 12px;} p,li {overflow-wrap:anywhere;}
+  h2 {font-size:var(--fs-title);margin:0 0 12px;} p,li {overflow-wrap:anywhere;}
   ul {max-height:32vh;overflow:auto;user-select:text;margin:10px 0;padding-left:18px;}
   footer {display:flex;justify-content:flex-end;gap:8px;margin-top:14px;}
   footer button,select {border-radius:6px;border:1px solid var(--line2);background:var(--win);color:var(--ink);padding:6px 10px;}

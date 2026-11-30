@@ -35,6 +35,7 @@
   import { descubrir, cargarCatalogo, pedirVistas, precargar, instalarGoogle } from "./lib/descubrir.svelte.js";
   import { arrastre, empezarArrastre } from "./lib/arrastre.svelte.js";
   import { comboDe } from "./lib/atajos.js";
+  import { tramo } from "./lib/seleccion.js";
 
   // ---- estado de la vista ----
   // instaladas | descubrir | favoritas | col:<id> | car:<ruta>
@@ -232,7 +233,10 @@
     const familias = tocar.filter(f => !f.estiloVista).map(f => f.nombre);
     const estilos = tocar.filter(f => f.estiloVista).map(idEstilo);
     const r = await alternar(familias, activar, ajustes.desbloqueadas, estilos);
-    if (r?.cambiadas) avisar("ok", t(activar ? "ok.activadas" : "ok.desactivadas", { n:r.cambiadas }), "");
+    if (r?.cambiadas) {
+      const base = activar ? "ok.activadas" : "ok.desactivadas";
+      avisar("ok", t(r.cambiadas === 1 ? base + "1" : base, { n: r.cambiadas }), "");
+    }
   }
 
   function aCol(id, nombres) {
@@ -305,9 +309,17 @@
     avisar("ok", t("ok.carpetaQuitada"), t("ok.carpetaQuitadaTexto"));
   }
 
-   function seleccionar(f) {
-    if (sel.has(claveFila(f))) sel.delete(claveFila(f));
-    else sel.add(claveFila(f));
+  // Shift+clic: añade todo lo que hay entre el último clic normal y este.
+  let ancla = null;
+  function seleccionar(f, e) {
+    const clave = claveFila(f);
+    const claves = e?.shiftKey ? tramo(listaVista.filter((x) => !x.google && !x.grupo).map(claveFila), ancla, clave) : null;
+    if (claves) for (const k of claves) sel.add(k);
+    else {
+      if (sel.has(clave)) sel.delete(clave);
+      else sel.add(clave);
+      ancla = clave;
+    }
     colAbierta = false;
   }
 
@@ -321,6 +333,9 @@
       },
     );
   }
+
+  /** Último tramo de una ruta, para nombrar la carpeta principal en avisos. */
+  const nombreDe = (ruta) => ruta.split(/[\\/]/).filter(Boolean).pop() ?? ruta;
 
   // ---- Ctrl + rueda: tamaño de las muestras, no zoom de la ventana ----
   // Con addEventListener porque hace falta passive: false para poder cancelar el zoom.
@@ -391,6 +406,15 @@
     precargar(muestra);
     if (!enTauri) return;
     llamar("carpetas").then((l) => (carpetas = l));
+    // Fuentes instaladas o quitadas con otros programas: se comprueban al volver a
+    // la ventana, como mucho cada 15 s (solo se releen los archivos que cambian).
+    let ultimaVuelta = Date.now();
+    const alVolver = () => {
+      if (fuentes.ocupado || leyendo || Date.now() - ultimaVuelta < 15000) return;
+      ultimaVuelta = Date.now();
+      actualizarFuentes();
+    };
+    window.addEventListener("focus", alVolver);
     // Lo que se pide desde el menú de la bandeja (la ventana ya está a la vista).
     let quitarBandeja;
     import("@tauri-apps/api/event").then(async ({ listen }) => {
@@ -416,10 +440,11 @@
           soltando = false;
           const rutas = (p.paths ?? []).filter((r) => /\.(ttf|otf|ttc|otc)$/i.test(r));
           if (!rutas.length) return avisar("err", t("err.noFuente"), t("err.noFuenteTexto"));
+          const destino = ajustes.carpetaPrincipal;
           const r = await agregarArchivos(rutas);
           if (!r || !r.instaladas.length) return;
           const titulo = r.instaladas.length === 1 ? t("ok.instalada", { n: r.instaladas[0] }) : t("ok.instaladas", { n: r.instaladas.length });
-          avisar("ok", titulo, t("catalogHint"));
+          avisar("ok", titulo, destino ? t("drop.copiado", { c: nombreDe(destino) }) : t("drop.interna"));
         }
       });
     });
@@ -427,6 +452,7 @@
       montada = false;
       dejarSync?.();
       dejarAdobe();
+      window.removeEventListener("focus", alVolver);
       quitar?.();
       quitarBandeja?.();
     };
@@ -446,7 +472,7 @@
     fav={favs.has(f.nombre)}
     bloqueada={bloqueada(f)}
     motivo={motivo(f)}
-    onsel={() => seleccionar(f)}
+    onsel={(e) => seleccionar(f, e)}
     onabrir={() => abrirFamilia(f)}
     onalternar={() => alternarUna(f)}
     onfav={() => alternarFavorita(f.nombre)}
@@ -462,7 +488,7 @@
     fav={favs.has(f.nombre)}
     bloqueada={bloqueada(f)}
     motivo={motivo(f)}
-    onsel={() => seleccionar(f)}
+    onsel={(e) => seleccionar(f, e)}
     onabrir={() => abrirFamilia(f)}
     onalternar={() => alternarUna(f)}
     onfav={() => alternarFavorita(f.nombre)}
@@ -595,7 +621,7 @@
             onelegir={(v) => (orden = v)}
             ancho={84}
             alto={28}
-            fuente="600 12px"
+            fuente="600 var(--fs-small)"
           />
         {/if}
         {#if coleccion && vistaNormal}
@@ -631,7 +657,7 @@
       />
     {:else if enDescubrir}
       {#if descubrir.lista.length && listaGoogle.length}
-        <ListaVirtual items={listaGoogle} alto={Math.ceil(34 + tamano * 1.58)} clave={(g) => g.nombre} fila={filaGoogle} alVer={alVerGoogle} padBottom={60} />
+        <ListaVirtual items={listaGoogle} alto={Math.ceil(36 + tamano * 1.58)} clave={(g) => g.nombre} fila={filaGoogle} alVer={alVerGoogle} padBottom={60} />
       {:else if descubrir.lista.length}
         <Vacio titulo={t("vacio.nada", { q: q.trim() })} texto={t("vacio.nadaGoogle")} boton={t("vacio.borrar")} onboton={() => (q = "")} />
       {:else if descubrir.error}
@@ -668,7 +694,7 @@
       {/key}
     {:else}
       {#key seccion + q + JSON.stringify(filtros)}
-        <ListaVirtual items={listaVista} alto={Math.ceil(57 + tamano * 1.58)} clave={(f) => f.claveVista ?? JSON.stringify([!!f.google, f.nombre])} fila={filaFav} alVer={alVerFav} padBottom={80} />
+        <ListaVirtual items={listaVista} alto={Math.ceil(59 + tamano * 1.58)} clave={(f) => f.claveVista ?? JSON.stringify([!!f.google, f.nombre])} fila={filaFav} alVer={alVerFav} padBottom={80} />
       {/key}
     {/if}
 
@@ -703,7 +729,7 @@
       <div class="soltar">
         <div class="marco">
           <img src="/icon.svg" width="92" height="92" alt="" draggable="false" />
-          <span class="st">{t("dropTitle")}</span>
+          <span class="st">{ajustes.carpetaPrincipal ? t("drop.titulo", { c: nombreDe(ajustes.carpetaPrincipal) }) : t("dropTitle")}</span>
           <span class="sx">{t("dropText")}</span>
         </div>
       </div>
@@ -749,19 +775,19 @@
   }
   .buscar { flex: 0 0 190px; }
   .prueba { flex: 1 1 auto; min-width: 0; max-width: 360px; }
-  .campo input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 500 12.5px var(--sans); color: var(--ink); }
-  .a { font: 700 12px var(--sans); color: var(--ink3); }
+  .campo input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 500 var(--fs-small) var(--sans); color: var(--ink); }
+  .a { font: 700 var(--fs-small) var(--sans); color: var(--ink3); }
   .reset { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--line2); color: var(--win); padding: 0; display: flex; align-items: center; justify-content: center; flex: none; }
   .tamano { flex: none; display: flex; align-items: center; gap: 8px; margin-left: 8px; }
-  .tamano .pq { font: 600 10px var(--sans); }
-  .tamano .gr { font: 600 15px var(--sans); }
-  .tamano .n { width: 22px; font-size: 11.5px; color: var(--ink3); }
+  .tamano .pq { font: 600 var(--fs-meta) var(--sans); }
+  .tamano .gr { font: 600 var(--fs-lead) var(--sans); }
+  .tamano .n { width: 22px; font-size: var(--fs-meta); color: var(--ink3); }
   .rango { -webkit-appearance: none; appearance: none; width: 90px; height: 2px; background: var(--line2); border-radius: 2px; outline: none; }
   .rango::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: var(--ink); border: 0; cursor: pointer; }
   .vista { margin-right: 12px; display: flex; }
 
   .titulo { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 24px 8px; min-height: 46px; }
-  .cuenta { font-size: 10.5px; color: var(--ink3); }
+  .cuenta { font-size: var(--fs-meta); color: var(--ink3); }
   .derecha { margin-left: auto; display: flex; align-items: center; gap: 2px; }
   .sep { width: 1px; height: 16px; background: var(--line2); margin: 0 6px; }
   .pild {
@@ -771,7 +797,7 @@
     border-radius: 999px;
     background: var(--chip);
     color: var(--ink);
-    font: 600 11.5px var(--sans);
+    font: 600 var(--fs-meta) var(--sans);
     display: flex;
     align-items: center;
     gap: 5px;
@@ -786,8 +812,8 @@
   .soltar { position: absolute; inset: 0; z-index: 9; padding: 14px; background: var(--win); animation: tf-fade 0.15s ease-out; }
   .marco { height: 100%; border: 1.5px dashed var(--line2); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
   .marco img { display: block; }
-  .st { font-size: 17px; font-weight: 700; }
-  .sx { font-size: 13.5px; color: var(--ink2); }
+  .st { font-size: var(--fs-lead); font-weight: 700; }
+  .sx { font-size: var(--fs-body); color: var(--ink2); }
 
   .fantasma {
     position: fixed;
@@ -797,7 +823,7 @@
     border-radius: 999px;
     background: var(--ink);
     color: var(--win);
-    font: 600 12px var(--sans);
+    font: 600 var(--fs-small) var(--sans);
     white-space: nowrap;
   }
 

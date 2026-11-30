@@ -61,19 +61,19 @@
 </div>
 <style>
   .trigger,header button {display:inline-flex;align-items:center;justify-content:center;gap:3px;border:1px solid var(--line2);border-radius:6px;background:var(--field);color:var(--ink);min-height:30px;padding:5px 8px;}
-  .trigger b {font-size:10px;}
+  .trigger b {font-size:var(--fs-meta);}
   .panel {position:fixed;inset:auto;margin:0;padding:14px;width:min(430px,84%);overflow:auto;background:var(--field);color:var(--ink);border:1px solid var(--line2);border-radius:12px;box-shadow:var(--flotante);}
   header,footer,form {display:flex;align-items:center;gap:6px;justify-content:space-between;flex-wrap:wrap;}
-  header strong {font-size:16px;} h3 {font-size:13px;margin:14px 0 6px;}
+  header strong {font-size:var(--fs-lead);} h3 {font-size:var(--fs-body);margin:14px 0 6px;}
   .tag-input {margin-top:8px;padding:5px 8px;border:1px solid var(--line2);border-radius:6px;background:var(--win);}
   .chips {display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;}
-  .chips button,footer button,form input {padding:5px 8px;border-radius:6px;background:var(--win);border:1px solid var(--line2);color:var(--ink);font-size:12px;}
+  .chips button,footer button,form input {padding:5px 8px;border-radius:6px;background:var(--win);border:1px solid var(--line2);color:var(--ink);font-size:var(--fs-small);}
   .chips button[aria-pressed=true]{background:var(--ink);color:var(--win);}
   .props {display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;}
   fieldset {min-width:0;border:1px solid var(--line2);border-radius:6px;padding:6px;}
-  legend {font-size:12px;font-weight:600;}
+  legend {font-size:var(--fs-small);font-weight:600;}
   .bars {display:flex;align-items:flex-end;height:28px;gap:1px;}
   i {flex:1;background:var(--line2);} i.inRange {background:var(--ink2);}
-  label {display:flex;align-items:center;gap:3px;font-size:10px;color:var(--ink2);} label input {min-width:0;width:100%;accent-color:var(--ink);} output {width:35px;text-align:right;}
+  label {display:flex;align-items:center;gap:3px;font-size:var(--fs-meta);color:var(--ink2);} label input {min-width:0;width:100%;accent-color:var(--ink);} output {width:35px;text-align:right;}
   footer {border-top:1px solid var(--line);margin-top:12px;padding-top:8px;} form input {width:130px;}
 </style>

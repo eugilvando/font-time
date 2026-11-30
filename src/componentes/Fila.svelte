@@ -50,7 +50,7 @@
 </div>
 
 <style>
-  .tags {display:flex;gap:4px;overflow:hidden;align-items:center;min-height:20px;} .tags button {flex:none;padding:2px 7px;border:0;border-radius:12px;background:var(--chip);color:var(--fuente-inactiva);font:500 11px var(--sans);}
+  .tags {display:flex;gap:4px;overflow:hidden;align-items:center;min-height:20px;} .tags button {flex:none;padding:2px 7px;border:0;border-radius:12px;background:var(--chip);color:var(--fuente-inactiva);font:500 var(--fs-meta) var(--sans);}
   .fila {
     display: grid;
     grid-template-columns: 24px minmax(0, 1fr) 34px 34px;
@@ -63,7 +63,7 @@
   .fila:hover { background: var(--hov); }
   .fila.sel, .fila.sel:hover { background: var(--sel); }
   .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-  .nombre { font-size: 10.5px; color: var(--fuente-inactiva); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nombre { font-size: var(--fs-small); font-weight: 500; color: var(--fuente-inactiva); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .roto { color: var(--red); }
   /* Recorta solo a lo ancho (para los «…»): por arriba y por abajo los adornos de las caligráficas pueden salirse. */
   .muestra {

@@ -33,8 +33,8 @@
 </section>
 <style>
   section { display:grid; gap:12px; margin:16px 0; }
-  h3 { font-size:13px; margin:10px 0 0; }
-  label { display:flex; align-items:center; gap:8px; font-size:12px; }
+  h3 { font-size:var(--fs-body); margin:10px 0 0; }
+  label { display:flex; align-items:center; gap:8px; font-size:var(--fs-small); }
   .vertical { align-items:stretch; flex-direction:column; }
   textarea, select, button { background:var(--win); color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:6px 8px; font:inherit; }
   button { justify-self:start; }

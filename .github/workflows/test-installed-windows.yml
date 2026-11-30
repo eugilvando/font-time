@@ -4,7 +4,7 @@ on:
     inputs:
       previous:
         description: Published source version
-        default: '0.4.1'
+        default: '0.5.0'
         required: true
       interactive:
         description: Also exercise controls through a debug-enabled WebView2 window
@@ -12,7 +12,7 @@ on:
         default: false
       version:
         description: Destination version
-        default: '0.5.0'
+        default: '0.6.0'
         required: true
 permissions:
   contents: read

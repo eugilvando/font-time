@@ -9,12 +9,12 @@ O Font Time é um gerenciador de fontes para quem guarda muitas famílias tipogr
 
 ## Baixar o Font Time
 
-| Sistema | Download da versão 0.5.0 | Como usar |
+| Sistema | Download da versão 0.6.0 | Como usar |
 | --- | --- | --- |
-| Windows 10 e 11 · 64 bits | [Instalador (.exe)](https://github.com/eugilvando/font-time/releases/download/v0.5.0/font-time_0.5.0_x64-setup.exe) | Execute para instalar ou atualizar. |
-| Windows 10 e 11 · 64 bits | [Edição portátil (.zip)](https://github.com/eugilvando/font-time/releases/download/v0.5.0/font-time_0.5.0_x64-portable.zip) | Extraia o ZIP e abra `font-time.exe`. |
-| macOS · Apple Silicon e Intel | [Instalador universal (.dmg)](https://github.com/eugilvando/font-time/releases/download/v0.5.0/font-time_0.5.0_macos-universal.dmg) | Abra a imagem e arraste o Font Time para Aplicativos. |
-| Ubuntu 24.04 LTS · AMD64/x86-64 | [Pacote Debian (.deb)](https://github.com/eugilvando/font-time/releases/download/v0.5.0/font-time_0.5.0_ubuntu-24.04_amd64.deb) | Na pasta do download, execute `sudo apt install ./font-time_0.5.0_ubuntu-24.04_amd64.deb`. |
+| Windows 10 e 11 · 64 bits | [Instalador (.exe)](https://github.com/eugilvando/font-time/releases/download/v0.6.0/font-time_0.6.0_x64-setup.exe) | Execute para instalar ou atualizar. |
+| Windows 10 e 11 · 64 bits | [Edição portátil (.zip)](https://github.com/eugilvando/font-time/releases/download/v0.6.0/font-time_0.6.0_x64-portable.zip) | Extraia o ZIP e abra `font-time.exe`. |
+| macOS · Apple Silicon e Intel | [Instalador universal (.dmg)](https://github.com/eugilvando/font-time/releases/download/v0.6.0/font-time_0.6.0_macos-universal.dmg) | Abra a imagem e arraste o Font Time para Aplicativos. |
+| Ubuntu 24.04 LTS · AMD64/x86-64 | [Pacote Debian (.deb)](https://github.com/eugilvando/font-time/releases/download/v0.6.0/font-time_0.6.0_ubuntu-24.04_amd64.deb) | Na pasta do download, execute `sudo apt install ./font-time_0.6.0_ubuntu-24.04_amd64.deb`. |
 
 No Windows, o teste de atualização da 0.4.1 para a 0.5.0 confirmou a preservação da pasta monitorada, do idioma, dos favoritos e das coleções. O app instalado indexou a fonte de teste e a manteve inativa.
 
@@ -41,7 +41,14 @@ Os arquivos SHA-256 para conferir os downloads e as novidades de cada versão fi
 | Google Fonts | Explorar o catálogo e baixar famílias pelo aplicativo. |
 | Aparência e idioma | Escolher tema claro, escuro ou do sistema e usar a interface em português do Brasil, inglês ou espanhol. |
 
-## Novidades da versão 0.5.0
+## Novidades da versão 0.6.0
+
+- Ícone novo em cor sólida e interface com a fonte do sistema, com nomes de fonte maiores.
+- **Shift+clique** seleciona um intervalo. O menu do botão direito marca favoritas e mostra o arquivo no Explorador.
+- Arraste fontes para a janela para copiá-las à pasta principal da coleção. Elas continuam inativas até você ativar.
+- A lista se atualiza quando você volta à janela, e as mensagens de erro seguem o idioma do aplicativo.
+
+## Recursos da versão 0.5.0
 
 - Ative ou desative um estilo na ficha da família ou na lista de estilos desagrupados. Fontes protegidas e arquivos que contêm várias faces indicam a limitação na ficha.
 - Escolha a pasta principal nas configurações para receber as importações de arquivos e as famílias baixadas do Google Fonts. A pasta pode ser sua biblioteca do OneDrive. Fontes importadas ficam disponíveis para prévia e ativação manual.

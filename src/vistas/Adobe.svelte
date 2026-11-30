@@ -15,4 +15,4 @@
 <button onclick={guardar}>{t("org.adobeScript")}</button>
 {#if ajustes.adobe}<small role="status">{t(adobe.connected ? "org.adobeReady" : "org.adobeWait")} {adobe.error}</small>{/if}
 {#if mensaje}<small role="status">{mensaje}</small>{/if}
-<style>h3 {font-size:13px;} label {font-size:12px;} button {justify-self:start;font:inherit;font-size:12px;background:var(--win);color:inherit;border:1px solid var(--line);border-radius:6px;padding:5px 9px;}</style>
+<style>h3 {font-size:var(--fs-body);} label {font-size:var(--fs-small);} button {justify-self:start;font:inherit;font-size:var(--fs-small);background:var(--win);color:inherit;border:1px solid var(--line);border-radius:6px;padding:5px 9px;}</style>

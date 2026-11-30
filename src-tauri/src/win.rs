@@ -111,6 +111,13 @@ pub fn abrir_url(url: &str) -> Result<(), String> {
     if r as isize > 32 { Ok(()) } else { Err(format!("no se ha podido abrir {url} ({})", r as isize)) }
 }
 
+/// Pide al Explorador que vuelva a leer los iconos (tras instalar una versión con icono nuevo).
+pub fn refrescar_iconos() {
+    use windows_sys::Win32::UI::Shell::{SHChangeNotify, SHCNE_ASSOCCHANGED, SHCNF_IDLIST};
+    // SAFETY: sin punteros; solo avisa al shell.
+    unsafe { SHChangeNotify(SHCNE_ASSOCCHANGED as i32, SHCNF_IDLIST, std::ptr::null(), std::ptr::null()) };
+}
+
 pub fn ancho(s: impl AsRef<OsStr>) -> Vec<u16> {
     s.as_ref().encode_wide().chain(Some(0)).collect()
 }

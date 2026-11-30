@@ -21,4 +21,4 @@
   <p style:font-family={estilo.familia} style:font-variation-settings={css}>{muestra}</p>
 </section>
 {/if}
-<style>section { display:grid;gap:8px; } label { font-size:12px; } p { font-size:36px; }</style>
+<style>section { display:grid;gap:8px; } label { font-size:var(--fs-small); } p { font-size:36px; }</style>

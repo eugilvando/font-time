@@ -1,6 +1,7 @@
 <script>
   // Espécimen: escala de tamaños, juegos de caracteres, el mapa de caracteres
   // real de la fuente (tabla cmap; clic para copiar), los estilos y la ruta.
+  import { traducirError } from "../lib/errores.svelte.js";
   import { ChevronLeft, FolderOpen } from "@lucide/svelte";
   import { ajustes } from "../lib/ajustes.svelte.js";
   import Organizacion from "../componentes/Organizacion.svelte";
@@ -22,7 +23,7 @@
   let licencia=$state(null), fallo=$state("");
   $effect(()=>{
     let vivo=true;licencia=null;fallo="";
-    if(tab==="licenses" && estilo) llamar("licencia_fuente",{fuente:{...estilo,familia:f.nombre}}).then(v=>{if(vivo) licencia=v;}).catch(e=>{if(vivo) fallo=String(e);});
+    if(tab==="licenses" && estilo) llamar("licencia_fuente",{fuente:{...estilo,familia:f.nombre}}).then(v=>{if(vivo) licencia=v;}).catch(e=>{if(vivo) fallo=traducirError(String(e));});
     return ()=>{vivo=false;};
   });
   function moverTab(event,i) {
@@ -153,7 +154,7 @@
     border: 0;
     background: var(--chip);
     color: var(--ink);
-    font: 600 12.5px var(--sans);
+    font: 600 var(--fs-small) var(--sans);
     display: flex;
     align-items: center;
     gap: 4px;
@@ -167,14 +168,14 @@
   .cor.fav { color: var(--red); }
   .cab { display: flex; align-items: flex-end; gap: 16px; }
   .tit { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
-  .meta { font-size: 12px; color: var(--ink3); }
+  .meta { font-size: var(--fs-small); color: var(--ink3); }
   /* El título no se recorta: las caligráficas tienen adornos que suben y bajan
      mucho más que la línea. Interlineado amplio, sin overflow, y si no cabe a lo
      ancho pasa a la línea siguiente. */
   .nombre { font-size: 64px; line-height: 1.6; padding-top: 0.1em; overflow-wrap: anywhere; }
   .escala { display: flex; flex-direction: column; }
   .paso { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: baseline; gap: 12px; padding: 4px 0; }
-  .paso .n { font-size: 11px; color: var(--ink3); }
+  .paso .n { font-size: var(--fs-meta); color: var(--ink3); }
   /* Recorta solo a lo ancho (para los «…»): por arriba y por abajo los adornos de las caligráficas pueden salirse. */
   .linea { line-height: 1.38; white-space: nowrap; overflow-x: clip; overflow-y: visible; text-overflow: ellipsis; }
   /* La escala no se corta por la derecha: lo que no cabe pasa a la línea siguiente. */
@@ -184,7 +185,7 @@
   .chars { font-size: 30px; line-height: 1.5; letter-spacing: 0.02em; word-break: break-all; }
   .bloque { display: flex; flex-direction: column; gap: 8px; }
   .estilo { display: flex; flex-direction: column; gap: 1px; padding: 6px 0; }
-  .style-info { display:flex; align-items:center; justify-content:space-between; gap:12px; font:600 13px var(--sans); color:var(--ink2); }
+  .style-info { display:flex; align-items:center; justify-content:space-between; gap:12px; font:600 var(--fs-body) var(--sans); color:var(--ink2); }
   .style-toggle { display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line2,var(--line)); border-radius:999px; padding:5px 10px; color:var(--ink); background:var(--win); }
   .style-toggle i { border:1.5px solid currentColor; width:9px; height:9px; border-radius:50%; }
   .style-toggle.active i { background:var(--active); border-color:var(--active); }
@@ -202,7 +203,7 @@
     border-radius: 6px;
     background: transparent;
     color: var(--ink2);
-    font: 400 12px var(--mono);
+    font: 400 var(--fs-small) var(--mono);
     text-align: left;
     transition: background-color 0.15s, color 0.15s;
   }

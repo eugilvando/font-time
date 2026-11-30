@@ -627,6 +627,17 @@ pub fn run() {
             let oculta = inicio::arrancar_oculta(&datos) && leer_ajustes(&handle)["inicioOculto"].as_bool().unwrap_or(true);
             #[cfg(unix)]
             let oculta = false;
+            // Primer arranque de cada versión: que la barra de tareas muestre el icono actual.
+            #[cfg(windows)]
+            {
+                let version = app.package_info().version.to_string();
+                let marca = datos.join("version.txt");
+                if fs::read_to_string(&marca).ok().as_deref() != Some(version.as_str()) {
+                    win::refrescar_iconos();
+                    let _ = fs::create_dir_all(&datos);
+                    let _ = fs::write(&marca, &version);
+                }
+            }
             #[cfg(windows)]
             let ent = Entorno::real(datos.clone());
             #[cfg(unix)]

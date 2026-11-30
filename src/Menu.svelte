@@ -88,7 +88,7 @@
   :global([data-theme="dark"]) .menu { border-color: #3a3835; }
   .cabeza { display: flex; align-items: center; gap: 10px; padding: 8px 9px 7px; }
   .textos { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-  .estado { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .estado { display: flex; align-items: center; gap: 6px; font-size: var(--fs-meta); color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .punto { width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--off); }
   .punto.vivo { background: var(--ok); }
 
@@ -104,7 +104,7 @@
     border-radius: 8px;
     background: transparent;
     color: var(--ink);
-    font: 500 13px var(--sans);
+    font: 500 var(--fs-body) var(--sans);
     text-align: left;
     transition: background-color 0.12s, color 0.12s;
   }

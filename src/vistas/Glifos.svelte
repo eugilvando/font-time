@@ -1,4 +1,5 @@
 <script>
+  import { traducirError } from "../lib/errores.svelte.js";
   import { llamar, estiloDe } from "../lib/fuentes.svelte.js";
   import { t } from "../lib/i18n.svelte.js";
   import { avisar } from "../lib/avisos.svelte.js";
@@ -20,7 +21,7 @@
     const actual=fuente;
     let vivo=true;
     mapa=null; error=""; abierto=null; pagina=0;
-    if (actual) llamar("mapa_glifos",{fuente:actual}).then(r => {if(vivo) mapa=r;}).catch(e => {if(vivo) error=String(e);});
+    if (actual) llamar("mapa_glifos",{fuente:actual}).then(r => {if(vivo) mapa=r;}).catch(e => {if(vivo) error=traducirError(String(e));});
     return () => { vivo=false; };
   });
   const grupos = $derived.by(() => {
@@ -54,7 +55,7 @@
   $effect(() => {
     const target=fuente, ids=ventana.map(g => g.id);
     let vivo=true; trazos={};
-    if(target && ids.length) llamar("trazos_glifos",{fuente:target,ids}).then(r=>{if(vivo) trazos=r;}).catch(e=>{if(vivo) error=String(e);});
+    if(target && ids.length) llamar("trazos_glifos",{fuente:target,ids}).then(r=>{if(vivo) trazos=r;}).catch(e=>{if(vivo) error=traducirError(String(e));});
     return () => {vivo=false;};
   });
   function etiqueta(g) {return [g.nombre,...g.cps.map(hex),"GID "+g.id].filter(Boolean).join(" · ");}
@@ -90,8 +91,8 @@
 <style>
   .panel {background:var(--field);border:1px solid var(--line2);border-radius:12px;padding:16px 20px;}
   header,.tools,.block,nav {display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;}
-  h2 {margin:0;font:600 20px var(--sans);}
-  .tools {margin:14px 0;color:var(--ink2);font-size:13px;}
+  h2 {margin:0;font:600 var(--fs-title) var(--sans);}
+  .tools {margin:14px 0;color:var(--ink2);font-size:var(--fs-body);}
   input,nav button {border:1px solid var(--line2);border-radius:6px;background:var(--win);color:var(--ink);padding:7px 10px;max-width:100%;}
   .block {border:0;border-top:1px solid var(--line);background:none;width:100%;padding:10px 0;color:var(--ink);font-weight:600;}
   .block span:last-child {color:var(--ink2);font-variant-numeric:tabular-nums;}

@@ -13,9 +13,16 @@
   --flotante: 0 12px 30px rgba(0, 0, 0, 0.2), 0 0 0 1px var(--line2);
   --desliza: left 0.26s cubic-bezier(0.3, 1.25, 0.5, 1);
 
-  --sans: Archivo, "Segoe UI", sans-serif;
-  --mono: "JetBrains Mono", Consolas, monospace;
-  --mano: "Gochi Hand", cursive;
+  /* Fuentes del sistema: la interfaz no incluye ni descarga ninguna. */
+  --sans: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+
+  /* Escala tipográfica (idea de tuna-fonts): cinco pasos. Las muestras tienen su propio tamaño. */
+  --fs-meta: 11px;     /* recuentos, versión, rutas, avisos legales */
+  --fs-small: 12px;    /* nombres en la lista, pistas, pastillas, segmentados */
+  --fs-body: 13px;     /* texto corriente y etiquetas */
+  --fs-lead: 15px;     /* texto de lectura y encabezados menores */
+  --fs-title: 18px;    /* título de página y de diálogo */
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -35,7 +42,7 @@ body {
   zoom: var(--ui-scale,1);
   background: var(--win);
   color: var(--ink);
-  font: 400 13px/1.35 var(--sans);
+  font: 400 var(--fs-body)/1.35 var(--sans);
   -webkit-font-smoothing: antialiased;
   user-select: none;
   cursor: default;
@@ -57,11 +64,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
 svg.lucide { display: block; flex: none; }
 
 .etiqueta {
-  font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em;
+  font-size: var(--fs-meta); font-weight: 600; letter-spacing: 0.1em;
   text-transform: uppercase; color: var(--ink3);
 }
-.marca { font-family: var(--mano); line-height: 1; letter-spacing: 0.01em; }
-.marca i { font-style: normal; color: var(--red); }
 .num { font-variant-numeric: tabular-nums; }
 
 @keyframes tf-fade { from { opacity: 0; } to { opacity: 1; } }
@@ -79,7 +84,7 @@ svg.lucide { display: block; flex: none; }
   border-radius: 7px;
   background: var(--ink);
   color: var(--win);
-  font: 600 11.5px/1.35 var(--sans);
+  font: 600 var(--fs-meta)/1.35 var(--sans);
   letter-spacing: 0.005em;
   white-space: normal;
   pointer-events: none;

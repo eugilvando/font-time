@@ -1,4 +1,5 @@
 <script>
+  import { traducirError } from "../lib/errores.svelte.js";
   import { biblioteca } from "../lib/biblioteca.svelte.js";
   import { exportar, fusionar, leerColecciones } from "../lib/colecciones.js";
   import { sync, configurar, sincronizar } from "../lib/sync.svelte.js";
@@ -11,13 +12,13 @@
   });
   async function importar() {
     try { const texto=await llamar("importar_colecciones"); if(texto!=null) entrada=leerColecciones(texto); error=""; resultado=""; }
-    catch(e) { error=String(e); entrada=null; }
+    catch(e) { error=traducirError(String(e)); entrada=null; }
   }
   async function guardar(archivo) {
     try { const lista=$state.snapshot(biblioteca.colecciones);
       const ok=await llamar("exportar_colecciones",{ contenido:exportar(lista),archivo,familias:[...new Set(lista.flatMap(c=>c.fuentes))] });
       if(ok) resultado=t("org.saved"); error="";
-    } catch(e) { error=String(e); }
+    } catch(e) { error=traducirError(String(e)); }
   }
 </script>
 <h3>{t("grupo.colecciones")}</h3>
@@ -40,4 +41,4 @@
 <button disabled={sync.ocupado} onclick={() => configurar("off")}>{t("org.disconnect")}</button>{/if}</div>
 {#if sync.carpeta}<small>{sync.carpeta}</small>{/if}
 {#if sync.error}<small role="alert">{sync.error}</small>{/if}
-<style>h3 {font-size:13px;} div {display:flex;gap:6px;flex-wrap:wrap;} button {font:inherit;font-size:12px;background:var(--win);color:inherit;border:1px solid var(--line);border-radius:6px;padding:5px 9px;} small {overflow-wrap:anywhere;}</style>
+<style>h3 {font-size:var(--fs-body);} div {display:flex;gap:6px;flex-wrap:wrap;} button {font:inherit;font-size:var(--fs-small);background:var(--win);color:inherit;border:1px solid var(--line);border-radius:6px;padding:5px 9px;} small {overflow-wrap:anywhere;}</style>

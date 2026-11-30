@@ -1,3 +1,4 @@
+import { traducirError } from "./errores.svelte.js";
 import { biblioteca, guardarMarcaSync, leerMarcaSync } from "./biblioteca.svelte.js";
 import { cambios, reproducir, diarioCompleto } from "./colecciones.js";
 import { llamar } from "./fuentes.svelte.js";
@@ -12,7 +13,7 @@ export async function configurar(accion) {
     sync.carpeta = await llamar("configurar_sync",{accion});
     sync.error = "";
     if (sync.carpeta) await sincronizar();
-  } catch (e) { sync.error=String(e); }
+  } catch (e) { sync.error=traducirError(String(e)); }
 }
 export async function sincronizar() {
   if (!sync.carpeta || !biblioteca.listo || sync.ocupado) return;
@@ -50,7 +51,7 @@ export async function sincronizar() {
       await guardarMarcaSync({carpeta,lista,lotes});
     }
     sync.error="";
-  } catch (e) { sync.error=String(e); }
+  } catch (e) { sync.error=traducirError(String(e)); }
   finally {sync.ocupado=false;}
 }
 export function iniciarSync() {

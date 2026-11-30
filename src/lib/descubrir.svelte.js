@@ -1,6 +1,7 @@
 // Descubrir: catálogo de Google Fonts y sus vistas previas.
 // Las vistas previas usan la API CSS de Google Fonts con &text= (solo los
 // caracteres de la muestra), por lotes de 15 y solo de lo que se ve.
+import { traducirError } from "./errores.svelte.js";
 import { enTauri } from "./ajustes.svelte.js";
 import { avisar } from "./avisos.svelte.js";
 import { t } from "./i18n.svelte.js";
@@ -25,7 +26,7 @@ export function cargarCatalogo(forzar = false) {
       descubrir.lista = l;
     })
     .catch((e) => {
-      descubrir.error = String(e);
+      descubrir.error = traducirError(String(e));
       pedido = null;
     })
     .finally(() => (descubrir.cargando = false));
