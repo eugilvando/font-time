@@ -1,11 +1,13 @@
 /* tuna-mono (ver docs/design.md). Los colores no se inventan: solo estos. */
 :root {
   --win: #f7f6f3; --side: #efede9; --field: #ffffff;
-  --ink: #1b1a19; --ink2: rgba(27, 26, 25, 0.62); --ink3: rgba(27, 26, 25, 0.42);
+  --ink: #1b1a19; --ink2: rgba(27, 26, 25, 0.62); --ink3: rgba(27, 26, 25, 0.58);
   --line: rgba(27, 26, 25, 0.08); --line2: rgba(27, 26, 25, 0.18);
   --hov: rgba(27, 26, 25, 0.035); --chip: rgba(27, 26, 25, 0.06);
   --sel: rgba(200, 16, 46, 0.055); --off: rgba(27, 26, 25, 0.22); --fuente-inactiva: #514d49;
   --red: #c8102e;
+  --red-suave: rgba(200, 16, 46, 0.10); --red-tinta: #a60d26;
+  --side: #f3ebe6; --realce: rgba(200, 16, 46, 0.06);
   --active: #009A32; --ok: #2f7a4c; --warn: #b7791f;
   --velo: rgba(15, 14, 13, 0.32);
 
@@ -27,11 +29,13 @@
 }
 :root[data-theme="dark"] {
   --win: #191816; --side: #1f1e1b; --field: #232220;
-  --ink: #eeece8; --ink2: rgba(238, 236, 232, 0.62); --ink3: rgba(238, 236, 232, 0.4);
+  --ink: #eeece8; --ink2: rgba(238, 236, 232, 0.62); --ink3: rgba(238, 236, 232, 0.56);
   --line: rgba(238, 236, 232, 0.07); --line2: rgba(238, 236, 232, 0.16);
   --hov: rgba(238, 236, 232, 0.04); --chip: rgba(238, 236, 232, 0.08);
   --sel: rgba(229, 56, 74, 0.08); --off: rgba(238, 236, 232, 0.2); --fuente-inactiva: #c4bfb9;
   --active: #00E54D; --red: #e5384a;
+  --red-suave: rgba(229, 56, 74, 0.16); --red-tinta: #ff8d99;
+  --side: #221c1b; --realce: rgba(229, 56, 74, 0.07);
   --pastilla: 0 1px 2px rgba(0, 0, 0, 0.3);
   color-scheme: dark;
 }
@@ -52,6 +56,7 @@ input, textarea { user-select: text; }
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a { color: var(--red); }
+input[type="range"] { accent-color: var(--red); }
 input::placeholder { color: var(--ink3); }
 ::selection { background: var(--red); color: #fff; }
 

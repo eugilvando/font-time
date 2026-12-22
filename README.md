@@ -9,16 +9,16 @@ O Font Time é um gerenciador de fontes para quem guarda muitas famílias tipogr
 
 ## Baixar o Font Time
 
-| Sistema | Download da versão 0.6.0 | Como usar |
+| Sistema | Download da versão 0.6.1 | Como usar |
 | --- | --- | --- |
-| Windows 10 e 11 · 64 bits | [Instalador (.exe)](https://github.com/eugilvando/font-time/releases/download/v0.6.0/font-time_0.6.0_x64-setup.exe) | Execute para instalar ou atualizar. |
-| Windows 10 e 11 · 64 bits | [Edição portátil (.zip)](https://github.com/eugilvando/font-time/releases/download/v0.6.0/font-time_0.6.0_x64-portable.zip) | Extraia o ZIP e abra `font-time.exe`. |
-| macOS · Apple Silicon e Intel | [Instalador universal (.dmg)](https://github.com/eugilvando/font-time/releases/download/v0.6.0/font-time_0.6.0_macos-universal.dmg) | Abra a imagem e arraste o Font Time para Aplicativos. |
-| Ubuntu 24.04 LTS · AMD64/x86-64 | [Pacote Debian (.deb)](https://github.com/eugilvando/font-time/releases/download/v0.6.0/font-time_0.6.0_ubuntu-24.04_amd64.deb) | Na pasta do download, execute `sudo apt install ./font-time_0.6.0_ubuntu-24.04_amd64.deb`. |
+| Windows 10 e 11 · 64 bits | [Instalador (.exe)](https://github.com/eugilvando/font-time/releases/download/v0.6.1/font-time_0.6.1_x64-setup.exe) | Execute para instalar ou atualizar. |
+| Windows 10 e 11 · 64 bits | [Edição portátil (.zip)](https://github.com/eugilvando/font-time/releases/download/v0.6.1/font-time_0.6.1_x64-portable.zip) | Extraia o ZIP e abra `font-time.exe`. |
+| macOS · Apple Silicon e Intel | [Instalador universal (.dmg)](https://github.com/eugilvando/font-time/releases/download/v0.6.1/font-time_0.6.1_macos-universal.dmg) | Abra a imagem e arraste o Font Time para Aplicativos. |
+| Ubuntu 24.04 LTS · AMD64/x86-64 | [Pacote Debian (.deb)](https://github.com/eugilvando/font-time/releases/download/v0.6.1/font-time_0.6.1_ubuntu-24.04_amd64.deb) | Na pasta do download, execute `sudo apt install ./font-time_0.6.1_ubuntu-24.04_amd64.deb`. |
 
-No Windows, o teste de atualização da 0.5.0 para a 0.6.0 confirmou a preservação da pasta monitorada, do idioma, dos favoritos e das coleções. O app instalado indexou a fonte de teste e a manteve inativa.
+No Windows, o teste de atualização da 0.6.0 para a 0.6.1 confirmou a preservação da pasta monitorada, do idioma, dos favoritos e das coleções. O app instalado indexou a fonte de teste e a manteve inativa.
 
-**macOS e Ubuntu são edições experimentais.** Na versão 0.6.0, a instalação, a primeira abertura e a indexação de uma fonte foram testadas no macOS Intel e no Ubuntu 24.04. O pacote universal contém executáveis para Intel e Apple Silicon. O teste em hardware Apple Silicon e a notarização da Apple seguem pendentes.
+**macOS e Ubuntu são edições experimentais.** Na versão 0.6.1, a instalação, a primeira abertura e a indexação de uma fonte foram testadas no macOS Intel e no Ubuntu 24.04. O pacote universal contém executáveis para Intel e Apple Silicon. O teste em hardware Apple Silicon e a notarização da Apple seguem pendentes.
 
 Os arquivos SHA-256 para conferir os downloads e as novidades de cada versão ficam na [página de releases](https://github.com/eugilvando/font-time/releases).
 
@@ -44,7 +44,12 @@ Os arquivos SHA-256 para conferir os downloads e as novidades de cada versão fi
 | Google Fonts | Explorar o catálogo e baixar famílias pelo aplicativo. |
 | Aparência e idioma | Escolher tema claro, escuro ou do sistema, ajustar a escala e usar a interface em português do Brasil, inglês ou espanhol, com a fonte do sistema. |
 
-## Novidades da versão 0.6.0
+## Novidades da versão 0.6.1
+
+- Mais cor na interface: o item ativo da barra lateral e a categoria de cada fonte ganham destaque em vermelho, e o fundo da barra lateral ficou levemente rosado.
+- Textos de apoio com mais contraste nos temas claro e escuro.
+
+## Recursos da versão 0.6.0
 
 - Ícone novo em cor sólida e interface com a fonte do sistema, com nomes de fonte maiores.
 - **Shift+clique** seleciona um intervalo. O menu do botão direito marca favoritas e mostra o arquivo no Explorador.
