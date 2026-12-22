@@ -240,7 +240,7 @@
     transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
   }
   .item:hover { background: var(--hov); }
-  .item.activo { background: var(--chip); color: var(--ink); font-weight: 600; }
+  .item.activo { background: var(--red-suave); color: var(--red-tinta); font-weight: 600; box-shadow: inset 2px 0 0 var(--red); }
   .item.diana { box-shadow: inset 0 0 0 1.5px var(--red); }
   .punto { width: 10px; height: 10px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--fuente-inactiva); }
   .punto.oculto { visibility: hidden; }

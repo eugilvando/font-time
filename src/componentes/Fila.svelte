@@ -50,7 +50,7 @@
 </div>
 
 <style>
-  .tags {display:flex;gap:4px;overflow:hidden;align-items:center;min-height:20px;} .tags button {flex:none;padding:2px 7px;border:0;border-radius:12px;background:var(--chip);color:var(--fuente-inactiva);font:500 var(--fs-meta) var(--sans);}
+  .tags {display:flex;gap:4px;overflow:hidden;align-items:center;min-height:20px;} .tags button {flex:none;padding:2px 7px;border:0;border-radius:12px;background:var(--chip);color:var(--fuente-inactiva);font:500 var(--fs-meta) var(--sans);} .tags button:first-child {background:var(--red-suave);color:var(--red-tinta);}
   .fila {
     display: grid;
     grid-template-columns: 24px minmax(0, 1fr) 34px 34px;
