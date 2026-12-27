@@ -948,7 +948,7 @@
   .subtitulo h2 { margin: 0; font-size: 30px; line-height: 1.15; }
   /* Más estrecha, los atajos pasan a dos filas (3 columnas). */
   @container (max-width: 900px) {
-    .atajos { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 160px; }
+    .atajos { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 184px; }
   }
 
   .soltar { position: absolute; inset: 0; z-index: 9; padding: 24px; background: var(--surface); animation: tf-fade 0.15s ease-out; }

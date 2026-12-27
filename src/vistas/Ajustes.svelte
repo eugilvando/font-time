@@ -29,7 +29,10 @@
   ];
 
   let caja = $state();
-  onMount(() => caja.showModal());
+  onMount(() => {
+    caja.showModal();
+    document.getElementById("aj-" + pestana)?.focus();
+  });
   $effect(() => {
     pestana;
     grabando = null;
