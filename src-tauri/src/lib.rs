@@ -9,6 +9,7 @@ mod excluir;
 #[cfg(test)]
 mod pruebas_biblioteca;
 mod intercambio;
+mod actualizar;
 mod adobe;
 #[cfg(windows)]
 pub mod win;
@@ -674,6 +675,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        .manage(actualizar::Actualizacion::default())
         // La X y Alt+F4: a la bandeja (las carpetas vigiladas siguen disponibles),
         // salvo que en ajustes se haya elegido cerrar del todo.
         .on_window_event(|w, ev| {
@@ -701,6 +703,7 @@ pub fn run() {
             google_catalogo,
             google_instalar,
             es_portable,
+            actualizar::act_buscar, actualizar::act_descargar, actualizar::act_cancelar, actualizar::act_al_salir, actualizar::act_instalar,
             abrir_web,
             #[cfg(windows)] acento_windows,
             #[cfg(windows)] bandeja::poner_bandeja,
@@ -821,11 +824,15 @@ pub fn run() {
 
     app.run(|app, ev| {
         if let RunEvent::Exit = ev {
-            let estado = app.state::<Estado>();
-            let _op = estado.operaciones.lock().unwrap();
-            if leer_ajustes(app)["desactivarAlSalir"].as_bool() == Some(true) {
-                if let Err(e) = fuentes::activacion::desactivar_propias(&estado.ent) { eprintln!("{e}"); }
+            {
+                let estado = app.state::<Estado>();
+                let _op = estado.operaciones.lock().unwrap();
+                if leer_ajustes(app)["desactivarAlSalir"].as_bool() == Some(true) {
+                    if let Err(e) = fuentes::activacion::desactivar_propias(&estado.ent) { eprintln!("{e}"); }
+                }
             }
+            // Lo último: en Windows, lanzar el instalador termina el proceso.
+            actualizar::al_salir(app);
         }
     });
 }

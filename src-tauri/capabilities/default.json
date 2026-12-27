@@ -12,8 +12,6 @@
     "core:window:allow-toggle-maximize",
     "core:window:allow-close",
     "core:window:allow-set-background-color",
-    "store:default",
-    "updater:default",
-    "process:allow-restart"
+    "store:default"
   ]
 }
