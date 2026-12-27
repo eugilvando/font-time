@@ -51,7 +51,8 @@ pub fn crear(app: &AppHandle, tema: &str, idioma: &str) -> tauri::Result<()> {
     app.manage(Bandeja(Mutex::new(Estado { tema: tema.into(), idioma: idioma.into(), ..Default::default() })));
 
     let inicio = json!({ "ajustes": { "tema": tema }, "menu": true });
-    let menu = WebviewWindowBuilder::new(app, "menu", WebviewUrl::default())
+    #[allow(unused_mut)]
+    let mut menu = WebviewWindowBuilder::new(app, "menu", WebviewUrl::default())
         .title("Font Time")
         .inner_size(ANCHO, ALTO)
         .decorations(false)
@@ -64,8 +65,10 @@ pub fn crear(app: &AppHandle, tema: &str, idioma: &str) -> tauri::Result<()> {
         // WS_EX_NOACTIVATE: se puede pulsar, pero no roba el foco.
         .focusable(false)
         .zoom_hotkeys_enabled(false)
-        .initialization_script(script_inicio(&inicio))
-        .build()?;
+        .initialization_script(script_inicio(&inicio));
+    #[cfg(debug_assertions)]
+    if let Some(args) = crate::args_depuracion() { menu = menu.additional_browser_args(&args); }
+    let menu = menu.build()?;
     // Con Alt+F4 se destruiría y el menú dejaría de funcionar.
     let escondido = menu.clone();
     menu.on_window_event(move |ev| {

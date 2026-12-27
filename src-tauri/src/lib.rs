@@ -578,6 +578,16 @@ fn mostrar_en_explorador(ruta: String) -> Result<(), String> {
 
 // ---- arranque ----
 
+/// Solo al compilar en modo debug: la prueba de Windows (.github/tests) maneja la app por
+/// el puerto de depuración. En la app publicada no existe. Todas las ventanas comparten
+/// los datos de WebView2, así que todas tienen que llevar los mismos argumentos.
+#[cfg(all(windows, debug_assertions))]
+pub(crate) fn args_depuracion() -> Option<String> {
+    let puerto = std::env::var("FONT_TIME_DEPURAR").ok()?;
+    // Las --disable-features son las que pone Tauri; al dar las nuestras hay que repetirlas.
+    Some(format!("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port={puerto}"))
+}
+
 fn leer_ajustes(app: &AppHandle) -> Value {
     use tauri_plugin_store::StoreExt;
     if let Some(store) = app.get_store(AJUSTES) {
@@ -815,15 +825,8 @@ pub fn run() {
                 .zoom_hotkeys_enabled(false)
                 .background_color(if oscuro { FONDO_OSCURO } else { FONDO_CLARO }.into())
                 .initialization_script(script_inicio(&inicio));
-            // Solo al compilar en modo debug: la prueba de Windows (.github/tests) maneja la
-            // ventana por el puerto de depuración. En la app publicada no existe.
             #[cfg(all(windows, debug_assertions))]
-            if let Ok(puerto) = std::env::var("FONT_TIME_DEPURAR") {
-                // Las tres primeras son las que pone Tauri; al dar las nuestras hay que repetirlas.
-                principal = principal.additional_browser_args(&format!(
-                    "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port={puerto}"
-                ));
-            }
+            if let Some(args) = args_depuracion() { principal = principal.additional_browser_args(&args); }
             let principal = principal.build()?;
             #[cfg(windows)]
             win::poner_iconos_ventana(principal.hwnd()?.0)?;
