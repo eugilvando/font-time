@@ -55,6 +55,8 @@
   }
   const otros = $derived(f.categoria === "otros");
   const carpetaDe = (ruta) => ruta.replace(/[\\/][^\\/]*$/, "");
+  // Al activar se usa una copia en la carpeta «activas» de la app: interesa la de verdad.
+  const original = $derived(f.archivos.find((a) => !/fonttime[\\/]activas[\\/]/i.test(a)) ?? f.archivo ?? "");
   const activos = $derived(f.estilos.filter((s) => s.activa).length);
   const rango = (clave) => {
     const v = f.estilos.map((s) => (clave === "peso" ? s.peso : s.propiedades?.[clave])).filter(Number.isFinite);
@@ -96,7 +98,7 @@
         color="violeta"
         sobre={[t("cat." + f.categoria), f.estilos.length + " " + t(f.estilos.length === 1 ? "estilo" : "estilos"), variable && t("fam.variable")].filter(Boolean).join(" · ")}
         titulo={f.nombre}
-        texto={t(f.activa ? (activos < f.estilos.length ? "fam.enParte" : "fam.enActiva") : "fam.enInactiva", { c: carpetaDe(f.archivo ?? ""), n: activos })}
+        texto={t(f.activa ? (activos < f.estilos.length ? "fam.enParte" : "fam.enActiva") : "fam.enInactiva", { c: carpetaDe(original), n: activos })}
         letra={{ texto: otros ? "あ" : "Aa", familia: e.familia, peso: e.peso, cursiva: e.cursiva }}
       >
         {#if bloqueada}<span class="btn principal fijo" title={motivo}><Icono n="lock" />{t(f.activa ? "alwaysOn" : "fam.bloqueada")}</span>

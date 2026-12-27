@@ -54,6 +54,7 @@ button { cursor: pointer; }
 h1, h2, h3 { font-family: var(--titulos); letter-spacing: -0.025em; }
 a { color: var(--accent-text); }
 input[type="range"], input[type="checkbox"] { accent-color: var(--primary); }
+input[type="search"]::-webkit-search-cancel-button { appearance: none; }
 input::placeholder { color: var(--ink3); }
 ::selection { background: var(--primary); color: var(--on-primary); }
 

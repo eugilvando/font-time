@@ -171,6 +171,9 @@
   $effect(() => {
     if (seccion === "favoritas" && biblioteca.favoritas.some((n) => !instaladasNombres.has(n.toLowerCase()))) cargarCatalogo();
   });
+  // El color de cada familia va con su puesto en el catálogo: no cambia al filtrar, y en
+  // el orden normal no se repite al lado.
+  const puestoGoogle = $derived(new Map([...descubrir.lista].sort((a, b) => a.popularidad - b.popularidad).map((g, i) => [g.nombre, i])));
   const listaGoogle = $derived.by(() => {
     const l = descubrir.lista.filter((g) => (!filtros.categorias.length || filtros.categorias.includes(g.categoria)) && (!ql || g.nombre.toLowerCase().includes(ql)));
     if (orden === "popularidad") return [...l].sort((a, b) => a.popularidad - b.popularidad);
@@ -579,7 +582,7 @@
 {#snippet tarjetaExplorar(g)}
   <TarjetaExplorar
     {g}
-    color={VIVOS[g.popularidad % VIVOS.length]}
+    color={VIVOS[(puestoGoogle.get(g.nombre) ?? 0) % VIVOS.length]}
     muestra={muestraPropia}
     instalada={instaladasNombres.has(g.nombre.toLowerCase())}
     pct={descubrir.descargas[g.nombre]}

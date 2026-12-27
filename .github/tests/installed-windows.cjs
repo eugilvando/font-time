@@ -41,8 +41,6 @@ async function foto(page, nombre) {
   if (!process.env.CAPTURAS) return;
   await delay(400);
   await page.screenshot({ path: path.join(process.env.CAPTURAS, nombre + ".png") }).catch((e) => console.log("sin captura", nombre, String(e).split("\n")[0]));
-  const j = await page.screenshot({ type: "jpeg", quality: 35 }).catch(() => null);
-  if (j) for (const [i, t] of j.toString("base64").match(/.{1,3000}/g).entries()) console.log(`IMG ${nombre} ${i} ${t}`);
 }
 async function quit({ page, done }) {
   await page.locator(".controles .cerrar").click();
