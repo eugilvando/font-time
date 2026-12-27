@@ -43,19 +43,19 @@
 </div>
 
 <style>
-  /* Botones redondeados como el resto de la app, centrados en la barra de 52 px. */
-  .controles { display: flex; align-items: center; gap: 2px; margin-right: 10px; }
+  /* Botones redondeados como el resto de la app. */
+  .controles { display: flex; align-items: center; gap: 2px; flex: none; }
   button {
-    width: 34px;
-    height: 28px;
+    width: 36px;
+    height: 36px;
     padding: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     border: 0;
-    border-radius: 7px;
+    border-radius: 50%;
     background: transparent;
-    color: var(--ink3);
+    color: var(--ink2);
     transition: background-color 0.15s, color 0.15s;
   }
   /* Cerrar también en gris: el rojo es solo para el acento (docs/design.md). */

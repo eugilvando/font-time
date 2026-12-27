@@ -11,6 +11,9 @@ export function t(clave, vars) {
   return texto;
 }
 
+/** «1 família», «1.904 famílias»: base es "familias", "colecciones"… */
+export const cuantas = (base, n) => t(base + (n === 1 ? "1" : "N"), { n: n.toLocaleString(locales[idioma()]) });
+
 export const locale = () => locales[idioma()];
 
 $effect.root(() => {

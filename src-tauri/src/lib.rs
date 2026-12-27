@@ -359,6 +359,18 @@ fn carpetas(estado: State<Estado>) -> Vec<Carpeta> {
 }
 
 #[tauri::command]
+async fn elegir_fuentes(app: AppHandle) -> Result<Vec<PathBuf>, String> {
+    use tauri_plugin_dialog::DialogExt;
+    let elegidas = app
+        .dialog()
+        .file()
+        .add_filter("TTF, OTF, TTC, OTC", &["ttf", "otf", "ttc", "otc"])
+        .blocking_pick_files()
+        .unwrap_or_default();
+    elegidas.into_iter().map(|f| f.into_path().map_err(err)).collect()
+}
+
+#[tauri::command]
 async fn anadir_carpeta(app: AppHandle) -> Result<Option<Value>, String> {
     use tauri_plugin_dialog::DialogExt;
     let Some(elegida) = app.dialog().file().blocking_pick_folder() else { return Ok(None) };
@@ -629,6 +641,7 @@ pub fn run() {
             excluir::papelera, caracteres, glifos::licencia_fuente, glifos::mapa_glifos, glifos::trazos_glifos,
             carpetas,
             anadir_carpeta,
+            elegir_fuentes,
             quitar_carpeta,
             google_catalogo,
             google_instalar,

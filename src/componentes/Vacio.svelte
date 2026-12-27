@@ -1,28 +1,26 @@
 <script>
-  // Estado vacío: un icono fino y gris, el título, una frase y, si hace falta, un botón.
-  import { SearchX } from "@lucide/svelte";
+  // Estado vacío: un icono en su disco de color, el título, una frase y, si hace falta, un botón.
+  import Icono from "./Icono.svelte";
 
-  let { icono = SearchX, titulo, texto, boton = "", onboton = null, girando = false } = $props();
-  const Icono = $derived(icono);
+  let { icono = "search", color = "violeta", titulo, texto, boton = "", onboton = null, girando = false } = $props();
 </script>
 
 <div class="vacio">
-  <span class="icono" class:girando><Icono size={36} strokeWidth={1.5} /></span>
+  <span class="icono" class:girando style:background="var(--vivo-{color})" style:color="var(--vivo-{color}-ink)"><Icono n={icono} tam={44} /></span>
   <div class="txt">
     <span class="titulo">{titulo}</span>
     {#if texto}<span class="texto">{texto}</span>{/if}
   </div>
-  {#if boton}<button type="button" onclick={onboton}>{boton}</button>{/if}
+  {#if boton}<button type="button" class="btn principal" onclick={onboton}>{boton}</button>{/if}
 </div>
 
 <style>
-  .vacio { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding-bottom: 60px; animation: tf-up 0.3s ease-out; }
-  .icono { color: var(--ink3); display: flex; }
+  .vacio { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 40px 24px 60px; animation: tf-up 0.3s ease-out; }
+  .icono { width: 96px; height: 96px; display: grid; place-items: center; border-radius: 50%; }
   .girando { animation: girar 1.1s linear infinite; }
   @keyframes girar { to { rotate: 360deg; } }
   @media (prefers-reduced-motion: reduce) { .girando { animation: none; } }
-  .txt { display: flex; flex-direction: column; gap: 6px; max-width: 360px; }
-  .titulo { font-size: var(--fs-lead); font-weight: 700; letter-spacing: -0.01em; }
+  .txt { display: flex; flex-direction: column; gap: 6px; max-width: 460px; }
+  .titulo { font: 800 26px/1.15 var(--titulos); letter-spacing: -0.025em; }
   .texto { font-size: var(--fs-body); line-height: 1.5; color: var(--ink2); text-wrap: pretty; }
-  button { height: 30px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--ink); color: var(--win); font: 600 var(--fs-small) var(--sans); }
 </style>

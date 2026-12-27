@@ -60,7 +60,9 @@ const POR_DEFECTO = {
   autoInstalar: false,
   atajos: { ...ATAJOS },
   vista: "lista",
-  tamano: 42,
+  tamano: 28,
+  // lateral | superior: dónde va la navegación.
+  navegacion: "lateral",
 };
 
 export const ajustes = $state({ ...POR_DEFECTO, ...inicio.ajustes });

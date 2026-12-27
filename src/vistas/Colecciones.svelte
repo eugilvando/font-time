@@ -1,0 +1,49 @@
+<script>
+  // Todas las colecciones, cada una con su color.
+  import Icono from "../componentes/Icono.svelte";
+  import TarjetaViva from "../componentes/TarjetaViva.svelte";
+  import Segmentado from "../componentes/Segmentado.svelte";
+  import { biblioteca } from "../lib/biblioteca.svelte.js";
+  import { coloresDe } from "../lib/colores.js";
+  import { t, cuantas } from "../lib/i18n.svelte.js";
+  let { onabrir, onnueva, oncarpetas } = $props();
+  const lista = $derived(biblioteca.colecciones);
+  const colores = $derived(coloresDe(lista.map((c) => c.id)));
+  const organizadas = $derived(new Set(lista.flatMap((c) => c.fuentes)).size);
+</script>
+
+<div class="caja">
+  <div class="encabezado">
+    <div>
+      <h1>{t("nav.collections")}</h1>
+      <p>{cuantas("colecciones", lista.length)} · {cuantas("familias", organizadas)}</p>
+    </div>
+    <div class="acciones">
+      <Segmentado etiqueta={t("nav.collections")} opciones={[{ valor: "col", etiqueta: t("nav.collections") }, { valor: "car", etiqueta: t("nav.folders") }]} valor="col" onelegir={oncarpetas} />
+      <button type="button" class="btn principal" onclick={onnueva}><Icono n="add" />{t("col.nueva")}</button>
+    </div>
+  </div>
+  {#if lista.length}
+    <div class="rejilla">
+      {#each lista as c (c.id)}
+        <TarjetaViva grande color={colores[c.id]} titulo={c.nombre} texto={cuantas("familias", c.fuentes.length)} numero={c.fuentes.length} boton={t("col.abrir")} onclick={() => onabrir(c.id)} />
+      {/each}
+    </div>
+  {:else}
+    <div class="nada">
+      <span class="disco"><Icono n="folder_special" tam={44} /></span>
+      <h2>{t("col.vacioTitulo")}</h2>
+      <p>{t("col.vacioTexto")}</p>
+      <button type="button" class="btn principal" onclick={onnueva}>{t("col.nueva")}</button>
+    </div>
+  {/if}
+</div>
+
+<style>
+  .caja { flex: 1; min-height: 0; overflow-y: auto; padding: 0 40px 60px; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); grid-auto-rows: 252px; gap: 20px; }
+  .nada { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 60px 20px; text-align: center; }
+  .nada h2 { margin: 8px 0 0; font-size: 26px; font-weight: 800; }
+  .nada p { margin: 0 0 12px; max-width: 42ch; color: var(--ink2); }
+  .disco { width: 96px; height: 96px; display: grid; place-items: center; border-radius: 50%; background: var(--vivo-violeta); color: var(--vivo-violeta-ink); }
+</style>

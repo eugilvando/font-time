@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ACENTOS, VIVOS, TINTA, acentoEnUso, contraste, esColor, mezclar, variables } from "./colores.js";
+import { ACENTOS, VIVOS, TINTA, acentoEnUso, contraste, esColor, mezclar, variables, coloresDe } from "./colores.js";
 
 const PRUEBA = [...Object.values(ACENTOS), "#0078d4", "#000000", "#ffffff", "#808080", "#ffff00", "#00007f"];
 
@@ -33,4 +33,12 @@ test("color de Windows, con vuelta al elegido si falta", () => {
   assert.equal(acentoEnUso({ destaque: "azul", corSistema: false }, "#0078D4"), ACENTOS.azul);
   assert.equal(acentoEnUso({ destaque: "inventado" }, null), ACENTOS.coral);
   assert.equal(TINTA, "#16140f");
+});
+
+test("cada colección conserva su color al añadir otras, sin repetir hasta agotarlos", () => {
+  const ids = Array.from({ length: 9 }, (_, i) => "col-" + i);
+  const todos = coloresDe(ids);
+  assert.equal(new Set(ids.slice(0, 8).map((i) => todos[i])).size, 8);
+  assert.ok(Object.values(todos).every((c) => VIVOS.includes(c)));
+  assert.deepEqual(coloresDe(ids.slice(0, 5)), Object.fromEntries(ids.slice(0, 5).map((i) => [i, todos[i]])));
 });

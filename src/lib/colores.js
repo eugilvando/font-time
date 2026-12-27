@@ -25,6 +25,21 @@ const FIJOS = {
 };
 export const VIVOS = Object.keys(FIJOS);
 
+/** Color de cada colección. Sale de su id (no se guarda: el diario de sincronización
+    solo lleva nombre y fuentes), sin repetir mientras queden colores libres. */
+export function coloresDe(ids) {
+  const orden = ["violeta", "rosa", "verde", "ambar", "azul", "ameixa", "lima", "terra"];
+  const mapa = {};
+  let libres = [...orden];
+  for (const id of ids) {
+    if (!libres.length) libres = [...orden];
+    let n = 0;
+    for (const c of id) n = (n * 31 + c.codePointAt(0)) >>> 0;
+    [mapa[id]] = libres.splice(n % libres.length, 1);
+  }
+  return mapa;
+}
+
 export const esColor = (c) => /^#[0-9a-f]{6}$/i.test(c ?? "");
 const canales = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
 

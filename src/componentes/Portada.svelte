@@ -1,0 +1,27 @@
+<script>
+  // Cabecera de color de una colección o una carpeta: título grande y sus botones.
+  import Icono from "./Icono.svelte";
+  let { color, sobre = "", titulo, texto = "", numero = null, icono = null, children } = $props();
+</script>
+
+<section style:background="var(--vivo-{color})" style:--fondo="var(--vivo-{color})" style:--tinta="var(--vivo-{color}-ink)" style:--fantasma="var(--vivo-{color}-ghost)">
+  <span class="fantasma" aria-hidden="true">{#if icono}<Icono n={icono} tam={210} />{:else}<span class="num">{numero}</span>{/if}</span>
+  {#if sobre}<div class="sobre">{sobre}</div>{/if}
+  <h1 title={titulo}>{titulo}</h1>
+  {#if texto}<div class="texto">{texto}</div>{/if}
+  <div class="botones">{@render children?.()}</div>
+</section>
+
+<style>
+  section { position: relative; overflow: hidden; padding: 32px; border-radius: 36px; color: var(--tinta); }
+  section > :not(.fantasma) { position: relative; }
+  .sobre { font-weight: 600; }
+  h1 { margin: 8px 0 0; font-size: clamp(34px, 5vw, 60px); font-weight: 800; line-height: 1.06; overflow-wrap: anywhere; }
+  .texto { margin-top: 8px; overflow-wrap: anywhere; user-select: text; }
+  .botones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .botones :global(.btn) { min-height: 48px; padding: 0 22px; color: var(--tinta); box-shadow: inset 0 0 0 1px var(--tinta); background: var(--fondo); }
+  .botones :global(.btn.principal) { background: var(--tinta); color: var(--fondo); box-shadow: none; }
+  .botones :global(.btn:focus-visible) { outline-color: var(--tinta); }
+  .fantasma { position: absolute; right: 8px; bottom: -30px; color: var(--fantasma); pointer-events: none; }
+  .fantasma .num { display: block; margin-bottom: -14px; font: 800 250px/1 var(--titulos); letter-spacing: -0.07em; }
+</style>

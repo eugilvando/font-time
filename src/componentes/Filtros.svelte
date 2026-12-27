@@ -1,5 +1,6 @@
 <script>
-  import { SlidersHorizontal, X } from "@lucide/svelte";
+  import { X } from "@lucide/svelte";
+  import Icono from "./Icono.svelte";
   import { t } from "../lib/i18n.svelte.js";
   import { ajustes } from "../lib/ajustes.svelte.js";
   import { vacios, cantidad, categorias, medidas, distribucion } from "../lib/filtros.js";
@@ -32,7 +33,7 @@
   }
 </script>
 <svelte:window onresize={posicion}/>
-<button class="trigger" bind:this={boton} popovertarget={id} aria-label={t("filter.title")} title={t("filter.title")}><SlidersHorizontal size={16}/>{#if n}<b>{n}</b>{/if}</button>
+<button type="button" class="btn" bind:this={boton} popovertarget={id}><Icono n="filter_list" />{t("filter.title")}{#if n}<b class="num">{n}</b>{/if}</button>
 <div class="panel" bind:this={panel} {id} popover="auto" ontoggle={posicion} role="region" aria-label={t("filter.title")}>
   <header><strong>{t("filter.title")}</strong><button popovertarget={id} popovertargetaction="hide" aria-label={t("close")}><X size={14}/></button></header>
   <div class="chips">
@@ -60,8 +61,8 @@
   </footer>
 </div>
 <style>
-  .trigger,header button {display:inline-flex;align-items:center;justify-content:center;gap:3px;border:1px solid var(--line2);border-radius:6px;background:var(--field);color:var(--ink);min-height:30px;padding:5px 8px;}
-  .trigger b {font-size:var(--fs-meta);}
+  header button {display:inline-flex;align-items:center;justify-content:center;gap:3px;border:1px solid var(--line2);border-radius:6px;background:var(--field);color:var(--ink);min-height:30px;padding:5px 8px;}
+  .btn b {min-width:20px;padding:2px 6px;border-radius:999px;background:var(--primary);color:var(--on-primary);font-size:var(--fs-meta);text-align:center;}
   .panel {position:fixed;inset:auto;margin:0;padding:14px;width:min(430px,84%);overflow:auto;background:var(--field);color:var(--ink);border:1px solid var(--line2);border-radius:12px;box-shadow:var(--flotante);}
   header,footer,form {display:flex;align-items:center;gap:6px;justify-content:space-between;flex-wrap:wrap;}
   header strong {font-size:var(--fs-lead);} h3 {font-size:var(--fs-body);margin:14px 0 6px;}
