@@ -2,7 +2,7 @@
   // Interruptor de cada fuente: a la derecha = activa, en medio = solo algunos
   // estilos, candado = no se puede tocar (el motivo sale al pasar por encima).
   import Icono from "./Icono.svelte";
-  let { activa, parcial = false, bloqueada = false, titulo, icono = "lock", onclick } = $props();
+  let { activa, parcial = false, bloqueada = false, titulo, icono = "lock", disabled = false, onclick } = $props();
 </script>
 
 {#if bloqueada}
@@ -13,6 +13,7 @@
     role="switch"
     class:activa={activa && !parcial}
     class:parcial
+    {disabled}
     title={titulo}
     aria-label={titulo}
     aria-checked={parcial ? "mixed" : activa}
@@ -28,5 +29,6 @@
   .activa i { left: 23px; background: var(--on-primary); }
   .parcial { background: var(--primary-container); }
   .parcial i { left: 13px; background: var(--accent-text); }
+  button:disabled { opacity: 0.5; cursor: default; }
   .candado { flex: none; width: 46px; height: 26px; display: grid; place-items: center; color: var(--ink2); }
 </style>

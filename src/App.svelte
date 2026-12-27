@@ -14,7 +14,7 @@
   import { intercambio } from "./lib/intercambio.svelte.js";
   import Icono from "./componentes/Icono.svelte";
   import Superior from "./componentes/Superior.svelte";
-  import Actualizacion from "./componentes/Actualizacion.svelte";
+  import Novedades from "./componentes/Novedades.svelte";
   import TarjetaViva from "./componentes/TarjetaViva.svelte";
   import Portada from "./componentes/Portada.svelte";
   import DialogoColeccion from "./componentes/DialogoColeccion.svelte";
@@ -38,7 +38,7 @@
   import Especimen from "./vistas/Especimen.svelte";
   import Comparar from "./vistas/Comparar.svelte";
 
-  import { ajustes, esWindows, enTauri, temaActual } from "./lib/ajustes.svelte.js";
+  import { ajustes, esWindows, enTauri, temaActual, estrenaVersion } from "./lib/ajustes.svelte.js";
   import { arbolCarpetas, dentro, enCarpeta } from "./lib/carpetas.js";
   import { t, cuantas } from "./lib/i18n.svelte.js";
   import { avisar } from "./lib/avisos.svelte.js";
@@ -71,6 +71,8 @@
   let posicion = $state(0);
   let panelFiltros = $state(false);
   // Diálogo Instalar fontes: null si está cerrado; si no, las rutas recién soltadas.
+  let novedades = $state(estrenaVersion());
+  const abrirWeb = (cual) => llamar("abrir_web", { cual }).catch((e) => avisar("err", t("err.una"), String(e)));
   let instalando = $state.raw(null);
   let soltando = $state(false);
   let carpetas = $state([]);
@@ -231,6 +233,10 @@
     };
     bajar(carpetasCuenta);
     return salida;
+  });
+  // Importar desde Ajustes: el resumen ocupa su sitio (nunca un diálogo sobre otro).
+  $effect(() => {
+    if (intercambio.entrada) ajustesEn = null;
   });
   const irACarpetas = () => irA(carpetas.length ? "car:" + carpetas[0].ruta : "carpetas");
   const vistaNormal = $derived(!detalleF && !comparadas.length);
@@ -412,7 +418,7 @@
 
   // ---- teclado ----
   function tecla(e) {
-    if (document.querySelector("dialog[open], [popover]:popover-open")) return;
+    if (document.querySelector('dialog[open], [popover="auto"]:popover-open')) return;
     if (ajustesEn || splash) return;
     const combo = comboDe(e) ?? "";
     const tag = e.target?.tagName ?? "";
@@ -464,11 +470,11 @@
     let montada = true;
     iniciarBiblioteca().then(() => { if (montada) dejarSync = iniciarSync(); });
     const dejarAdobe = iniciarAdobe();
-    iniciarActualizador();
+    const dejarActualizador = iniciarActualizador();
     iniciarFuentes();
     precargar(muestra);
     llamar("carpetas").then((l) => (carpetas = l));
-    if (!enTauri) return;
+    if (!enTauri) return dejarActualizador;
     // Fuentes instaladas o quitadas con otros programas: se comprueban al volver a
     // la ventana, como mucho cada 15 s (solo se releen los archivos que cambian).
     let ultimaVuelta = Date.now();
@@ -489,7 +495,7 @@
         } else if (payload === "descubrir") {
           ajustesEn = null;
           irA("descubrir");
-        } else if (payload === "ajustes") ajustesEn = "ajustes";
+        } else if (payload === "ajustes") ajustesEn = "aspecto";
       });
     });
     let quitar;
@@ -510,6 +516,7 @@
       montada = false;
       dejarSync?.();
       dejarAdobe();
+      dejarActualizador();
       window.removeEventListener("focus", alVolver);
       quitar?.();
       quitarBandeja?.();
@@ -788,11 +795,11 @@
       onnueva={() => (dialogoCol = { tipo: "nueva" })}
       onrenombrar={renombrar}
       onanadirCarpeta={anadirCarpeta}
-      onajustes={() => (ajustesEn = "ajustes")}
+      onajustes={() => (ajustesEn = "aspecto")}
       onacerca={() => (ajustesEn = "acerca")}
     />
   {:else}
-    <Superior {seccion} bind:q bind:buscador onbuscar={alBuscar} onseccion={irA} onajustes={() => (ajustesEn = "ajustes")} />
+    <Superior {seccion} bind:q bind:buscador onbuscar={alBuscar} onseccion={irA} onajustes={() => (ajustesEn = "aspecto")} />
   {/if}
 
   <main>
@@ -887,20 +894,19 @@
   {/if}
 
   {#if ajustesEn}
-    <Ajustes {carpetas} onanadirCarpeta={() => anadirCarpeta()} onquitarCarpeta={quitarCarpeta} onelegirCarpeta={() => anadirCarpeta(true)} bind:pestana={ajustesEn} oncerrar={() => (ajustesEn = null)} cuentas={{ instaladas: instaladas.length, activas: activasN, favoritas: biblioteca.favoritas.length }} />
+<Ajustes {carpetas} onanadirCarpeta={() => anadirCarpeta()} onquitarCarpeta={quitarCarpeta} onelegirCarpeta={() => anadirCarpeta(true)} bind:pestana={ajustesEn} oncerrar={() => (ajustesEn = null)} onweb={abrirWeb} onnovedades={() => ((ajustesEn = null), (novedades = true))} />
   {/if}
 
   {#if instalando}<DialogoInstalar rutas={instalando} {soltando} destino={ajustes.carpetaPrincipal} oncerrar={() => (instalando = null)} oncopiar={instalarArchivos} />{/if}
-  {#if intercambio.entrada}<DialogoImportar />{/if}
+  {#if intercambio.entrada && !ajustesEn}<DialogoImportar />{/if}
+  {#if novedades && !splash}<Novedades oncerrar={() => (novedades = false)} onweb={abrirWeb} />{/if}
   {#if dialogoCol}<DialogoColeccion que={dialogoCol} oncerrar={() => (dialogoCol = null)} oncrear={crearColeccion} onrenombrar={renombrar} oneliminar={borrarColeccion} />{/if}
 
-  {#if !lateral}<div class="novedad"><Actualizacion /></div>{/if}
-
-  {#if !arrastre.activo}<Avisos elevados={seleccionadas.length > 0 && vistaNormal && !enDescubrir} />{/if}
+  {#if !arrastre.activo}<Avisos onweb={abrirWeb} elevados={seleccionadas.length > 0 && vistaNormal && !enDescubrir} />{/if}
 
   {#if splash}
     <div class="splash">
-      <Marca ancho={245} />
+      <Marca ancho={300} />
     </div>
   {/if}
 </div>
@@ -944,7 +950,6 @@
   @container (max-width: 900px) {
     .atajos { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 160px; }
   }
-  .novedad { position: absolute; right: 24px; bottom: 24px; z-index: 5; width: 280px; }
 
   .soltar { position: absolute; inset: 0; z-index: 9; padding: 24px; background: var(--surface); animation: tf-fade 0.15s ease-out; }
   .marco { height: 100%; border: 3px dashed var(--primary); border-radius: 36px; background: var(--primary-container); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; }

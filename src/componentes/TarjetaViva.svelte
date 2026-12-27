@@ -17,7 +17,7 @@
 >
   <span class="fantasma" aria-hidden="true">{#if icono}<Icono n={icono} tam={150} />{:else}<span class="num cifra">{numero}</span>{/if}</span>
   <span class="titulo">{titulo}</span>
-  <span class="texto">{texto}</span>
+  {#if texto}<span class="texto">{texto}</span>{/if}
   {#if boton}<span class="boton" style:background={color ? `var(--vivo-${color}-ink)` : "var(--on-primary)"} style:color={color ? `var(--vivo-${color})` : "var(--primary)"}>{boton}</span>{/if}
 </button>
 

@@ -1,68 +1,106 @@
-// Actualizar la propia app con tauri-plugin-updater. Solo se instalan paquetes
-// firmados con la clave cuya parte pública está en tauri.conf.json: si la firma
-// no cuadra, el plugin no instala nada.
+// Actualizar la propia app. Lo hace Rust (src-tauri/src/actualizar.rs), que solo
+// acepta paquetes firmados con nuestra clave; aquí se decide cuándo y se cuenta.
 //
-// La única consulta es a GitHub (latest.json de la última release) y solo si
-// «buscar actualizaciones al abrir» está activado, o al pulsar «buscar ahora».
+// La única consulta es a GitHub (latest.json de la última release), con la
+// frecuencia elegida en Ajustes o al pulsar «verificar ahora».
 import { ajustes, enTauri } from "./ajustes.svelte.js";
+import { toca } from "./frecuencia.js";
 
-// estado: idle | buscando | nada | available | downloading | installing | error
-export const nueva = $state({ estado: "idle", version: "", bajado: 0, total: 0, error: "", portable: false, cerrado: false });
+// estado: quieta | buscando | alDia | disponible | bajando | lista | programada | error | firma
+// fallo: qué se estaba haciendo al fallar (buscar | bajar | instalar).
+export const nueva = $state({ estado: "quieta", version: "", pct: null, fallo: "", error: "", portable: false, visible: false });
 
 export const actualizadorDisponible = Boolean(window.__TUNA__?.actualizador);
 
-let pendiente = null;
+const llamar = async (cmd, args) => (await import("@tauri-apps/api/core")).invoke(cmd, args);
+
+function fallar(que, e) {
+  nueva.fallo = que;
+  nueva.error = String(e);
+  // El plugin dice "signature" si el paquete no está firmado con nuestra clave.
+  nueva.estado = /signature/i.test(nueva.error) ? "firma" : "error";
+}
 
 export async function buscarApp(aMano = false) {
-  if (!enTauri || !actualizadorDisponible) return;
-  const { invoke } = await import("@tauri-apps/api/core");
-  const { check } = await import("@tauri-apps/plugin-updater");
-  if (aMano) nueva.estado = "buscando";
+  if (!enTauri || !actualizadorDisponible || ["buscando", "bajando"].includes(nueva.estado)) return;
+  const antes = nueva.estado;
+  nueva.estado = "buscando";
   try {
-    nueva.portable = await invoke("es_portable");
-    pendiente = await check();
-    if (pendiente) {
-      nueva.version = pendiente.version;
-      nueva.estado = "available";
-      nueva.cerrado = false;
-      if (!aMano && ajustes.autoInstalar && !nueva.portable) await instalarApp();
-    } else if (aMano) nueva.estado = "nada";
+    nueva.portable = await llamar("es_portable");
+    const r = await llamar("act_buscar");
+    ajustes.actUltima = Date.now();
+    if (!r) return (nueva.estado = aMano ? "alDia" : "quieta");
+    const otra = r.version !== nueva.version;
+    nueva.version = r.version;
+    if (r.lista) {
+      nueva.estado = antes === "programada" ? "programada" : "lista";
+      if (aMano || otra) nueva.visible = true;
+      return;
+    }
+    nueva.estado = "disponible";
+    if (ajustes.actBajar && !nueva.portable) {
+      nueva.visible = aMano;
+      await bajarApp();
+    } else if (aMano || otra) nueva.visible = true;
   } catch (e) {
     // Sin internet, o la release aún no trae latest.json: al abrir no se molesta a nadie.
-    if (aMano) {
-      nueva.error = String(e);
-      nueva.estado = "error";
-    } else nueva.estado = "idle";
+    if (aMano) fallar("buscar", e);
+    else nueva.estado = "quieta";
   }
+}
+
+export async function bajarApp() {
+  // La portátil no tiene instalador al lado: se baja a mano de la release.
+  if (nueva.portable) return llamar("abrir_web", { cual: "release" });
+  nueva.estado = "bajando";
+  nueva.pct = null;
+  const { listen } = await import("@tauri-apps/api/event");
+  const callar = await listen("actualizacion", ({ payload }) => (nueva.pct = payload));
+  try {
+    await llamar("act_descargar");
+    nueva.estado = "lista";
+    // Lista para instalar al salir sin preguntar más; el aviso deja hacerlo ya.
+    if (ajustes.actAlSalir) await llamar("act_al_salir", { valor: true });
+    nueva.visible = true;
+  } catch (e) {
+    if (String(e) === "cancelled") {
+      nueva.estado = "disponible";
+      nueva.visible = false;
+    } else {
+      fallar("bajar", e);
+      nueva.visible = true;
+    }
+  } finally {
+    callar();
+  }
+}
+export const cancelarBajada = () => llamar("act_cancelar");
+
+/** Instalar al salir del todo de la app (cerrar a la bandeja no cuenta). */
+export async function programar(si) {
+  await llamar("act_al_salir", { valor: si });
+  nueva.estado = si ? "programada" : "lista";
+  nueva.visible = true;
 }
 
 export async function instalarApp() {
-  const { invoke } = await import("@tauri-apps/api/core");
-  // La portable no tiene instalador al lado: se baja a mano de la release.
-  if (nueva.portable) return invoke("abrir_web", { cual: "release" });
-  if (!pendiente) return;
-  const { relaunch } = await import("@tauri-apps/plugin-process");
-  // Si arrancó escondida con Windows, el instalador la reabriría escondida.
-  await invoke("marcar_mostrar_al_abrir").catch(() => {});
-  nueva.estado = "downloading";
-  nueva.bajado = 0;
-  nueva.total = 0;
   try {
-    await pendiente.downloadAndInstall((e) => {
-      if (e.event === "Started") nueva.total = e.data.contentLength ?? 0;
-      else if (e.event === "Progress") nueva.bajado += e.data.chunkLength;
-      else if (e.event === "Finished") nueva.estado = "installing";
-    });
-    await relaunch();
+    await llamar("act_instalar");
   } catch (e) {
-    nueva.error = String(e);
-    nueva.estado = "error";
+    fallar("instalar", e);
+    nueva.visible = true;
   }
 }
 
+/** «Intentar de nuevo»: desde donde se quedó. */
+export const reintentar = () => (nueva.fallo === "bajar" || nueva.estado === "firma" ? bajarApp() : nueva.fallo === "instalar" ? instalarApp() : buscarApp(true));
+
 export function iniciarActualizador() {
-  if (actualizadorDisponible && enTauri && (ajustes.buscarActualizaciones || ajustes.autoInstalar)) {
-    // Un poco después de abrir, para no competir con la lista de fuentes.
-    setTimeout(() => buscarApp(false), 2500);
-  }
+  if (!actualizadorDisponible || !enTauri) return () => {};
+  const mirar = (alAbrir) => toca(ajustes.actFrecuencia, ajustes.actUltima, Date.now(), alAbrir) && !["lista", "programada"].includes(nueva.estado) && buscarApp(false);
+  // Un poco después de abrir, para no competir con la lista de fuentes. Y cada hora:
+  // en la bandeja la app puede pasar semanas abierta.
+  const primera = setTimeout(() => mirar(true), 2500);
+  const cada = setInterval(() => mirar(false), 3600000);
+  return () => (clearTimeout(primera), clearInterval(cada));
 }

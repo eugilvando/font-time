@@ -4,6 +4,7 @@
 // idioma buenos, sin esperar a nada.
 import { LazyStore } from "@tauri-apps/plugin-store";
 import { version as versionPaquete } from "../../package.json";
+import { frecuenciaDe } from "./frecuencia.js";
 import { ACENTO_INICIAL, acentoEnUso, variables } from "./colores.js";
 
 // Fuera de Tauri (vista previa en el navegador) la versión sale de package.json.
@@ -41,8 +42,14 @@ const POR_DEFECTO = {
   desbloqueadas: false,
   // Ver en la lista las del sistema que llevan candado (por defecto, ocultas).
   verBloqueadas: false,
-  // Una consulta a GitHub al abrir para ver si hay versión nueva (desactivable).
-  buscarActualizaciones: true,
+  // Actualizaciones: cada cuánto se consulta GitHub (ver frecuencia.js), si se baja
+  // sola y si se instala al salir. actUltima: cuándo se miró por última vez.
+  actFrecuencia: frecuenciaDe(inicio.ajustes),
+  actBajar: true,
+  actAlSalir: true,
+  actUltima: 0,
+  // Última versión cuyas novedades se han enseñado.
+  versionVista: "",
   // Texto de prueba por defecto ("" = el de siempre del idioma).
   textoPrueba: "",
   muestras: null,
@@ -57,7 +64,6 @@ const POR_DEFECTO = {
   inicioOculto: true,
   adobe: false,
   adobeCerrar: false,
-  autoInstalar: false,
   atajos: { ...ATAJOS },
   vista: "lista",
   tamano: 28,
@@ -72,6 +78,16 @@ export const ajustes = $state({ ...POR_DEFECTO, ...inicio.ajustes });
 ajustes.atajos = { ...ATAJOS, ...(ajustes.atajos || {}) };
 
 if (!ajustes.idiomaElegido) ajustes.idioma = idiomaSistema;
+
+/** Recién actualizada: hay ajustes de antes y son de otra versión. Solo una vez. */
+export function estrenaVersion() {
+  const antes = ajustes.versionVista;
+  ajustes.versionVista = version;
+  const habia = Object.keys(inicio.ajustes ?? {}).length > 0;
+  // Las correcciones (1.0.1) no traen novedades que contar.
+  const serie = (v) => v.split(".").slice(0, 2).join(".");
+  return habia && serie(antes) !== serie(version);
+}
 
 export function ponerIdioma(idioma) {
   ajustes.idioma = idioma;

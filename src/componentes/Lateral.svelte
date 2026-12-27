@@ -4,7 +4,6 @@
   import Marca from "./Marca.svelte";
   import Icono from "./Icono.svelte";
   import Buscador from "./Buscador.svelte";
-  import Actualizacion from "./Actualizacion.svelte";
   import { ajustes, version } from "../lib/ajustes.svelte.js";
   import { arrastre } from "../lib/arrastre.svelte.js";
   import { t } from "../lib/i18n.svelte.js";
@@ -122,7 +121,6 @@
   </nav>
 
   <div class="pie">
-    <Actualizacion />
     {@render item(t("nav.settings"), false, onajustes, { icono: "settings" })}
     <button type="button" class="item" onclick={onacerca}><Icono n="info" /><span class="texto">{t("nav.about")}</span><span class="cuenta num">{version}</span></button>
   </div>

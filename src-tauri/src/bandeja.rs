@@ -2,7 +2,7 @@
 //! de las carpetas vigiladas siguen disponibles. El menú del clic derecho no es
 //! el nativo de Windows (que no se puede pintar a nuestro gusto) sino una
 //! ventanita propia, src/Menu.svelte, creada al arrancar y escondida hasta que
-//! hace falta. Es el mismo que el de tuna-dlp, con el diseño de tuna-fonts.
+//! hace falta. Es el mismo que el de tuna-dlp, con el diseño de la app.
 //!
 //! El menú nunca se queda con el foco: si lo hiciera, el desplegable de iconos
 //! ocultos de Windows (la flecha) se cerraría al abrirlo. Así que se cierra «a
@@ -32,8 +32,8 @@ use windows_sys::Win32::{
 
 use crate::{err, script_inicio};
 
-const ANCHO: f64 = 264.0;
-const ALTO: f64 = 292.0;
+const ANCHO: f64 = 296.0;
+const ALTO: f64 = 348.0;
 
 /// Lo que enseña el menú. Lo manda la ventana principal.
 #[derive(Clone, Serialize, Default)]
