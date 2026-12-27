@@ -136,20 +136,59 @@ fn sin_extension(ruta: &Path) -> String {
     ruta.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default()
 }
 
-/// Ejes declarados por la cara de la familia solicitada.
-pub fn ejes(ruta: &Path, familia: &str) -> Result<Vec<serde_json::Value>, String> {
+/// Ejes e instancias con nombre («Thin», «Bold»…) de la cara de la familia solicitada.
+pub fn ejes(ruta: &Path, familia: &str) -> Result<serde_json::Value, String> {
     let mut file = File::open(ruta).map_err(|e| e.to_string())?;
     for inicio in inicios(&mut file)? {
         let t = tablas(&mut file, inicio, &[b"name", b"fvar"])?;
         let Some(names) = t[0].as_deref().and_then(ttf_parser::name::Table::parse) else {continue};
         if nombre(&names, 16).or_else(||nombre(&names,1)).as_deref()!=Some(familia) {continue;}
-        let Some(table) = t[1].as_deref().and_then(ttf_parser::fvar::Table::parse) else {continue};
-        return Ok(table.axes.into_iter().filter(|axis| !axis.hidden).map(|axis| serde_json::json!({
+        let Some(fvar) = t[1].as_deref() else {continue};
+        let Some(table) = ttf_parser::fvar::Table::parse(fvar) else {continue};
+        let todos: Vec<_> = table.axes.into_iter().collect();
+        let instancias: Vec<_> = instancias(fvar).into_iter().filter(|(_, v)| v.len() == todos.len()).filter_map(|(id, valores)| {
+            let ejes: serde_json::Map<_, _> = todos.iter().zip(valores).map(|(a, v)| (a.tag.to_string(), serde_json::json!(v))).collect();
+            Some(serde_json::json!({ "nombre": nombre(&names, id)?, "valores": ejes }))
+        }).collect();
+        return Ok(serde_json::json!({ "instancias": instancias, "ejes": todos.iter().filter(|axis| !axis.hidden).map(|axis| serde_json::json!({
             "tag": axis.tag.to_string(), "label": nombre(&names,axis.name_id).unwrap_or_else(||axis.tag.to_string()),
             "min": axis.min_value, "max": axis.max_value, "value": axis.def_value
-        })).collect());
+        })).collect::<Vec<_>>() }));
     }
-    Ok(Vec::new())
+    Ok(serde_json::json!({ "ejes": [], "instancias": [] }))
+}
+
+/// Instancias de la tabla fvar: id del nombre y un valor por eje. ttf-parser no las
+/// da. Con datos cortados o incoherentes devuelve las que haya podido leer.
+fn instancias(t: &[u8]) -> Vec<(u16, Vec<f32>)> {
+    let campo = |i| be16(t, i).unwrap_or(0) as usize;
+    let (datos, ejes, tam_eje, n, tam) = (campo(4), campo(8), campo(10), campo(12), campo(14));
+    if tam < 4 + ejes * 4 { return Vec::new(); }
+    (0..n).map_while(|i| {
+        let p = datos + ejes * tam_eje + i * tam;
+        let valores = (0..ejes).map(|e| be32(t, p + 4 + e * 4).map(|v| v as i32 as f32 / 65536.0)).collect::<Option<Vec<_>>>()?;
+        Some((be16(t, p)?, valores))
+    }).collect()
+}
+
+#[cfg(test)]
+mod pruebas_instancias {
+    use super::instancias;
+
+    #[test]
+    fn lee_instancias_y_aguanta_datos_cortados() {
+        let mut t = Vec::new();
+        for v in [1u16, 0, 16, 2, 1, 20, 2, 8] { t.extend(v.to_be_bytes()); }
+        t.extend([0; 20]);
+        for (id, peso) in [(300u16, 400i32), (301, 700)] {
+            t.extend(id.to_be_bytes());
+            t.extend([0; 2]);
+            t.extend((peso << 16).to_be_bytes());
+        }
+        assert_eq!(instancias(&t), vec![(300, vec![400.0]), (301, vec![700.0])]);
+        assert_eq!(instancias(&t[..t.len() - 2]).len(), 1);
+        assert!(instancias(&t[..6]).is_empty());
+    }
 }
 
 /// Todas las caras de un archivo, con su categoría.

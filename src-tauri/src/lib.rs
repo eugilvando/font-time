@@ -467,14 +467,62 @@ fn abrir_web(cual: String) -> Result<(), String> {
         "release" => "https://github.com/eugilvando/font-time/releases/latest",
         "fallo" => "https://github.com/eugilvando/font-time/issues/new/choose",
         "repo" => "https://github.com/eugilvando/font-time",
+        "licencia" => "https://github.com/eugilvando/font-time/blob/main/LICENSE",
+        "terceros" => "https://github.com/eugilvando/font-time/blob/main/THIRD-PARTY-NOTICES.md",
+        // El proyecto del que parte Font Time.
+        "original" => "https://github.com/atunfrito/tuna-fonts",
         _ => return Err(format!("dirección desconocida: {cual}")),
     };
+    abrir_url(url)
+}
+
+pub(crate) fn abrir_url(url: &str) -> Result<(), String> {
     // Con ShellExecute y no con «explorer url»: el Explorador no reconoce como web
     // una dirección con parámetros (?a=1&b=2) y abría la carpeta Documentos.
     #[cfg(windows)]
     { win::abrir_url(url) }
     #[cfg(unix)]
     { abrir_nativo(Path::new(url), false) }
+}
+
+/// Abre una carpeta vigilada, o una de las que cuelgan de ella.
+#[tauri::command]
+fn mostrar_carpeta(app: AppHandle, ruta: PathBuf) -> Result<(), String> {
+    let estado = app.state::<Estado>();
+    let real = ruta.canonicalize().map_err(err)?;
+    let vigilada = estado.carpetas.lock().unwrap().iter().filter_map(|c| c.canonicalize().ok()).any(|c| real.starts_with(c));
+    if !vigilada || !real.is_dir() { return Err(format!("{}: not a watched folder", ruta.display())); }
+    #[cfg(windows)]
+    { std::process::Command::new("explorer").arg(&ruta).spawn().map(|_| ()).map_err(err) }
+    #[cfg(unix)]
+    { abrir_nativo(&ruta, false) }
+}
+
+/// Lo que se copiaría con estos archivos y carpetas (con sus subcarpetas), para
+/// enseñarlo antes de copiar nada.
+#[tauri::command]
+async fn previa_importacion(rutas: Vec<PathBuf>) -> Result<Vec<Value>, String> {
+    fondo(move || Ok(previa(&rutas))).await
+}
+
+fn previa(rutas: &[PathBuf]) -> Vec<Value> {
+    let mut vistas = std::collections::HashSet::new();
+    rutas.iter()
+        .flat_map(|r| if r.is_dir() { fuentes::listar(r, true) } else { vec![r.clone()] })
+        .filter(|r| fuentes::es_fuente(r) && vistas.insert(fuentes::clave_ruta(r)))
+        .map(|r| {
+            let caras = fuentes::leer::caras(&r).and_then(|c| if c.is_empty() { Err("No font faces".into()) } else { Ok(c) });
+            json!({
+                "ruta": r,
+                "archivo": r.file_name().unwrap_or_default().to_string_lossy(),
+                "bytes": fs::metadata(&r).map(|m| m.len()).unwrap_or(0),
+                "familia": caras.as_ref().ok().map(|c| c[0].familia.clone()),
+                "estilo": caras.as_ref().ok().map(|c| c[0].estilo.clone()),
+                "caras": caras.as_ref().map(Vec::len).unwrap_or(0),
+                "error": caras.err(),
+            })
+        })
+        .collect()
 }
 
 /// Abre el Explorador con el archivo de una fuente seleccionado. Solo acepta
@@ -657,7 +705,7 @@ pub fn run() {
             adobe::adobe_script, adobe::adobe_actualizar, adobe::adobe_mantener,
             intercambio::importar_colecciones, intercambio::exportar_colecciones,
             intercambio::configurar_sync, intercambio::diario_sync, intercambio::etiquetas_publicas, intercambio::ejes_fuente,
-            mostrar_en_explorador,
+            mostrar_en_explorador, mostrar_carpeta, previa_importacion, glifos::abrir_licencia,
         ])
         .setup(|app| {
             let handle = app.handle().clone();

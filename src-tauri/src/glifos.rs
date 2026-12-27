@@ -54,6 +54,28 @@ pub async fn licencia_fuente(app:AppHandle, fuente:Fuente) -> Result<serde_json:
     }).await
 }
 
+/// Abre la dirección de la licencia. La lee del archivo, no la da la interfaz, y
+/// solo vale una web normal.
+#[tauri::command]
+pub async fn abrir_licencia(app:AppHandle, fuente:Fuente) -> Result<(),String> {
+    let v=licencia_fuente(app,fuente).await?;
+    let url=v["url"].as_str().unwrap_or_default().trim().to_owned();
+    if !es_web(&url) { return Err("Invalid license address".into()); }
+    crate::abrir_url(&url)
+}
+fn es_web(url:&str) -> bool {
+    (url.starts_with("https://") || url.starts_with("http://")) && url.len()<2000 && url.chars().all(|c| c.is_ascii_graphic() && !matches!(c,'"'|'\''|'<'|'>'|'\\'|'^'|'`'|'|'))
+}
+
+#[cfg(test)]
+mod pruebas_licencia {
+    #[test]
+    fn solo_direcciones_web() {
+        assert!(super::es_web("https://openfontlicense.org"));
+        for mala in ["", "file:///C:/x.exe", "calc.exe", "https://a b", "https://a\"&calc", "javascript:x"] { assert!(!super::es_web(mala),"{mala}"); }
+    }
+}
+
 struct Trazo(String);
 impl OutlineBuilder for Trazo {
     fn move_to(&mut self,x:f32,y:f32){self.0.push_str(&format!("M{x} {}",-y));}

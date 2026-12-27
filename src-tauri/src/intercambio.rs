@@ -269,7 +269,7 @@ pub async fn ejes_fuente(
     app: AppHandle,
     ruta: String,
     familia: String,
-) -> Result<Vec<Value>, String> {
+) -> Result<Value, String> {
     fondo(move || {
         let known = app
             .state::<Estado>()
@@ -280,7 +280,7 @@ pub async fn ejes_fuente(
             .iter()
             .any(|f| f.nombre == familia && f.archivos.contains(&ruta) && f.error.is_none());
         if !known {
-            return Ok(Vec::new());
+            return Ok(serde_json::json!({ "ejes": [], "instancias": [] }));
         }
         crate::fuentes::leer::ejes(Path::new(&ruta), &familia)
     })
