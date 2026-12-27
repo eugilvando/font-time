@@ -64,7 +64,19 @@ jobs:
           $env:NODE_PATH = Join-Path $env:RUNNER_TEMP 'font-test/node_modules'
           $env:FONT_TIME_EXE = (Resolve-Path src-tauri/target/debug/font-time.exe).Path
           node .github/tests/installed-windows.cjs | Tee-Object -Variable salida
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ($LASTEXITCODE) {
+            $codigo = $LASTEXITCODE
+            Get-CimInstance Win32_Process | Where-Object Name -in 'font-time.exe','msedgewebview2.exe' | ForEach-Object { "$($_.ProcessId) $($_.Name) $($_.CommandLine)" } | ForEach-Object { $_.Substring(0, [Math]::Min(900, $_.Length)) }
+            Get-NetTCPConnection -LocalPort 9222 -ErrorAction SilentlyContinue | Format-Table
+            Get-ChildItem $perfil | Select-Object Name,Length | Format-Table
+            Get-Process font-time -ErrorAction SilentlyContinue | Select-Object Id,MainWindowTitle,Responding,SessionId | Format-List
+            Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+            $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $img = New-Object Drawing.Bitmap $b.Width,$b.Height
+            [Drawing.Graphics]::FromImage($img).CopyFromScreen(0,0,0,0,$img.Size)
+            $img.Save("$env:CAPTURAS/escritorio.png")
+            exit $codigo
+          }
           $version = ([string]($salida -match 'DESCARGADA')).Split(' ')[1]
           $limite = (Get-Date).AddMinutes(2)
           do {
