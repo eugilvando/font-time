@@ -30,8 +30,8 @@ const AJUSTES: &str = "ajustes.json";
 
 /// Fondo de la ventana de cada tema (--win en src/app.css): así no hay
 /// destello blanco mientras carga la página.
-const FONDO_CLARO: (u8, u8, u8, u8) = (0xf7, 0xf6, 0xf3, 255);
-const FONDO_OSCURO: (u8, u8, u8, u8) = (0x19, 0x18, 0x16, 255);
+const FONDO_CLARO: (u8, u8, u8, u8) = (0xf4, 0xf0, 0xe8, 255);
+const FONDO_OSCURO: (u8, u8, u8, u8) = (0x12, 0x16, 0x17, 255);
 
 fn err(e: impl ToString) -> String {
     e.to_string()
@@ -551,6 +551,32 @@ fn windows_oscuro() -> bool {
         .unwrap_or(false)
 }
 
+/// Color de destaque de Windows como «#rrggbb», o None si no se puede leer.
+#[cfg(windows)]
+#[tauri::command]
+fn acento_windows() -> Option<String> {
+    winreg::RegKey::predef(winreg::enums::HKEY_CURRENT_USER)
+        .open_subkey(r"Software\Microsoft\Windows\DWM")
+        .and_then(|k| k.get_value::<u32, _>("AccentColor"))
+        .ok()
+        .map(abgr_a_hex)
+}
+
+/// El registro guarda el color como 0xAABBGGRR.
+#[cfg(any(windows, test))]
+fn abgr_a_hex(v: u32) -> String {
+    format!("#{:02x}{:02x}{:02x}", v & 0xff, (v >> 8) & 0xff, (v >> 16) & 0xff)
+}
+
+#[cfg(test)]
+mod pruebas_acento {
+    #[test]
+    fn el_azul_de_windows() {
+        assert_eq!(super::abgr_a_hex(0xffd4_7800), "#0078d4");
+        assert_eq!(super::abgr_a_hex(0xff00_00ff), "#ff0000");
+    }
+}
+
 /// Idioma de Windows para el primer arranque: "es" si la interfaz del sistema
 /// está en español (cualquier variante), "en" para todo lo demás.
 #[cfg(windows)]
@@ -608,6 +634,7 @@ pub fn run() {
             google_instalar,
             es_portable,
             abrir_web,
+            #[cfg(windows)] acento_windows,
             #[cfg(windows)] bandeja::poner_bandeja,
             #[cfg(windows)] bandeja::estado_bandeja,
             #[cfg(windows)] bandeja::accion_bandeja,
@@ -691,8 +718,13 @@ pub fn run() {
             let idioma = Some(idioma_windows());
             #[cfg(unix)]
             let idioma: Option<&str> = None;
+            #[cfg(windows)]
+            let acento = acento_windows();
+            #[cfg(unix)]
+            let acento: Option<String> = None;
             let inicio = json!({
                 "ajustes": ajustes,
+                "acento": acento,
                 "version": app.package_info().version.to_string(),
                 "idiomaSistema": idioma,
                 "plataforma": std::env::consts::OS,

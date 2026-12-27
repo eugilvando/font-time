@@ -4,6 +4,7 @@
 // idioma buenos, sin esperar a nada.
 import { LazyStore } from "@tauri-apps/plugin-store";
 import { version as versionPaquete } from "../../package.json";
+import { ACENTO_INICIAL, acentoEnUso, variables } from "./colores.js";
 
 // Fuera de Tauri (vista previa en el navegador) la versión sale de package.json.
 const inicio = window.__TUNA__ ?? { ajustes: {}, version: versionPaquete };
@@ -20,6 +21,11 @@ export const ATAJOS = { buscar: "Ctrl+F", todas: "Ctrl+A", alternar: "Space" };
 const POR_DEFECTO = {
   // null = el de Windows la primera vez; luego, el que elijas.
   tema: null,
+  // Color de destaque (ver ACENTOS en colores.js), o el de Windows si corSistema.
+  destaque: ACENTO_INICIAL,
+  corSistema: false,
+  // «Dar o tchan»: tarjetas de colores. Apagado, en tonos del destaque.
+  tchan: true,
   // El de Windows la primera vez (es si está en español, en para lo demás); luego, el que elijas.
   idioma: idiomaSistema,
   // true en cuanto se elige el idioma a mano en ajustes (desde la 0.2.1).
@@ -73,6 +79,18 @@ let temaSistema = $state(oscuroSistema.matches ? "dark" : "light");
 oscuroSistema.addEventListener("change", (e) => { temaSistema = e.matches ? "dark" : "light"; });
 export const temaActual = () => ajustes.tema ?? temaSistema;
 
+// Color de destaque de Windows; null si no se conoce (o no es Windows).
+let acentoSistema = $state(inicio.acento ?? null);
+export const hayAcentoSistema = () => acentoSistema !== null;
+export const acentoActual = () => acentoEnUso(ajustes, acentoSistema);
+if (enTauri && esWindows) {
+  // Se puede cambiar con la app abierta: se vuelve a mirar al volver a la ventana.
+  window.addEventListener("focus", async () => {
+    const { invoke } = await import("@tauri-apps/api/core");
+    acentoSistema = await invoke("acento_windows").catch(() => acentoSistema);
+  });
+}
+
 const store = enTauri ? new LazyStore("ajustes.json", { autoSave: 150 }) : null;
 
 $effect.root(() => {
@@ -82,9 +100,13 @@ $effect.root(() => {
   let primera = true;
   $effect(() => {document.documentElement.style.setProperty("--ui-scale", String(([90,100,110,125,150].includes(ajustes.escala) ? ajustes.escala : 100)/100));});
   $effect(() => {
+    const raiz = document.documentElement.style;
+    for (const [k, v] of Object.entries(variables(acentoActual(), temaActual() === "dark", ajustes.tchan))) raiz.setProperty(k, v);
+  });
+  $effect(() => {
     const tema = temaActual();
     if (enTauri) import("@tauri-apps/api/window").then(({ getCurrentWindow }) =>
-      getCurrentWindow().setBackgroundColor(tema === "dark" ? [0x19, 0x18, 0x16, 255] : [0xf7, 0xf6, 0xf3, 255]));
+      getCurrentWindow().setBackgroundColor(tema === "dark" ? [0x12, 0x16, 0x17, 255] : [0xf4, 0xf0, 0xe8, 255]));
     const html = document.documentElement;
     if (primera || html.dataset.theme === tema) {
       html.dataset.theme = tema;
