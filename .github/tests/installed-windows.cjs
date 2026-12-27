@@ -11,12 +11,15 @@ const assert = require("node:assert/strict");
 async function launch() {
   const app = spawn(process.env.FONT_TIME_EXE, [], { windowsHide: true, env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9222" } });
   const done = new Promise((resolve) => app.once("exit", resolve));
+  let salida = "", vistas = [];
+  for (const c of [app.stdout, app.stderr]) c?.on("data", (d) => (salida += d));
   let browser;
   for (let attempt = 0; attempt < 90; attempt++) {
     await delay(1000);
     if (!browser?.isConnected()) browser = await chromium.connectOverCDP("http://127.0.0.1:9222", { timeout: 3000 }).catch(() => null);
     if (!browser) continue;
     for (const c of browser.contexts()) for (const page of c.pages()) {
+      vistas = [...vistas, page.url() + " «" + (await page.title().catch(String)) + "» main:" + (await page.locator("main").count().catch(String)) + " " + (await page.evaluate(() => document.body.innerText.slice(0, 300)).catch(String))].slice(-4);
       if ((await page.title().catch(() => "")) !== "Font Time" || !(await page.locator("main").count())) continue;
       page.setDefaultTimeout(35000);
       const errores = [];
@@ -31,6 +34,7 @@ async function launch() {
       return { page, fixture, done, errores };
     }
   }
+  console.error({ codigo: app.exitCode, conectado: !!browser?.isConnected(), vistas, salida: salida.slice(-3000) });
   throw Error("Installed window unavailable");
 }
 async function foto(page, nombre) {
