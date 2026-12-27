@@ -9,7 +9,7 @@ const path = require("node:path");
 const assert = require("node:assert/strict");
 
 async function launch() {
-  const app = spawn(process.env.FONT_TIME_EXE, [], { windowsHide: true, env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9222" } });
+  const app = spawn(process.env.FONT_TIME_EXE, [], { windowsHide: true, env: { ...process.env, FONT_TIME_DEPURAR: "9222", WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9222" } });
   const done = new Promise((resolve) => app.once("exit", resolve));
   let salida = "", vistas = [];
   for (const c of [app.stdout, app.stderr]) c?.on("data", (d) => (salida += d));
@@ -41,6 +41,8 @@ async function foto(page, nombre) {
   if (!process.env.CAPTURAS) return;
   await delay(400);
   await page.screenshot({ path: path.join(process.env.CAPTURAS, nombre + ".png") }).catch((e) => console.log("sin captura", nombre, String(e).split("\n")[0]));
+  const j = await page.screenshot({ type: "jpeg", quality: 35 }).catch(() => null);
+  if (j) for (const [i, t] of j.toString("base64").match(/.{1,3000}/g).entries()) console.log(`IMG ${nombre} ${i} ${t}`);
 }
 async function quit({ page, done }) {
   await page.locator(".controles .cerrar").click();
