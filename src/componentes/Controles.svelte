@@ -59,6 +59,6 @@
     transition: background-color 0.15s, color 0.15s;
   }
   /* Cerrar también en gris: el rojo es solo para el acento (docs/design.md). */
-  button:hover { background: var(--chip); color: var(--ink); }
+  button:hover { background: var(--track); color: var(--ink); }
   button:active { background: var(--line2); }
 </style>

@@ -1,5 +1,5 @@
 # Pruebas de cada etapa de la 1.0: interfaz en Linux y Rust en Windows.
-# No publica nada.
+# También abre la app en Windows, la usa y la actualiza a la última publicada. No publica nada.
 name: Check
 on:
   push:
@@ -40,3 +40,43 @@ jobs:
       - run: npm ci
       - run: npm run vite:build
       - run: cargo test --manifest-path src-tauri/Cargo.toml --locked
+      # La app de verdad, con una versión rebajada: así encuentra la última publicada, la
+      # baja, comprueba la firma y la instala al salir, como en el equipo de cualquiera.
+      - name: Compilar la app
+        shell: pwsh
+        run: |
+          '{"version":"0.5.9"}' | Set-Content "$env:RUNNER_TEMP/version.json"
+          npx tauri build --debug --no-bundle --config "$env:RUNNER_TEMP/version.json"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Usar la app y actualizarla al salir
+        shell: pwsh
+        run: |
+          $perfil = Join-Path $env:APPDATA 'com.eugilvando.fonttime'
+          $env:QA_FONT_DIR = Join-Path $env:RUNNER_TEMP 'OneDrive/Fontes'
+          $env:CAPTURAS = Join-Path $env:RUNNER_TEMP 'capturas'
+          $env:ACTUALIZAR = '1'
+          New-Item -ItemType Directory -Force -Path $perfil,$env:QA_FONT_DIR,$env:CAPTURAS | Out-Null
+          Copy-Item src-tauri/tests/fixtures/GochiHand-Regular.ttf $env:QA_FONT_DIR
+          ConvertTo-Json -InputObject @($env:QA_FONT_DIR) | Set-Content "$perfil/carpetas.json" -Encoding utf8NoBOM
+          @{idioma='pt-BR'; idiomaElegido=$true; tema='light'; carpetaPrincipal=$env:QA_FONT_DIR; alAbrir='instaladas'; alCerrar='salir'; buscarActualizaciones=$false} | ConvertTo-Json | Set-Content "$perfil/ajustes.json" -Encoding utf8NoBOM
+          @{favoritas=@('Gochi Hand'); colecciones=@(@{id='test'; nombre='Editorial'; fuentes=@('Gochi Hand')})} | ConvertTo-Json -Depth 5 | Set-Content "$perfil/biblioteca.json" -Encoding utf8NoBOM
+          npm install --prefix "$env:RUNNER_TEMP/font-test" --no-audit --no-fund --ignore-scripts playwright-core@1.65.1
+          $env:NODE_PATH = Join-Path $env:RUNNER_TEMP 'font-test/node_modules'
+          $env:FONT_TIME_EXE = (Resolve-Path src-tauri/target/debug/font-time.exe).Path
+          node .github/tests/installed-windows.cjs | Tee-Object -Variable salida
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $version = ([string]($salida -match 'DESCARGADA')).Split(' ')[1]
+          $limite = (Get-Date).AddMinutes(2)
+          do {
+            Start-Sleep 3
+            $reg = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object DisplayName -eq 'Font Time'
+          } while (-not $reg -and (Get-Date) -lt $limite)
+          if (-not $reg -or $reg.DisplayVersion -ne $version) { throw "No se instaló $version al salir: $($reg.DisplayVersion)" }
+          Start-Sleep 10
+          if (Get-Process -Name font-time -ErrorAction SilentlyContinue) { throw 'La app se volvió a abrir sola' }
+          Write-Host "PASS actualización $version instalada al salir, sin reabrir la app"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: capturas-windows
+          path: ${{ runner.temp }}/capturas

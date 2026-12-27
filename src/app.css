@@ -12,19 +12,9 @@
   --primary-container: #ffdedb; --accent-text: #bd4337;
   --danger: #b3261e; --on-danger: #ffffff;
 
-  /* Nombres de siempre: los componentes van pasando poco a poco a los de arriba. */
-  --win: var(--surface); --side: var(--card); --field: var(--card);
-  --hov: rgba(22, 20, 15, 0.05); --chip: var(--track); --sel: var(--primary-container);
-  --off: var(--line2); --fuente-inactiva: var(--ink2);
-  --red: var(--accent-text); --red-suave: var(--primary-container); --red-tinta: var(--ink);
-  --realce: var(--primary-container);
+  --hov: rgba(22, 20, 15, 0.05);
   --active: #1f7a6d; --ok: #1f7a6d; --warn: #f2c14e;
   --velo: rgba(22, 20, 15, 0.55);
-  /* Las superficies se separan con borde, no con sombra. */
-  --pastilla: none;
-  --flotante: 0 0 0 1px var(--line);
-  --desliza: left 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
-
   --sans: "Inter", "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --titulos: "Bricolage Grotesque", var(--sans);
   --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
@@ -50,7 +40,7 @@
 html, body { height: 100%; margin: 0; overflow: hidden; }
 body {
   zoom: var(--ui-scale,1);
-  background: var(--win);
+  background: var(--surface);
   color: var(--ink);
   font: 400 var(--fs-body)/1.35 var(--sans);
   -webkit-font-smoothing: antialiased;
@@ -62,7 +52,7 @@ input, textarea { user-select: text; }
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 h1, h2, h3 { font-family: var(--titulos); letter-spacing: -0.025em; }
-a { color: var(--red); }
+a { color: var(--accent-text); }
 input[type="range"], input[type="checkbox"] { accent-color: var(--primary); }
 input::placeholder { color: var(--ink3); }
 ::selection { background: var(--primary); color: var(--on-primary); }
@@ -73,11 +63,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
 
 * { scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
 
-svg.lucide, svg.icono { display: block; flex: none; }
+svg.icono { display: block; flex: none; }
 
-.etiqueta {
-  font-size: var(--fs-meta); font-weight: 600; color: var(--ink2);
-}
 /* Botones: uno fuerte por zona (principal), los demás con contorno. */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none;
@@ -123,7 +110,7 @@ svg.lucide, svg.icono { display: block; flex: none; }
   padding: 5px 9px;
   border-radius: 12px;
   background: var(--ink);
-  color: var(--win);
+  color: var(--surface);
   font: 600 var(--fs-meta)/1.35 var(--sans);
   letter-spacing: 0.005em;
   white-space: normal;
@@ -135,8 +122,8 @@ svg.lucide, svg.icono { display: block; flex: none; }
 .ayuda.arriba { translate: 0 3px; }
 .ayuda.vista { opacity: 1; translate: 0 0; }
 
-/* Cambio de tema de golpe (ver ajustes.svelte.js); el interruptor sí se desliza. */
-.cambiando-tema *:not(.pastilla),
+/* Cambio de tema de golpe (ver ajustes.svelte.js). */
+.cambiando-tema *,
 .cambiando-tema *::before,
 .cambiando-tema *::after { transition: none !important; }
 
@@ -148,4 +135,3 @@ svg.lucide, svg.icono { display: block; flex: none; }
   }
 }
 
-.ruta-cabecera { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

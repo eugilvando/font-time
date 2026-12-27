@@ -970,5 +970,5 @@
     display: flex; align-items: center; gap: 10px;
   }
 
-  .splash { position: absolute; inset: 0; z-index: 40; background: var(--win); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
+  .splash { position: absolute; inset: 0; z-index: 40; background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
 </style>
