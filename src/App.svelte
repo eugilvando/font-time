@@ -6,7 +6,7 @@
   import { SvelteSet } from "svelte/reactivity";
 
   import Filtros from "./componentes/Filtros.svelte";
-  import { vacios,cantidad,coincideEstilo } from "./lib/filtros.js";
+  import { vacios,cantidad,coincideEstilo,puestos } from "./lib/filtros.js";
   import Icono from "./componentes/Icono.svelte";
   import Superior from "./componentes/Superior.svelte";
   import Actualizacion from "./componentes/Actualizacion.svelte";
@@ -64,6 +64,7 @@
   let dialogoCol = $state(null);
   let vistaLista = $state();
   let posicion = $state(0);
+  let panelFiltros = $state(false);
   let soltando = $state(false);
   let carpetas = $state([]);
   let leyendo = $state(null);
@@ -424,6 +425,7 @@
     if (e.key === "Escape") {
       if (escribiendo) return e.target.blur();
       if (colAbierta) colAbierta = false;
+      else if (panelFiltros && vistaNormal) panelFiltros = false;
       else if (comparar.length) comparar = [];
       else if (detalle) detalle = null;
       else sel.clear();
@@ -528,7 +530,7 @@
     fav={favs.has(f.nombre)}
     bloqueada={bloqueada(f)}
     motivo={motivo(f)}
-    icono={f.error === "cloud-only" ? "cloud_download" : "lock"}
+    icono={f.error === "cloud-only" ? "cloud_download" : f.externa ? "link_off" : "lock"}
     onsel={(e) => seleccionar(f, e)}
     onabrir={() => abrirFamilia(f)}
     onalternar={() => alternarUna(f)}
@@ -545,7 +547,7 @@
     fav={favs.has(f.nombre)}
     bloqueada={bloqueada(f)}
     motivo={motivo(f)}
-    icono={f.error === "cloud-only" ? "cloud_download" : "lock"}
+    icono={f.error === "cloud-only" ? "cloud_download" : f.externa ? "link_off" : "lock"}
     onsel={(e) => seleccionar(f, e)}
     onabrir={() => abrirFamilia(f)}
     onalternar={() => alternarUna(f)}
@@ -569,7 +571,7 @@
 
 {#snippet grupoPersonal(it)}
   <button class="grupo-personal" aria-expanded={gruposAbiertos.has(it.grupo)} onclick={() => gruposAbiertos.has(it.grupo) ? gruposAbiertos.delete(it.grupo) : gruposAbiertos.add(it.grupo)}>
-    <span>{gruposAbiertos.has(it.grupo) ? "▾" : "▸"} {it.grupo}</span>
+    <Icono n={gruposAbiertos.has(it.grupo) ? "keyboard_arrow_down" : "chevron_right"} /><b>{it.grupo}</b>
     <small>{t("org.groupMembers")} · {it.cantidad}</small>
   </button>
 {/snippet}
@@ -617,7 +619,8 @@
           {#if enInicio}<button type="button" class="btn chip" aria-pressed="false" onclick={() => irA("sistema")}>{t("nav.system")}</button>{/if}
         </div>
       {/if}
-      <Filtros bind:filtros bind:busqueda={q} estilos={estilosBase} estadoFijo={estadoFijo} />
+      <button type="button" class="btn" class:abierto={panelFiltros} aria-expanded={panelFiltros} onclick={() => (panelFiltros = !panelFiltros)}><Icono n="filter_list" />{t("filter.title")}</button>
+      {#each puestos(filtros, t) as p (p.id)}<button type="button" class="puesto" aria-label={t("filter.quitar", { n: p.texto })} onclick={p.quitar}>{p.texto}<Icono n="close" tam={16} /></button>{/each}
       {#if cantidad(filtros) - (estadoFijo ? 1 : 0) > 0}<button type="button" class="enlace" onclick={limpiarFiltros}>{t("filter.clear")}</button>{/if}
       {#if !lateral && enInicio}
         {#each ajustes.filtrosGuardados as g (g.nombre)}<button type="button" class="btn chip" onclick={() => aplicarGuardado(g)}>{g.nombre}</button>{/each}
@@ -698,7 +701,7 @@
         <Segmentado etiqueta={t("nav.explore")} opciones={["popularidad", "recientes", "alfabetico"].map((v) => ({ valor: v, etiqueta: t("orden." + v) }))} valor={orden} onelegir={(v) => (orden = v)} />
       </div>
     {:else}
-      {#if enInicio && !ql}
+      {#if enInicio && !ql && !panelFiltros}
         <section class="atajos" aria-label={t("home.atajos")}>
           <div class="doble"><TarjetaViva grande titulo={t("home.activas")} texto={t(esWindows ? "home.activasTexto" : "home.activasTextoOtros")} numero={activasN} boton={t("home.verActivas")} onclick={() => irA("activas")} /></div>
           <TarjetaViva color="rosa" titulo={t("nav.favorites")} texto={cuantas("familias", biblioteca.favoritas.length)} icono="favorite" onclick={() => irA("favoritas")} />
@@ -799,6 +802,8 @@
     {:else if seccion === "carpetas"}
       <Vacio icono="create_new_folder" color="ambar" titulo={t("car.vacioTitulo")} texto={t("car.vacioTexto")} boton={t("nav.add")} onboton={() => anadirCarpeta()} />
     {:else}
+      <div class="cuerpo">
+      {#if panelFiltros && !enDescubrir}<Filtros bind:filtros busqueda={q} estilos={estilosBase} {estadoFijo} onlimpiar={limpiarFiltros} oncerrar={() => (panelFiltros = false)} />{/if}
       {#key seccion + ajustes.vista}
         {#if enDescubrir}
           <ListaVirtual hoja items={listaGoogle} alto={altoFila} clave={(g) => g.nombre} fila={filaGoogle} cabeza={cabezaLista} vacio={sinGoogle} reinicio={q + orden} alVer={alVerGoogle} />
@@ -808,6 +813,7 @@
           <ListaVirtual bind:this={vistaLista} bind:posicion hoja items={listaVista} alto={altoFila} clave={claveUnica} fila={filaFav} cabeza={cabezaLista} vacio={sinNada} reinicio={q + JSON.stringify(filtros)} alVer={alVerFav} />
         {/if}
       {/key}
+      </div>
     {/if}
 
     {#if seleccionadas.length && vistaNormal && !enDescubrir}
@@ -840,7 +846,7 @@
     {#if soltando}
       <div class="soltar">
         <div class="marco">
-          <img src="/icon.svg" width="92" height="92" alt="" draggable="false" />
+          <Icono n="upload_file" tam={64} />
           <span class="st">{ajustes.carpetaPrincipal ? t("drop.titulo", { c: nombreDe(ajustes.carpetaPrincipal) }) : t("dropTitle")}</span>
           <span class="sx">{t("dropText")}</span>
         </div>
@@ -862,7 +868,7 @@
 
   {#if !lateral}<div class="novedad"><Actualizacion /></div>{/if}
 
-  <Avisos />
+  <Avisos elevados={seleccionadas.length > 0 && vistaNormal && !enDescubrir} />
 
   {#if splash}
     <div class="splash">
@@ -872,14 +878,20 @@
 </div>
 
 <style>
-  .grupo-personal { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:4px; margin:4px 12px; padding:8px; text-align:left; color:var(--ink); background:var(--field); border-radius:6px; }
-  .grupo-personal small { color:var(--ink2); }
+  .grupo-personal { display: flex; align-items: center; flex-wrap: wrap; align-content: center; gap: 4px 12px; min-width: 0; padding: 0 24px 0 20px; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 15px; text-align: left; }
+  .grupo-personal:hover { background: var(--hov); }
+  .grupo-personal b { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+  .grupo-personal small { color: var(--ink2); font-size: var(--fs-small); }
   .ventana { position: relative; height: calc(100dvh / var(--ui-scale,1)); overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr); }
   .ventana.lateral { grid-template: minmax(0, 1fr) / 264px minmax(0, 1fr); }
   main { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; container-type: inline-size; }
   .ventana:not(.lateral) main { padding-top: 16px; }
   .franja { flex: none; height: 56px; display: flex; align-items: center; justify-content: flex-end; padding: 0 12px; }
 
+  .cuerpo { flex: 1; min-height: 0; position: relative; display: flex; }
+  .btn.abierto { background: var(--ink); color: var(--surface); }
+  .puesto { display: inline-flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px 0 14px; border: 0; border-radius: 999px; background: var(--primary-container); font: 600 var(--fs-small) var(--sans); }
+  .puesto:hover { box-shadow: inset 0 0 0 1px var(--primary); }
   .herramientas { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px 16px; margin-bottom: 20px; }
   .chips, .prueba, .rutas { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
   .prueba { gap: 10px; min-width: 0; }
@@ -908,11 +920,11 @@
   }
   .novedad { position: absolute; right: 24px; bottom: 24px; z-index: 5; width: 280px; }
 
-  .soltar { position: absolute; inset: 0; z-index: 9; padding: 14px; background: var(--win); animation: tf-fade 0.15s ease-out; }
-  .marco { height: 100%; border: 1.5px dashed var(--line2); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
-  .marco img { display: block; }
-  .st { font-size: var(--fs-lead); font-weight: 700; }
-  .sx { font-size: var(--fs-body); color: var(--ink2); }
+  .soltar { position: absolute; inset: 0; z-index: 9; padding: 24px; background: var(--surface); animation: tf-fade 0.15s ease-out; }
+  .marco { height: 100%; border: 3px dashed var(--primary); border-radius: 36px; background: var(--primary-container); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; }
+  .marco :global(svg) { color: var(--accent-text); }
+  .st { font: 800 34px/1.1 var(--titulos); letter-spacing: -0.025em; overflow-wrap: anywhere; }
+  .sx { font-size: 15px; }
 
   .fantasma {
     position: fixed;

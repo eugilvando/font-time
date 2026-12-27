@@ -4,7 +4,8 @@
   import { onMount } from "svelte";
   import Icono from "./Icono.svelte";
   import { t } from "../lib/i18n.svelte.js";
-  let { titulo, ancho = 560, oncerrar, onenviar, children, botones } = $props();
+  // firme: pulsar fuera no lo cierra (borrados). ocupado: no se puede cerrar todavía.
+  let { titulo, ancho = 560, firme = false, ocupado = false, oncerrar, onenviar, children, botones } = $props();
   const id = $props.id();
   let caja = $state();
   onMount(() => {
@@ -21,8 +22,9 @@
   aria-labelledby={id}
   style:width="min({ancho}px, calc(100% - 48px))"
   onclose={oncerrar}
+  oncancel={(e) => ocupado && e.preventDefault()}
   onpointerdown={(e) => {
-    if (e.target !== caja) return;
+    if (e.target !== caja || firme || ocupado) return;
     const r = caja.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) caja.close();
   }}
@@ -30,7 +32,7 @@
   <form onsubmit={(e) => (e.preventDefault(), onenviar?.())}>
     <header>
       <h2 {id}>{titulo}</h2>
-      <button type="button" class="cerrar" aria-label={t("close")} title={t("close")} onclick={() => caja.close()}><Icono n="close" /></button>
+      <button type="button" class="cerrar" disabled={ocupado} aria-label={t("close")} title={t("close")} onclick={() => caja.close()}><Icono n="close" /></button>
     </header>
     {@render children?.()}
     <footer>{@render botones?.(() => caja.close())}</footer>

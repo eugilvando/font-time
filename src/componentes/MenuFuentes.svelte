@@ -7,9 +7,11 @@
   import { configurar, grupoDe } from "../lib/organizacion.svelte.js";
   import { avisar } from "../lib/avisos.svelte.js";
   import CampoGrupo from "./CampoGrupo.svelte";
+  import Icono from "./Icono.svelte";
+  import Dialogo from "./Dialogo.svelte";
   import Organizacion from "./Organizacion.svelte";
   let { lista, seleccion, bloqueada, onalternar, onabrir } = $props();
-  let menu, dialogo;
+  let menu;
   let filas=$state.raw([]), foco=$state(null), modo=$state(""), grupo=$state(""), tagFamilia=$state("");
   let rutas=$state.raw([]), ocupado=$state(false);
   const familias=$derived([...new Set(filas.map(f=>f.nombre))]);
@@ -18,6 +20,8 @@
   const apagar=$derived(editables.filter(f=>f.activa));
   const clave=f=>f.claveVista||f.nombre;
   const todasFavoritas=$derived(familias.length>0 && familias.every(n=>biblioteca.favoritas.includes(n)));
+  // Lo encendido no se borra: se avisa de qué se queda fuera.
+  const encendidas=$derived([...new Set(filas.filter(f=>f.activa).map(f=>f.nombre))]);
   const ruta=$derived(foco?.estiloVista?.archivo || foco?.archivo);
   function favoritas() {
     menu.hidePopover();
@@ -28,7 +32,7 @@
     familia:f.nombre,nombre:f.estiloVista.nombre,peso:f.estiloVista.peso,cursiva:f.estiloVista.cursiva
   }))});
   async function abrir(e) {
-    if(dialogo.open || ocupado) return;
+    if(modo || ocupado || document.querySelector("dialog[open]")) return;
     const row=e.target.closest?.("[data-fila]");
     const f=row && lista.find(x=>!x.google && !x.grupo && clave(x)===row.dataset.fila);
     if(!f) return;
@@ -56,12 +60,11 @@
   function gestionar(accion) {
     menu.hidePopover(); modo=accion; tagFamilia=foco.nombre;
     grupo=familias.every(n=>grupoDe(n)===grupoDe(foco.nombre))?grupoDe(foco.nombre):"";
-    dialogo.showModal();
   }
   async function prepararBorrado() {
     gestionar("trash"); rutas=[];ocupado=true;
     try {rutas=(await llamar("papelera",{...args(),confirmadas:null})).rutas;}
-    catch(e){avisar("err",t("err.una"),String(e));dialogo.close();}
+    catch(e){avisar("err",t("err.una"),String(e));modo="";}
     finally{ocupado=false;}
   }
   async function borrar() {
@@ -69,7 +72,7 @@
     ocupado=true;
     try {
       const r=await llamar("papelera",{...args(),confirmadas:rutas});
-      await actualizarFuentes();dialogo.close();
+      await actualizarFuentes();ocupado=false;modo="";
       if(r.errores.length) avisar("err",t("err.una"),r.errores.join("\n"));
       else avisar("ok",t("ctx.trashed",{n:r.rutas.length}),"");
     } catch(e){avisar("err",t("err.una"),String(e));}
@@ -77,49 +80,57 @@
   }
 </script>
 <svelte:window oncontextmenu={abrir} onkeydown={teclado}/>
+{#snippet accion(icono, texto, onclick, disabled = false, clase = "")}
+  <button type="button" role="menuitem" class={clase} {disabled} {onclick}><Icono n={icono} />{texto}</button>
+{/snippet}
+
 <div class="menu" popover="auto" bind:this={menu} role="menu" aria-label={t("ctx.actions")}>
-  <button role="menuitem" disabled={!encender.length} onclick={()=>alternar(encender,true)}>{t("ctx.activate",{n:encender.length})}</button>
-  <button role="menuitem" disabled={!apagar.length} onclick={()=>alternar(apagar,false)}>{t("ctx.deactivate",{n:apagar.length})}</button>
-  <hr/>
-  <button role="menuitem" onclick={()=>{menu.hidePopover();onabrir(foco);}}>{t("ctx.view")}</button>
-  <button role="menuitem" onclick={favoritas}>{t(todasFavoritas?"fav.quitar":"fav.poner")}{familias.length>1?` (${familias.length})`:""}</button>
-  <button role="menuitem" disabled={!ruta} onclick={()=>{menu.hidePopover();mostrarEnExplorador(ruta);}}>{t(esWindows?"ruta.mostrar":"ruta.mostrarOtro")}</button>
-  <button role="menuitem" onclick={()=>gestionar("tags")}>{t("ctx.tags")}</button>
-  <button role="menuitem" onclick={()=>gestionar("group")}>{t("org.editGroup")}</button>
-  <hr/>
-  <button role="menuitem" class="danger" onclick={prepararBorrado}>{t("ctx.delete")}</button>
+  {@render accion("toggle_on", t("ctx.activate", { n: encender.length }), () => alternar(encender, true), !encender.length)}
+  {@render accion("toggle_off", t("ctx.deactivate", { n: apagar.length }), () => alternar(apagar, false), !apagar.length)}
+  <hr />
+  {@render accion("visibility", t("ctx.view"), () => (menu.hidePopover(), onabrir(foco)))}
+  {@render accion("favorite", t(todasFavoritas ? "fav.quitar" : "fav.poner") + (familias.length > 1 ? ` (${familias.length})` : ""), favoritas)}
+  {@render accion("folder_open", t(esWindows ? "ruta.mostrar" : "ruta.mostrarOtro"), () => (menu.hidePopover(), mostrarEnExplorador(ruta)), !ruta)}
+  {@render accion("label", t("ctx.tags"), () => gestionar("tags"))}
+  {@render accion("workspaces", t("org.editGroup"), () => gestionar("group"))}
+  <hr />
+  {@render accion("delete", t("ctx.delete"), prepararBorrado, false, "peligro")}
 </div>
-<dialog bind:this={dialogo} aria-labelledby="ctx-heading" oncancel={e=>{if(ocupado)e.preventDefault();}}>
-  <h2 id="ctx-heading">{t(modo==="group"?"org.editGroup":modo==="tags"?"ctx.tags":"ctx.delete")}</h2>
-  {#if modo==="group"}
+
+{#if modo === "group"}
+  <Dialogo titulo={t("org.editGroup")} oncerrar={() => (modo = "")} onenviar={() => { for (const n of familias) configurar("grupos", n, grupo.trim()); modo = ""; }}>
     <p>{familias.join(" · ")}</p>
-    <form onsubmit={e=>{e.preventDefault();for(const n of familias) configurar("grupos",n,grupo.trim());dialogo.close();}}>
-      <CampoGrupo bind:valor={grupo}/>
-      <footer><button type="button" onclick={()=>dialogo.close()}>{t("org.cancel")}</button><button class="primary">{t("org.save")}</button></footer>
-    </form>
-  {:else if modo==="tags"}
-    <select bind:value={tagFamilia} aria-label={t("ctx.view")}>{#each familias as n}<option value={n}>{n}</option>{/each}</select>
-    {#if foco}{#key tagFamilia}<Organizacion f={filas.find(f=>f.nombre===tagFamilia) || foco} soloTags/>{/key}{/if}
-    <footer><button onclick={()=>dialogo.close()}>{t("close")}</button></footer>
-  {:else}
-    <p>{ocupado?t("ctx.loading"):rutas.length?t("ctx.confirm",{n:rutas.length}):t("ctx.none")}</p>
-    {#if rutas.length}<ul>{#each rutas as p}<li>{p}</li>{/each}</ul>{/if}
-    <footer><button disabled={ocupado} onclick={()=>dialogo.close()}>{t("org.cancel")}</button><button class="danger" disabled={ocupado || !rutas.length} onclick={borrar}>{t("ctx.trash")}</button></footer>
-  {/if}
-</dialog>
+    <CampoGrupo bind:valor={grupo} />
+    {#snippet botones(cerrar)}<button type="button" class="btn" onclick={cerrar}>{t("cancelar")}</button><button class="btn principal">{t("org.save")}</button>{/snippet}
+  </Dialogo>
+{:else if modo === "tags"}
+  <Dialogo titulo={t("ctx.tags")} oncerrar={() => (modo = "")}>
+    {#if familias.length > 1}<select bind:value={tagFamilia} aria-label={t("ctx.familia")}>{#each familias as n (n)}<option value={n}>{n}</option>{/each}</select>{:else}<p>{tagFamilia}</p>{/if}
+    {#key tagFamilia}<Organizacion f={filas.find((f) => f.nombre === tagFamilia) || foco} soloTags />{/key}
+    {#snippet botones(cerrar)}<button type="button" class="btn" onclick={cerrar}>{t("close")}</button>{/snippet}
+  </Dialogo>
+{:else if modo === "trash"}
+  <Dialogo firme {ocupado} titulo={rutas.length ? t(rutas.length === 1 ? "ctx.titulo1" : "ctx.tituloN", { n: rutas.length }) : t("ctx.trash")} oncerrar={() => (modo = "")} onenviar={borrar}>
+    <p role="status">{ocupado ? t("ctx.loading") : rutas.length ? t("ctx.aviso") : t("ctx.none")}</p>
+    {#if rutas.length}
+      <ul>{#each rutas as p (p)}<li>{p}</li>{/each}</ul>
+      {#if encendidas.length}<div class="nota"><Icono n="info" /><span>{t("ctx.fuera", { n: encendidas.join(", ") })}</span></div>{/if}
+    {/if}
+    {#snippet botones(cerrar)}<button type="button" class="btn" data-foco disabled={ocupado} onclick={cerrar}>{t("cancelar")}</button><button class="btn peligro" disabled={ocupado || !rutas.length}>{t("ctx.trash")}</button>{/snippet}
+  </Dialogo>
+{/if}
+
 <style>
-  .menu,dialog {color:var(--ink);background:var(--field);border:1px solid var(--line2);border-radius:9px;box-shadow:var(--flotante);}
-  .menu {position:fixed;inset:auto;margin:0;padding:5px;min-width:194px;}
-  .menu button {display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:4px;padding:7px 10px;}
-  .menu button:enabled:hover,.menu button:focus-visible {background:var(--chip);}
-  button:disabled {color:var(--ink2);opacity:.65;cursor:default;}
-  .danger:enabled {color:var(--red);}
-  hr {border:0;border-top:1px solid var(--line2);margin:4px;}
-  dialog {padding:20px;width:min(450px,85%);max-height:82%;overflow:auto;}
-  dialog::backdrop {background:var(--velo);}
-  h2 {font-size:var(--fs-title);margin:0 0 12px;} p,li {overflow-wrap:anywhere;}
-  ul {max-height:32vh;overflow:auto;user-select:text;margin:10px 0;padding-left:18px;}
-  footer {display:flex;justify-content:flex-end;gap:8px;margin-top:14px;}
-  footer button,select {border-radius:6px;border:1px solid var(--line2);background:var(--win);color:var(--ink);padding:6px 10px;}
-  .primary {background:var(--ink);color:var(--win);} select {margin-bottom:10px;}
+  .menu { position: fixed; inset: auto; margin: 0; padding: 10px; min-width: 290px; border: 1px solid var(--line); border-radius: 26px; background: var(--card); color: var(--ink); }
+  .menu button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 0 14px 0 10px; border: 0; border-radius: 14px; background: transparent; font: 500 var(--fs-body) var(--sans); text-align: left; white-space: nowrap; }
+  .menu button:enabled:hover, .menu button:focus-visible { background: var(--track); }
+  .menu button:disabled { opacity: 0.5; cursor: default; }
+  .menu .peligro { color: var(--danger); }
+  :global([data-theme="dark"]) .menu .peligro { color: #ff8a80; }
+  hr { margin: 6px 8px; border: 0; border-top: 1px solid var(--line); }
+  p { margin: 0 0 14px; color: var(--ink2); overflow-wrap: anywhere; }
+  select { width: 100%; height: 44px; margin-bottom: 16px; padding: 0 16px; border: 1px solid var(--line2); border-radius: 22px; background: var(--card); color: var(--ink); font: 600 var(--fs-body) var(--sans); }
+  ul { max-height: 32vh; margin: 0; padding: 0; overflow: auto; list-style: none; user-select: text; }
+  li { padding: 12px 0; border-top: 1px solid var(--line); font-size: var(--fs-small); overflow-wrap: anywhere; }
+  .nota { display: flex; gap: 12px; padding: 14px 16px; border-radius: 18px; background: var(--track); font-size: var(--fs-small); line-height: 1.45; }
 </style>

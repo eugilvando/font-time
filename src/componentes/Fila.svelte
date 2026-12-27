@@ -30,7 +30,7 @@
     <button type="button" class="nombre" onclick={(e) => (e.stopPropagation(), onabrir())} ondblclick={(e) => e.stopPropagation()}>{f.tituloVista ?? f.nombre}</button>
     <div class="meta">
       {#each etiquetas as tag (tag)}<button type="button" class="tag" title={t("filter.tag") + " · " + tag} onclick={(e) => (e.stopPropagation(), onetiqueta(tag))} ondblclick={(e) => e.stopPropagation()}>{tag}</button>{/each}
-      <span class="cuantos" class:roto={f.error && f.error !== "cloud-only"}>{f.error ? t(f.error === "cloud-only" ? "cloudOnly" : "err.ilegible") : parcial ? estilos + " · " + t("fila.activos", { n: activos }) : estilos}</span>
+      <span class="cuantos" class:roto={f.error && f.error !== "cloud-only"}>{f.error ? t(f.error === "cloud-only" ? "cloudOnly" : "err.ilegible") : f.externa ? t("externalFont") : parcial ? estilos + " · " + t("fila.activos", { n: activos }) : estilos}</span>
     </div>
   </div>
   <span class="muestra" class:off={!f.activa} style:font-family={estilo.familia} style:font-weight={estilo.peso} style:font-style={estilo.cursiva ? "italic" : "normal"} style:font-size="{tamano}px">{muestra}</span>
@@ -42,7 +42,7 @@
 </div>
 
 <style>
-  .fila { display: grid; grid-template-columns: minmax(150px, 240px) minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: 0 20px 0 24px; border-top: 1px solid var(--line); min-width: 0; transition: background-color 0.12s; }
+  .fila { display: grid; grid-template-columns: clamp(150px, 26%, 240px) minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: 0 20px 0 24px; border-top: 1px solid var(--line); min-width: 0; transition: background-color 0.12s; }
   .fila:hover { background: var(--hov); }
   .fila.sel, .fila.sel:hover { background: var(--primary-container); }
   .datos { min-width: 0; }

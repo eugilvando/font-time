@@ -17,7 +17,7 @@
   }
 </script>
 
-<Dialogo titulo={que.tipo === "nueva" ? t("col.nueva") : que.tipo === "renombrar" ? t("col.renombrarTitulo") : t("col.eliminarTitulo", { c: que.coleccion.nombre })} {oncerrar} onenviar={enviar}>
+<Dialogo titulo={que.tipo === "nueva" ? t("col.nueva") : que.tipo === "renombrar" ? t("col.renombrarTitulo") : t("col.eliminarTitulo", { c: que.coleccion.nombre })} firme={que.tipo === "eliminar"} {oncerrar} onenviar={enviar}>
   {#if que.tipo === "eliminar"}
     <p>{t("col.eliminarTexto")}</p>
   {:else}

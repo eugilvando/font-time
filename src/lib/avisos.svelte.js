@@ -10,7 +10,8 @@ export function avisar(tipo, titulo, texto = "") {
   const id = ++siguiente;
   avisos.push({ id, tipo, titulo, texto: tipo === "err" ? traducirError(texto) : texto });
   while (avisos.length > 3) avisos.shift();
-  setTimeout(() => quitarAviso(id), 3600);
+  // Los errores hay que poder leerlos.
+  setTimeout(() => quitarAviso(id), tipo === "ok" ? 3600 : 9000);
 }
 
 export function quitarAviso(id) {

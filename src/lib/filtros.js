@@ -21,3 +21,13 @@ export function distribucion(estilos,k) {
   for(const v of valores) bins[Math.min(23,Math.max(0,Math.floor(24*(v-min)/(max-min))))]++;
   return {min,max,bins,count:valores.length};
 }
+/** Los filtros puestos, uno a uno, para enseñarlos y quitarlos por separado.
+    texto(clave, vars) traduce. El estado va aparte: tiene sus propios botones. */
+export function puestos(f, texto) {
+  const l = [];
+  for (const k of ["favoritas","variable","color","duplicada"]) if (f[k]) l.push({ id:k, texto:texto("filter."+k), quitar:() => { f[k] = false; } });
+  for (const c of f.categorias) l.push({ id:"c:"+c, texto:texto("cat."+c), quitar:() => { f.categorias = f.categorias.filter(x => x !== c); } });
+  if (f.etiqueta) l.push({ id:"e", texto:f.etiqueta, quitar:() => { f.etiqueta = ""; } });
+  for (const [k,[a,b]] of Object.entries(f.rangos)) l.push({ id:"r:"+k, texto:texto("filter."+k)+" "+texto("filter.rango",{a,b}), quitar:() => { delete f.rangos[k]; } });
+  return l;
+}

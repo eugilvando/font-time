@@ -27,7 +27,7 @@
 </div>
 
 <style>
-  .fila { position: relative; display: grid; grid-template-columns: minmax(150px, 240px) minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: 0 20px 0 24px; border-top: 1px solid var(--line); min-width: 0; transition: background-color 0.12s; }
+  .fila { position: relative; display: grid; grid-template-columns: clamp(150px, 26%, 240px) minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: 0 20px 0 24px; border-top: 1px solid var(--line); min-width: 0; transition: background-color 0.12s; }
   .fila:hover { background: var(--hov); }
   .datos { min-width: 0; }
   .nombre { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
