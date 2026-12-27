@@ -10,7 +10,7 @@ window.FontTime = (() => {
     const vivo = { rp: c(.17), ri: ink, rg: c(.34), vp: e(k * .7), vi: luz, vg: e(k * .92), yp: c(.34), yi: ink, yg: c(.54), tp: e(k * .42), ti: luz, tg: e(k * .64), bp: e(k), bi: luz, bg: mix(e(k), a, .5), lp: c(.5), li: ink, lg: c(.7), up: e(k * .85), ui: luz, ug: mix(e(k * .85), a, .4), cp: e(k * .28), ci: luz, cg: e(k * .48) };
     const base = dark ? { s: '#121617', c: '#222829', o: '#f2f4f3', v: '#b5bbba', b: '#333b3c', cb: '#6e7777', off: '#2b3234' } : { s: '#f4f0e8', c: '#ffffff', o: '#16140f', v: '#5a5548', b: '#d6cfbf', cb: '#9c9480', off: '#ece6da' };
     const v = on ? fixo : vivo;
-    return { ...base, p: a, op: ctr(ink, a) >= ctr('#ffffff', a) ? ink : '#ffffff', pg: mix(a, ink, .1), at: dark ? mix('#ffffff', a, .55) : mix('#000000', a, .55), pc: dark ? mix('#121617', a, .26) : mix('#ffffff', a, .2), ...v, to: mix(v.tp, '#000000', .3) };
+    return { ...base, p: a, op: ctr(ink, a) >= ctr('#ffffff', a) ? ink : '#ffffff', pg: mix(a, ink, .1), at: dark ? mix('#ffffff', a, .55) : mix('#000000', a, .55), pc: dark ? mix('#121617', a, .26) : mix('#ffffff', a, .2), ...v, to: mix(v.tp, '#000000', .3), k: dark ? '#222829' : '#16140f', nb: dark ? '#8DB8FF' : '#1F5FE0', nt: dark ? '#14110F' : '#FFFFFF', mv: vivo.vp, my: vivo.yp, mb: vivo.bp, mr: vivo.rp, mt: vivo.tp, ml: vivo.lp };
   }
   const raiz = document.documentElement;
   const ler = (chave) => { try { return localStorage.getItem(chave); } catch { return null; } };

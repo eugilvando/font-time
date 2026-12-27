@@ -12,21 +12,25 @@
   // Tema, cor e tchan valem para a página inteira
   const temas = todos('[data-tema]');
   const tchans = todos('[data-tchan]');
+  const modos = todos('[data-modo]');
   const atualizarAparencia = () => {
     pintar();
     temas.forEach((botao) => botao.setAttribute('aria-label', estado.escuro ? botao.dataset.paraClaro : botao.dataset.paraEscuro));
     tchans.forEach((botao) => botao.setAttribute('aria-checked', String(estado.tchan)));
+    modos.forEach((botao) => botao.setAttribute('aria-pressed', String((botao.dataset.modo === 'tchan') === estado.tchan)));
   };
   temas.forEach((botao) => botao.addEventListener('click', () => {
     estado.escuro = !estado.escuro;
     guardar('font-time-tema', estado.escuro ? 'escuro' : 'claro');
     atualizarAparencia();
   }));
-  tchans.forEach((botao) => botao.addEventListener('click', () => {
-    estado.tchan = !estado.tchan;
-    guardar('font-time-cores', estado.tchan ? 'tchan' : 'menos');
+  const mudarTchan = (valor) => {
+    estado.tchan = valor;
+    guardar('font-time-cores', valor ? 'tchan' : 'menos');
     atualizarAparencia();
-  }));
+  };
+  tchans.forEach((botao) => botao.addEventListener('click', () => mudarTchan(!estado.tchan)));
+  modos.forEach((botao) => botao.addEventListener('click', () => mudarTchan(botao.dataset.modo === 'tchan')));
   const cores = todos('.cor');
   cores.forEach((botao) => botao.addEventListener('click', () => {
     estado.cor = botao.dataset.cor;
