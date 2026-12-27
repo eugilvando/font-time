@@ -5,7 +5,7 @@
   import Icono from "./Icono.svelte";
   import { t } from "../lib/i18n.svelte.js";
   // firme: pulsar fuera no lo cierra (borrados). ocupado: no se puede cerrar todavía.
-  let { titulo, ancho = 560, firme = false, ocupado = false, oncerrar, onenviar, children, botones } = $props();
+  let { titulo, ancho = 560, firme = false, ocupado = false, instalar = false, oncerrar, onenviar, children, botones } = $props();
   const id = $props.id();
   let caja = $state();
   onMount(() => {
@@ -20,6 +20,7 @@
 <dialog
   bind:this={caja}
   aria-labelledby={id}
+  data-instalar={instalar || undefined}
   style:width="min({ancho}px, calc(100% - 48px))"
   onclose={oncerrar}
   oncancel={(e) => ocupado && e.preventDefault()}

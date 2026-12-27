@@ -6,6 +6,9 @@
   import { biblioteca } from "../lib/biblioteca.svelte.js";
   import { coloresDe } from "../lib/colores.js";
   import { t, cuantas } from "../lib/i18n.svelte.js";
+  import { importarColecciones, exportarColecciones } from "../lib/intercambio.svelte.js";
+  const id = $props.id();
+  let menu = $state();
   let { onabrir, onnueva, oncarpetas } = $props();
   const lista = $derived(biblioteca.colecciones);
   const colores = $derived(coloresDe(lista.map((c) => c.id)));
@@ -20,6 +23,14 @@
     </div>
     <div class="acciones">
       <Segmentado etiqueta={t("nav.collections")} opciones={[{ valor: "col", etiqueta: t("nav.collections") }, { valor: "car", etiqueta: t("nav.folders") }]} valor="col" onelegir={oncarpetas} />
+      <button type="button" class="btn" onclick={importarColecciones}><Icono n="file_open" />{t("imp.boton")}</button>
+      {#if lista.length}
+        <button type="button" class="btn" popovertarget={id} style:anchor-name="--exportar"><Icono n="keyboard_arrow_down" />{t("exp.boton")}</button>
+        <div {id} popover="auto" class="menu" bind:this={menu}>
+          <button type="button" onclick={() => (menu.hidePopover(), exportarColecciones(false))}><b>{t("exp.json")}</b><span>{t("exp.jsonTexto")}</span></button>
+          <button type="button" onclick={() => (menu.hidePopover(), exportarColecciones(true))}><b>{t("exp.zip")}</b><span>{t("exp.zipTexto")}</span></button>
+        </div>
+      {/if}
       <button type="button" class="btn principal" onclick={onnueva}><Icono n="add" />{t("col.nueva")}</button>
     </div>
   </div>
@@ -41,6 +52,11 @@
 
 <style>
   .caja { flex: 1; min-height: 0; overflow-y: auto; padding: 0 40px 60px; }
+  .menu { position: fixed; position-anchor: --exportar; inset: auto; top: calc(anchor(bottom) + 6px); right: anchor(right); margin: 0; padding: 10px; width: 300px; border: 1px solid var(--line); border-radius: 26px; background: var(--card); color: var(--ink); }
+  .menu button { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 10px 14px; border: 0; border-radius: 14px; background: transparent; text-align: left; }
+  .menu button:hover, .menu button:focus-visible { background: var(--track); }
+  .menu b { font-weight: 600; }
+  .menu span { color: var(--ink2); font-size: var(--fs-small); }
   .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); grid-auto-rows: 252px; gap: 20px; }
   .nada { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 60px 20px; text-align: center; }
   .nada h2 { margin: 8px 0 0; font-size: 26px; font-weight: 800; }

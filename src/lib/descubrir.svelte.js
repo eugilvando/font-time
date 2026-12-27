@@ -17,10 +17,9 @@ export const descubrir = $state({
 let pedido = null;
 export function cargarCatalogo(forzar = false) {
   if (pedido && !forzar) return pedido;
-  if (!enTauri) return Promise.resolve();
   descubrir.cargando = true;
   descubrir.error = "";
-  pedido = import("@tauri-apps/api/core")
+  pedido = (enTauri ? import("@tauri-apps/api/core") : import("./demo.js").then(({ demo }) => ({ invoke: async (c, a) => demo(c, a) })))
     .then(({ invoke }) => invoke("google_catalogo", { forzar }))
     .then((l) => {
       descubrir.lista = l;

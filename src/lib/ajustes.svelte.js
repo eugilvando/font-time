@@ -63,6 +63,9 @@ const POR_DEFECTO = {
   tamano: 28,
   // lateral | superior: dónde va la navegación.
   navegacion: "lateral",
+  vistaExplorar: "cuadricula",
+  // Último valor del diálogo Instalar fontes.
+  activarAlCopiar: false,
 };
 
 export const ajustes = $state({ ...POR_DEFECTO, ...inicio.ajustes });

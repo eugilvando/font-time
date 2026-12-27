@@ -370,6 +370,13 @@ async fn elegir_fuentes(app: AppHandle) -> Result<Vec<PathBuf>, String> {
     elegidas.into_iter().map(|f| f.into_path().map_err(err)).collect()
 }
 
+/// Carpeta de la que copiar fuentes (no se queda vigilada).
+#[tauri::command]
+async fn elegir_carpeta(app: AppHandle) -> Result<Vec<PathBuf>, String> {
+    use tauri_plugin_dialog::DialogExt;
+    app.dialog().file().blocking_pick_folder().into_iter().map(|f| f.into_path().map_err(err)).collect()
+}
+
 #[tauri::command]
 async fn anadir_carpeta(app: AppHandle) -> Result<Option<Value>, String> {
     use tauri_plugin_dialog::DialogExt;
@@ -689,7 +696,7 @@ pub fn run() {
             excluir::papelera, caracteres, glifos::licencia_fuente, glifos::mapa_glifos, glifos::trazos_glifos,
             carpetas,
             anadir_carpeta,
-            elegir_fuentes,
+            elegir_fuentes, elegir_carpeta,
             quitar_carpeta,
             google_catalogo,
             google_instalar,

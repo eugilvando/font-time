@@ -1,4 +1,5 @@
 <script>
+  import Icono from "../componentes/Icono.svelte";
   import { traducirError } from "../lib/errores.svelte.js";
   import { llamar, estiloDe } from "../lib/fuentes.svelte.js";
   import { t } from "../lib/i18n.svelte.js";
@@ -12,15 +13,16 @@
   const traducciones = {"Basic Latin":"latin","Currency Symbols":"currency","Latin-1 Supplement":"latin1","Private Use Area":"private"};
   const titulo = name => name === "gid" ? t("gl.unencoded") : traducciones[name] ? t("gl."+traducciones[name]) : name;
   const hex = cp => "U+" + cp.toString(16).toUpperCase().padStart(4,"0");
-  const PAGE = 64;
-  let buscar = $state(""), abierto = $state(null), pagina = $state(0);
+  const PAGE = 90;
+  let buscar = $state(""), abierto = $state(""), pagina = $state(0);
+  let elegido = $state.raw(null);
   let mapa = $state.raw(null), error = $state(""), trazos = $state.raw({});
   const fuente = $derived(estilo && {familia:f.nombre,archivo:estilo.archivo,nombre:estilo.nombre,peso:estilo.peso,cursiva:estilo.cursiva});
   const css = $derived(estilo && estiloDe(f,estilo));
   $effect(() => {
     const actual=fuente;
     let vivo=true;
-    mapa=null; error=""; abierto=null; pagina=0;
+    mapa=null; error=""; abierto=""; pagina=0; elegido=null;
     if (actual) llamar("mapa_glifos",{fuente:actual}).then(r => {if(vivo) mapa=r;}).catch(e => {if(vivo) error=traducirError(String(e));});
     return () => { vivo=false; };
   });
@@ -49,8 +51,13 @@
     return grupos.map(([b,gs]) => [b,titulo(b).toLowerCase().includes(q) || b.toLowerCase().includes(q) ? gs : gs.filter(g =>
       g.nombre.toLowerCase().includes(q) || ("gid "+g.id)===q || g.cps.some(c => String.fromCodePoint(c).toLowerCase()===q || hex(c).toLowerCase().includes(q))) ]).filter(([,gs])=>gs.length);
   });
-  const actual = $derived(abierto === null ? visibles[0]?.[0] : abierto);
-  const lista = $derived(visibles.find(([b]) => b===actual)?.[1] ?? []);
+  // abierto: el bloque elegido, o "" para todos.
+  const lista = $derived(abierto && visibles.some(([b]) => b===abierto) ? visibles.find(([b]) => b===abierto)[1] : visibles.flatMap(([,gs]) => gs));
+  const paginas = $derived(Math.max(1,Math.ceil(lista.length/PAGE)));
+  const visto = $derived(elegido ?? ventana[0]);
+  // Los trazos se piden por página: el del elegido se guarda para cuando se pasa de página.
+  let trazoElegido = $state.raw(null);
+  const trazo = $derived(visto && (trazos[visto.id] ?? (visto===elegido ? trazoElegido : null)));
   const ventana = $derived(lista.slice(pagina*PAGE,(pagina+1)*PAGE));
   $effect(() => {
     const target=fuente, ids=ventana.map(g => g.id);
@@ -59,46 +66,78 @@
     return () => {vivo=false;};
   });
   function etiqueta(g) {return [g.nombre,...g.cps.map(hex),"GID "+g.id].filter(Boolean).join(" · ");}
-  async function copiar(g) {
-    const path=trazos[g.id];
+  async function copiar(g, path=trazos[g.id]) {
     const texto=g.cps.length ? String.fromCodePoint(g.cps[0]) : path && `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${path[0]}"><path d="${path[1]}"/></svg>`;
     if (!texto) return;
     try { await navigator.clipboard.writeText(texto); avisar("ok",t("ok.copiado",{c:g.cps.length ? hex(g.cps[0]) : "SVG"}),""); }
     catch(e) { avisar("err",t("err.una"),String(e)); }
   }
 </script>
-<section class="panel" aria-label={t("gl.title")}>
-  <header><h2>{t("gl.title")}</h2>
 
-  </header>
-  <div class="tools"><span aria-live="polite">{t("gl.count",{n:visibles.reduce((n,[,gs])=>n+gs.length,0),total:mapa?.nombres.length??0})}</span>
-    <input type="search" aria-label={t("gl.search")} placeholder={t("gl.search")} bind:value={buscar} oninput={()=>{ abierto=null;pagina=0; }} /></div>
-  {#if error}<p role="status">{error}</p>{/if}
-  {#each visibles as [b,gs] (b)}
-    <button class="block" type="button" aria-expanded={actual===b} onclick={()=>{abierto=actual===b?"":b;pagina=0;}}><span>{actual===b?"▾":"▸"} {titulo(b)}</span><span>{gs.length}</span></button>
-    {#if b===actual}
-      <div class="grid">{#each ventana as g (g.id)}
-        <button class="glyph" title={etiqueta(g)} aria-label={etiqueta(g)} disabled={!g.cps.length && !trazos[g.id]} onclick={()=>copiar(g)}>
-          {#if trazos[g.id]}<svg viewBox={trazos[g.id][0]} aria-hidden="true"><path d={trazos[g.id][1]} fill="currentColor"/></svg>
-          {:else if g.cps.length}<span style:font-family={css.familia}>{String.fromCodePoint(g.cps[0])}</span>
-          {:else}<small>GID {g.id}</small>{/if}
-        </button>
-      {/each}</div>
-      {#if gs.length>PAGE}<nav><button aria-label={t("gl.prev")} disabled={!pagina} onclick={()=>pagina--}>‹</button>{pagina+1} / {Math.ceil(gs.length/PAGE)}<button aria-label={t("gl.next")} disabled={(pagina+1)*PAGE>=gs.length} onclick={()=>pagina++}>›</button></nav>{/if}
+{#snippet dibujo(g, path, css)}
+  {#if path}<svg viewBox={path[0]} aria-hidden="true"><path d={path[1]} fill="currentColor" /></svg>
+  {:else if g.cps.length}<span style:font-family={css.familia} style:font-weight={css.peso} style:font-style={css.cursiva ? "italic" : "normal"}>{String.fromCodePoint(g.cps[0])}</span>
+  {:else}<small>GID {g.id}</small>{/if}
+{/snippet}
+
+<div class="tools">
+  <label class="campo-texto"><Icono n="search" /><input type="search" aria-label={t("gl.search")} placeholder={t("gl.search")} bind:value={buscar} oninput={() => { abierto = ""; pagina = 0; }} /></label>
+  <span aria-live="polite">{t("gl.count", { n: lista.length, total: mapa?.nombres.length ?? 0 })}</span>
+</div>
+{#if error}<p role="status">{error}</p>{/if}
+{#if visibles.length > 1}
+  <div class="bloques" role="group" aria-label={t("gl.bloques")}>
+    <button type="button" class="btn chip" aria-pressed={!abierto} onclick={() => ((abierto = ""), (pagina = 0))}>{t("gl.todos")}</button>
+    {#each visibles as [b, gs] (b)}<button type="button" class="btn chip" aria-pressed={abierto === b} title={titulo(b) + " · " + gs.length} onclick={() => ((abierto = b), (pagina = 0))}>{titulo(b)}</button>{/each}
+  </div>
+{/if}
+{#if ventana.length}
+  <div class="mesa">
+    <div>
+      <div class="rejilla">
+        {#each ventana as g (g.id)}
+          <button type="button" class="glifo" class:elegido={g === visto} aria-pressed={g === visto} title={etiqueta(g)} aria-label={etiqueta(g)} disabled={!g.cps.length && !trazos[g.id]} onclick={() => ((elegido = g), (trazoElegido = trazos[g.id]), copiar(g))}>{@render dibujo(g, trazos[g.id], css)}</button>
+        {/each}
+      </div>
+      {#if paginas > 1}
+        <nav>
+          <button type="button" class="btn redondo" aria-label={t("gl.prev")} disabled={!pagina} onclick={() => pagina--}><Icono n="chevron_left" /></button>
+          <span class="num">{t("gl.pagina", { a: pagina + 1, b: paginas })}</span>
+          <button type="button" class="btn redondo" aria-label={t("gl.next")} disabled={pagina + 1 >= paginas} onclick={() => pagina++}><Icono n="chevron_right" /></button>
+        </nav>
+      {/if}
+    </div>
+    {#if visto}
+      <aside>
+        <div class="grande">{@render dibujo(visto, trazo, css)}</div>
+        <b>{visto.cps.length ? visto.cps.slice(0, 3).map(hex).join(", ") : "GID " + visto.id}</b>
+        <span>{visto.nombre || t("gl.pista")}</span>
+        <button type="button" class="btn" onclick={() => copiar(visto, trazo)}><Icono n="content_copy" />{t("gl.copiar")}</button>
+      </aside>
     {/if}
-  {/each}
-</section>
+  </div>
+{/if}
+
 <style>
-  .panel {background:var(--field);border:1px solid var(--line2);border-radius:12px;padding:16px 20px;}
-  header,.tools,.block,nav {display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;}
-  h2 {margin:0;font:600 var(--fs-title) var(--sans);}
-  .tools {margin:14px 0;color:var(--ink2);font-size:var(--fs-body);}
-  input,nav button {border:1px solid var(--line2);border-radius:6px;background:var(--win);color:var(--ink);padding:7px 10px;max-width:100%;}
-  .block {border:0;border-top:1px solid var(--line);background:none;width:100%;padding:10px 0;color:var(--ink);font-weight:600;}
-  .block span:last-child {color:var(--ink2);font-variant-numeric:tabular-nums;}
-  .grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(49px,1fr));gap:3px;margin-bottom:10px;}
-  .glyph {display:grid;place-items:center;height:48px;background:var(--win);color:var(--ink);border:0;border-radius:5px;font-size:26px;}
-  .glyph svg {height:35px;width:80%;}
-  .glyph:hover {background:var(--chip);}
-  nav {justify-content:flex-end;padding:7px 0 12px;} nav button {min-width:32px;}
+  .tools { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 14px; color: var(--ink2); }
+  .tools .campo-texto { width: 340px; max-width: 100%; }
+  .bloques { display: flex; flex-wrap: wrap; gap: 6px; max-height: 122px; margin-bottom: 20px; padding: 1px; overflow-y: auto; }
+  .mesa { display: grid; grid-template-columns: minmax(0, 1fr) 280px; align-items: start; gap: 20px; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; padding: 20px; border: 1px solid var(--line); border-radius: 30px; background: var(--card); }
+  .glifo { display: grid; place-items: center; height: 58px; padding: 0; border: 1px solid var(--line); border-radius: 16px; background: transparent; font-size: 26px; overflow: hidden; }
+  .glifo svg { width: 76%; height: 36px; }
+  .glifo small { font-size: 11px; color: var(--ink2); }
+  .glifo:hover:not(:disabled) { background: var(--track); }
+  .glifo.elegido, .glifo.elegido:hover { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+  .glifo:disabled { cursor: default; }
+  nav { display: flex; align-items: center; gap: 14px; margin-top: 18px; font-weight: 600; }
+  aside { position: sticky; top: 0; display: flex; flex-direction: column; align-items: flex-start; padding: 26px; border-radius: 36px; background: var(--vivo-violeta); color: var(--vivo-violeta-ink); overflow-wrap: anywhere; }
+  .grande { align-self: stretch; height: 150px; display: flex; align-items: center; margin-bottom: 18px; font-size: 120px; line-height: 1; overflow: hidden; }
+  .grande svg { max-width: 100%; height: 100%; }
+  aside b { font-weight: 600; }
+  aside span { margin-top: 4px; }
+  aside .btn { margin-top: 18px; background: var(--vivo-violeta-ink); color: var(--vivo-violeta); box-shadow: none; }
+  aside .btn:hover { background: var(--vivo-violeta-ink); }
+  aside .btn:focus-visible { outline-color: var(--vivo-violeta-ink); }
+  @container (max-width: 760px) { .mesa { grid-template-columns: minmax(0, 1fr); } aside { position: static; order: -1; } }
 </style>

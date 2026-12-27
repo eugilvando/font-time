@@ -1,11 +1,11 @@
 <script>
   // Cabecera de color de una colección o una carpeta: título grande y sus botones.
   import Icono from "./Icono.svelte";
-  let { color, sobre = "", titulo, texto = "", numero = null, icono = null, children } = $props();
+  let { color, sobre = "", titulo, texto = "", numero = null, icono = null, letra = null, children } = $props();
 </script>
 
 <section style:background="var(--vivo-{color})" style:--fondo="var(--vivo-{color})" style:--tinta="var(--vivo-{color}-ink)" style:--fantasma="var(--vivo-{color}-ghost)">
-  <span class="fantasma" aria-hidden="true">{#if icono}<Icono n={icono} tam={210} />{:else}<span class="num">{numero}</span>{/if}</span>
+  <span class="fantasma" aria-hidden="true">{#if letra}<span class="letra" style:font-family={letra.familia} style:font-weight={letra.peso} style:font-style={letra.cursiva ? "italic" : "normal"}>{letra.texto}</span>{:else if icono}<Icono n={icono} tam={210} />{:else}<span class="num">{numero}</span>{/if}</span>
   {#if sobre}<div class="sobre">{sobre}</div>{/if}
   <h1 title={titulo}>{titulo}</h1>
   {#if texto}<div class="texto">{texto}</div>{/if}
@@ -23,5 +23,6 @@
   .botones :global(.btn.principal) { background: var(--tinta); color: var(--fondo); box-shadow: none; }
   .botones :global(.btn:focus-visible) { outline-color: var(--tinta); }
   .fantasma { position: absolute; right: 8px; bottom: -30px; color: var(--fantasma); pointer-events: none; }
+  .fantasma .letra { display: block; font-size: 230px; line-height: 1; white-space: nowrap; }
   .fantasma .num { display: block; margin-bottom: -14px; font: 800 250px/1 var(--titulos); letter-spacing: -0.07em; }
 </style>

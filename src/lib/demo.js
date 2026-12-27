@@ -11,6 +11,9 @@ const NOMBRES = [
 const PESOS = [400, 700, 300, 500, 600, 800, 900, 200, 100];
 const PESO = { 100: "Thin", 200: "ExtraLight", 300: "Light", 400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold", 800: "ExtraBold", 900: "Black" };
 
+const GOOGLE = [["Roboto", "sans"], ["Open Sans", "sans"], ["Merriweather", "serif"], ["Lora", "serif"], ["Oswald", "display"], ["Fira Code", "mono"], ["Pacifico", "script"], ["Bitter", "serif"], ["Noto Sans JP", "otros"], ["Abril Fatface", "display"]]
+  .map(([nombre, categoria], i) => ({ nombre, categoria, estilos: 2 + i, popularidad: i, fecha: "2026-0" + (1 + (i % 9)) }));
+
 let inventario = null;
 function crear() {
   const familia = (nombre, categoria, origen, activa, n = 1, marcas = "", carpeta = "") => {
@@ -54,7 +57,14 @@ export function demo(cmd, args = {}) {
       const cps = [...Array.from({ length: 95 }, (_, i) => i + 32), 0x00c1, 0x20ac];
       return { nombres: cps.map((c) => String.fromCodePoint(c)), codigos: cps.map((c, i) => [c, i]) };
     }
-    case "ejes_fuente": return [{ tag: "wght", label: "Weight", min: 100, max: 900, value: 400 }];
+    case "ejes_fuente": return {
+      ejes: [{ tag: "wght", label: "Weight", min: 100, max: 900, value: 400 }, { tag: "opsz", label: "Optical Size", min: 9, max: 144, value: 14 }],
+      instancias: PESOS.toSorted((a, b) => a - b).map((p) => ({ nombre: PESO[p], valores: { wght: p, opsz: 14 } })),
+    };
+    case "previa_importacion": return args.rutas.map((r, i) => ({ ruta: r, archivo: r.split("\\").pop(), bytes: 98000 * (i + 1), familia: "Lora", estilo: "Italic", caras: 1, error: /rota/.test(r) ? "x" : null }));
+    case "elegir_fuentes": return ["C:\\Downloads\\Lora-Italic.ttf", "C:\\Downloads\\rota.otf"];
+    case "importar_colecciones": return JSON.stringify({ format: "font-time-collections", version: 1, collections: [{ name: "Editorial", families: ["Lora", "Recoleta"] }, { name: "Convites", families: ["Great Vibes"] }] });
+    case "google_catalogo": return GOOGLE;
     case "trazos_glifos": return {};
     case "fuentes_guardadas": return lista;
     case "fuentes_actualizar": return { familias: lista, directorios, leidas: 0 };
