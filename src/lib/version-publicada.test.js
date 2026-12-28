@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { poner } from "../../scripts/version-publicada.mjs";
 test("A published version updates every README download and nothing else", () => {
-  const antes = readFileSync(new URL("../../README.md", import.meta.url), "utf8"), ahora = poner(antes, "9.8.7");
+  // El README puede estar esperando el archivo de Mac: se parte de uno al día.
+  const antes = poner(readFileSync(new URL("../../README.md", import.meta.url), "utf8"), "1.0.0"), ahora = poner(antes, "9.8.7");
   assert.equal(ahora.match(/releases\/download\/v9\.8\.7\/font-time_9\.8\.7_/g).length, 4);
   assert.match(ahora, /Novidades da versão 9\.8\.7\].*tag\/v9\.8\.7/);
   assert.match(ahora, /Download da versão 9\.8\.7 \|/);
