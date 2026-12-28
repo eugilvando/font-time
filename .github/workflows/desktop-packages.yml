@@ -20,7 +20,8 @@ jobs:
         include:
           - os: ubuntu-24.04
             format: deb
-          - os: macos-15-intel
+          # Universal (Intel y Apple): se compila en Apple Silicon, que tiene máquinas libres.
+          - os: macos-15
             format: dmg
     runs-on: ${{ matrix.os }}
     timeout-minutes: 80
