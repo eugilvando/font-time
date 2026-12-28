@@ -1,12 +1,13 @@
 <script>
-  // Navegación arriba, en pastilla. Se elige en Ajustes; lo normal es la barra lateral.
+  // Navegación arriba, en pastilla. Es lo normal; en Ajustes se puede cambiar por la barra lateral.
+  // sinBusca: en Início, que tiene su propio buscador.
   import Marca from "./Marca.svelte";
   import Icono from "./Icono.svelte";
   import Buscador from "./Buscador.svelte";
   import Controles from "./Controles.svelte";
   import { esWindows } from "../lib/ajustes.svelte.js";
   import { t } from "../lib/i18n.svelte.js";
-  let { seccion, q = $bindable(), buscador = $bindable(), onseccion, onajustes, onbuscar } = $props();
+  let { sinBusca = false, seccion, q = $bindable(), buscador = $bindable(), onseccion, onajustes, onbuscar } = $props();
   const enColecciones = $derived(seccion === "colecciones" || seccion.startsWith("col:"));
   const enCarpetas = $derived(seccion === "carpetas" || seccion.startsWith("car:"));
   // Ativas, Favoritas, Recentes… se abren desde el inicio y cuelgan de él.
@@ -27,7 +28,7 @@
     {/each}
   </nav>
   <div class="lado">
-    <Buscador bind:q bind:campo={buscador} google={seccion === "descubrir"} oninput={onbuscar} />
+    {#if !sinBusca}<Buscador bind:q bind:campo={buscador} google={seccion === "descubrir"} oninput={onbuscar} />{/if}
     <button type="button" class="btn redondo" aria-label={t("nav.settings")} title={t("nav.settings")} onclick={onajustes}><Icono n="settings" /></button>
     {#if esWindows}<Controles />{/if}
   </div>

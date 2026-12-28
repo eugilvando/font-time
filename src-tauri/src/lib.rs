@@ -226,10 +226,10 @@ fn destino_importacion(app: &AppHandle, estado: &Estado) -> Result<PathBuf, Stri
 
 fn catalogar(dir: &Path, copias: &[importar::Copia]) -> cambios::Resultado {
     let mut resultado = cambios::Resultado::default();
-    for importar::Copia { ruta, destino } in copias {
+    for importar::Copia { ruta, destino, nombre } in copias {
         // Las licencias acompañan a sus fuentes, pero no cuentan como tales.
         if importar::es_licencia(ruta) {
-            if let Err(e) = importar::copiar(ruta, dir, destino) { resultado.errores.push(format!("{}: {e}", ruta.display())); }
+            if let Err(e) = importar::copiar_como(ruta, dir, destino, nombre.as_deref()) { resultado.errores.push(format!("{}: {e}", ruta.display())); }
             continue;
         }
         let agregar = || -> Result<String, String> {

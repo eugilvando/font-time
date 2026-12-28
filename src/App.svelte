@@ -95,6 +95,8 @@
   $effect(() => { if (carpetas.length) sinCarpetas = false; });
   let leyendo = $state(null);
   let buscador = $state();
+  // El buscador grande de la página Início, mientras está a la vista.
+  let buscaInicio = $state();
 
   const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let splash = $state(!sinMovimiento);
@@ -489,8 +491,9 @@
     const escribiendo = tag === "TEXTAREA" || (tag === "INPUT" && e.target.type !== "range");
     if (combo === ajustes.atajos.buscar) {
       e.preventDefault();
-      buscador?.focus();
-      buscador?.select();
+      const campo = buscaInicio ?? buscador;
+      campo?.focus();
+      campo?.select();
       return;
     }
     if (e.key === "Escape") {
@@ -867,7 +870,7 @@
       onacerca={() => (ajustesEn = "acerca")}
     />
   {:else}
-    <Superior {seccion} bind:q bind:buscador onbuscar={alBuscar} onseccion={irA} onajustes={() => (ajustesEn = "aspecto")} />
+    <Superior sinBusca={seccion === "inicio" && vistaNormal} {seccion} bind:q bind:buscador onbuscar={alBuscar} onseccion={irA} onajustes={() => (ajustesEn = "aspecto")} />
   {/if}
 
   <main>
@@ -918,6 +921,13 @@
         duplicadas={duplicadasN}
         colecciones={biblioteca.colecciones.length}
         candidatas={instaladas}
+        listaColecciones={biblioteca.colecciones}
+        colores={colorColeccion}
+        {muestra}
+        bind:campo={buscaInicio}
+        ongoogle={abrirGoogle}
+        oninstalar={(g) => instalarGoogle(g.nombre, ponerLista)}
+        ontodos={(s, texto) => { irA(s); q = s === "colecciones" ? "" : texto; }}
         invitar={sinCarpetas && !ajustes.sinInvitar}
         onanadir={() => anadirCarpeta(true)}
         onahorano={() => (ajustes.sinInvitar = true)}

@@ -120,6 +120,12 @@ const estado = (app, v) => app.fixture.locator(`[role="switch"][aria-checked="${
   assert.deepEqual(traidas.map((x) => x.destino + "/" + x.archivo).sort(), ["Gochi/OFL.txt", "Gochi/Pesos/Extra/uno.ttf", "Pacote/Gochi/OFL.txt", "Pacote/Gochi/Pesos/Extra/uno.ttf"]);
   await invocar(page, "agregar_archivos", { copias: traidas.map(({ ruta, destino }) => ({ ruta, destino })) });
   for (const x of traidas) assert.ok(fs.existsSync(path.join(dir, x.destino, x.archivo)), x.destino);
+  // Una fuente suelta trae la licencia de al lado, con el nombre de su familia.
+  const suelta = await invocar(page, "previa_importacion", { rutas: [path.join(familia, "Pesos", "Extra", "uno.ttf")] });
+  assert.equal(suelta.length, 1);
+  fs.copyFileSync(path.join(familia, "OFL.txt"), path.join(familia, "Pesos", "Extra", "OFL.txt"));
+  const conLicencia = await invocar(page, "previa_importacion", { rutas: [path.join(familia, "Pesos", "Extra", "uno.ttf")] });
+  assert.equal(conLicencia.find((x) => x.licencia).nombre, "Gochi Hand - OFL.txt");
   await assert.rejects(invocar(page, "agregar_archivos", { copias: "nada" }));
   await invocar(page, "limpiar_importacion");
   assert.ok(!fs.existsSync(traidas.find((x) => x.destino.startsWith("Pacote")).ruta));

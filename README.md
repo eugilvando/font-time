@@ -36,9 +36,9 @@ Os arquivos SHA-256 para conferir os downloads e as novidades de cada versão fi
 
 | Recurso | O que você pode fazer |
 | --- | --- |
-| Arrastar ZIP e pastas | Copiar pastas inteiras com a mesma organização e abrir ZIP sem extrair antes. Os textos de licença vão junto. |
+| Arrastar ZIP e pastas | Copiar pastas inteiras com a mesma organização e abrir ZIP sem extrair antes. O arquivo de licença vai junto, também com fontes soltas e do Google Fonts. |
 | Biblioteca e pastas monitoradas | Navegar por subpastas, acompanhar alterações e localizar fontes TTF, OTF, TTC e OTC. |
-| Busca e filtros | Filtrar por estado, categoria, etiqueta, peso, contraste, proporção e altura-x; achar variáveis, coloridas e duplicadas; salvar combinações. |
+| Busca e filtros | Procurar ao mesmo tempo na biblioteca, nas coleções e no Google Fonts. Filtrar por estado, categoria, etiqueta, peso, contraste, proporção e altura-x; achar variáveis, coloridas e duplicadas; salvar combinações. |
 | Seleção e menu de contexto | Selecionar intervalos com Shift+clique e ativar, favoritar, organizar, comparar ou enviar à lixeira. |
 | Família | Ver estilos, cascata, glifos, eixos, licença e arquivos. Copiar qualquer glifo, como texto ou SVG. |
 | Comparar | Colocar até quatro famílias lado a lado com o mesmo texto. |

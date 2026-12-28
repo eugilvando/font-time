@@ -93,10 +93,12 @@ jobs:
           if ($env:ES_TAG -eq "true" -and $tag -ne $env:REF) { throw "tag $env:REF, versión $paquete" }
           if ($env:BORRADOR -eq "true") {
             if (-not (Test-Path ".github/notas/$tag.md")) { throw "falta .github/notas/$tag.md" }
-            # Antes de compilar: ni dos borradores iguales ni tocar una versión publicada.
-            $hay = @(gh api --paginate "repos/$env:GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+            # Antes de compilar: una versión publicada no se toca. Un borrador sí se puede
+            # rehacer, pero solo desde el botón (ver «Release borrador»).
+            $hay = @(gh api --paginate "repos/$env:GITHUB_REPOSITORY/releases" --jq '.[] | "\(.tag_name) \(.draft)"')
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
-            if ($hay -contains $tag) { throw "ya hay una release o un borrador $tag" }
+            if ($hay -contains "$tag false") { throw "la versión $tag ya está publicada" }
+            if ($env:ES_TAG -eq "true" -and $hay -contains "$tag true") { throw "ya hay un borrador $tag" }
           }
           "VERSION=$paquete" >> $env:GITHUB_ENV
           "TAG=$tag" >> $env:GITHUB_ENV
@@ -196,10 +198,22 @@ jobs:
           $archivos = @(Get-ChildItem salida -File | ForEach-Object FullName)
           # Con un tag, tiene que existir; desde el botón, el borrador apunta al commit compilado.
           [string[]]$destino = if ($env:ES_TAG -eq "true") { @("--verify-tag") } else { @("--target", $env:GITHUB_SHA) }
+          # Lo nuevo ya está compilado y probado: ahora sí se quita el borrador anterior.
+          # Se mira otra vez que siga siendo borrador, por si se publicó mientras tanto.
+          $todas = gh api --paginate --slurp "repos/$env:GITHUB_REPOSITORY/releases" | ConvertFrom-Json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($r in @($todas | ForEach-Object { $_ } | Where-Object tag_name -eq $env:TAG)) {
+            if (-not $r.draft) { throw "la versión $env:TAG ya está publicada" }
+            Write-Host "Se rehace el borrador $env:TAG ($($r.id))"
+            gh api -X DELETE "repos/$env:GITHUB_REPOSITORY/releases/$($r.id)"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
           gh release create $env:TAG --draft @destino --title "Font Time $env:TAG" --notes-file notas.md @archivos
 
   attach-desktop:
-    if: startsWith(github.ref, 'refs/tags/v') || inputs.borrador
+    # Si GitHub no tiene máquina de Mac, se adjunta al menos lo de Ubuntu. Al repetir los
+    # trabajos fallidos, este vuelve a pasar y añade lo que faltaba.
+    if: ${{ always() && needs.windows.result == 'success' && (startsWith(github.ref, 'refs/tags/v') || inputs.borrador) }}
     needs: [windows, desktop]
     runs-on: ubuntu-24.04
     permissions:
@@ -217,5 +231,8 @@ jobs:
           TAG: ${{ needs.windows.outputs.tag }}
         run: |
           set -euo pipefail
-          sha256sum *.deb *.dmg > SHA256SUMS-desktop.txt
-          gh release upload "$TAG" *.deb *.dmg SHA256SUMS-desktop.txt --repo "$GITHUB_REPOSITORY"
+          shopt -s nullglob
+          paquetes=(*.deb *.dmg)
+          if (( ${#paquetes[@]} == 0 )); then echo "No hay paquetes que adjuntar"; exit 1; fi
+          sha256sum "${paquetes[@]}" > SHA256SUMS-desktop.txt
+          gh release upload "$TAG" "${paquetes[@]}" SHA256SUMS-desktop.txt --clobber --repo "$GITHUB_REPOSITORY"

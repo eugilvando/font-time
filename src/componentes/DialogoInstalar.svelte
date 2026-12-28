@@ -6,7 +6,7 @@
   import { ajustes } from "../lib/ajustes.svelte.js";
   import { llamar } from "../lib/fuentes.svelte.js";
   import { traducirError } from "../lib/errores.svelte.js";
-  import { t } from "../lib/i18n.svelte.js";
+  import { t, cuantas } from "../lib/i18n.svelte.js";
   // rutas: lo que se acaba de soltar en la ventana; al cambiar, se suma a la lista.
   let { rutas = [], soltando = false, destino, oncerrar, oncopiar } = $props();
   let lista = $state.raw([]);
@@ -16,10 +16,11 @@
   const validas = $derived(visibles.filter((x) => !x.error));
   // Las licencias van con sus fuentes: solo a carpetas de las que se copia algo.
   const copias = $derived.by(() => {
-    const van = validas.map((x) => x.destino);
-    const con = lista.filter((x) => x.licencia && van.some((d) => d === x.destino || d.startsWith(x.destino + "/") || x.destino.startsWith(d + "/")));
-    return [...validas, ...con].map(({ ruta, destino }) => ({ ruta, destino }));
+    const van = validas.map((x) => x.destino), familias = new Set(validas.map((x) => x.familia));
+    const con = lista.filter((x) => x.licencia && (x.de ? familias.has(x.de) : van.some((d) => d === x.destino || d.startsWith(x.destino + "/") || x.destino.startsWith(d + "/"))));
+    return [...validas, ...con].map(({ ruta, destino, nombre }) => ({ ruta, destino, nombre }));
   });
+  const licencias = $derived(copias.length - validas.length);
   const tam = (b) => (b >= 1048576 ? (b / 1048576).toLocaleString(ajustes.idioma, { maximumFractionDigits: 1 }) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB");
 
   async function sumar(nuevas) {
@@ -64,6 +65,7 @@
         </li>
       {/each}
     </ul>
+    {#if licencias}<p class="estado lic"><Icono n="verified_user" />{cuantas("inst.lic", licencias)}</p>{/if}
   {/if}
   {#snippet botones(cerrar)}
     <span class="activar"><Interruptor activa={ajustes.activarAlCopiar} titulo={t("inst.activar")} onclick={() => (ajustes.activarAlCopiar = !ajustes.activarAlCopiar)} /><span aria-hidden="true">{t("inst.activar")}</span></span>
@@ -82,6 +84,7 @@
   .fila { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .fila .btn { background: var(--card); }
   .estado { margin: 14px 0 0; }
+  .lic { display: flex; align-items: center; gap: 8px; }
   ul { max-height: 30vh; margin: 16px 0 0; padding: 0; overflow-y: auto; list-style: none; }
   li { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); }
   li div { flex: 1; min-width: 0; }

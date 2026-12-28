@@ -1,6 +1,7 @@
 //! Lo que se suelta en la ventana: archivos sueltos, carpetas y ZIP. Las carpetas entran con
 //! su nombre y sus subcarpetas; un ZIP, como una carpeta que se llama igual que él.
-//! Junto a las fuentes viajan sus textos de licencia.
+//! Junto a las fuentes viajan sus textos de licencia. Los de una fuente suelta, que va a la
+//! raíz con las de otras familias, llevan delante el nombre de la suya.
 
 use crate::{err, fuentes};
 use serde::Deserialize;
@@ -15,8 +16,13 @@ const MAX_LICENCIA: u64 = 5 << 20;
 
 /// Un archivo que copiar y la subcarpeta donde va, con «/» («» = la raíz).
 #[derive(Deserialize, Clone, Debug, PartialEq)]
-pub struct Copia { pub ruta: PathBuf, #[serde(default)] pub destino: String }
-impl From<PathBuf> for Copia { fn from(ruta: PathBuf) -> Self { Copia { ruta, destino: String::new() } } }
+pub struct Copia {
+    pub ruta: PathBuf,
+    #[serde(default)] pub destino: String,
+    /// Otro nombre para la copia, si no vale el del archivo.
+    #[serde(default)] pub nombre: Option<String>,
+}
+impl From<PathBuf> for Copia { fn from(ruta: PathBuf) -> Self { Copia { ruta, destino: String::new(), nombre: None } } }
 
 /// Los ZIP se abren en carpetas temporales, que duran lo que el diálogo.
 static ABIERTOS: Mutex<Vec<tempfile::TempDir>> = Mutex::new(Vec::new());
@@ -26,8 +32,32 @@ pub fn es_licencia(ruta: &Path) -> bool {
     let nombre = ruta.file_stem().unwrap_or_default().to_string_lossy().to_lowercase();
     let ext = ruta.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
     ["", "txt", "md", "pdf", "html", "rtf"].contains(&ext.as_str())
-        && (["ofl", "licen", "eula", "copying", "fontlog"].iter().any(|p| nombre.starts_with(p))
-            || nombre.ends_with("license") || nombre.ends_with("licence"))
+        && nombre.split(|c: char| !c.is_alphanumeric()).any(|p| ["ofl", "eula", "copying", "fontlog"].contains(&p) || p.starts_with("ofl") || p.starts_with("licen") || p.ends_with("license"))
+}
+
+/// «Roboto» y «OFL.txt» → «Roboto - OFL.txt».
+pub fn nombre_licencia(familia: &str, archivo: &str) -> String {
+    let familia = nombre_valido(familia).unwrap_or_default();
+    if familia.is_empty() || archivo.to_lowercase().contains(&familia.to_lowercase()) { archivo.into() } else { format!("{familia} - {archivo}") }
+}
+
+/// Las licencias que están al lado de una fuente suelta. En una carpeta con fuentes de varias
+/// familias (Descargas) no se sabe de quién es «LICENSE.txt»: solo valen las que la nombran.
+fn licencias_de(ruta: &Path, familia: &str) -> Vec<PathBuf> {
+    let Some(Ok(lista)) = ruta.parent().map(fs::read_dir) else { return Vec::new() };
+    let (mut fuentes_al_lado, mut licencias) = (Vec::new(), Vec::new());
+    for e in lista.flatten() {
+        let p = e.path();
+        if !e.file_type().is_ok_and(|t| t.is_file()) || e.file_name().to_string_lossy().starts_with("._") { continue; }
+        if fuentes::es_fuente(&p) { fuentes_al_lado.push(p); }
+        else if es_licencia(&p) && e.metadata().is_ok_and(|m| m.len() <= MAX_LICENCIA) { licencias.push(p); }
+    }
+    if licencias.is_empty() { return licencias; }
+    let sola = fuentes_al_lado.len() <= 200 && fuentes_al_lado.iter().all(|p| fuentes::leer::caras(p).is_ok_and(|c| c.first().is_some_and(|c| c.familia == familia)));
+    let llano = |s: &str| s.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect::<String>();
+    let f = llano(familia);
+    licencias.retain(|p| sola || (f.len() > 2 && llano(&p.file_stem().unwrap_or_default().to_string_lossy()).contains(&f)));
+    licencias
 }
 fn es_zip(ruta: &Path) -> bool { ruta.extension().is_some_and(|e| e.eq_ignore_ascii_case("zip")) }
 
@@ -97,7 +127,7 @@ fn abrir_zip(ruta: &Path, dentro: &str, salida: &mut Vec<Pieza>) -> Result<(), S
         let mut destino: Vec<&str> = dentro.split('/').filter(|x| !x.is_empty()).collect();
         destino.push(&carpeta);
         destino.extend(p[usize::from(repetida)..p.len() - 1].iter().map(String::as_str));
-        piezas.push(Pieza { copia: Copia { ruta: archivo, destino: destino.join("/") }, licencia });
+        piezas.push(Pieza { copia: Copia { ruta: archivo, destino: destino.join("/"), nombre: None }, licencia });
     }
     salida.append(&mut piezas);
     ABIERTOS.lock().unwrap_or_else(|e| e.into_inner()).push(temporal);
@@ -135,7 +165,7 @@ fn reunir(rutas: &[PathBuf]) -> (Vec<Pieza>, Vec<(PathBuf, String)>) {
                 } else {
                     let licencia = !fuentes::es_fuente(&p);
                     if licencia && (!es_licencia(&p) || e.metadata().map(|m| m.len() > MAX_LICENCIA).unwrap_or(true)) { continue; }
-                    piezas.push(Pieza { copia: Copia { ruta: p, destino: dentro.clone() }, licencia });
+                    piezas.push(Pieza { copia: Copia { ruta: p, destino: dentro.clone(), nombre: None }, licencia });
                 }
             }
         }
@@ -147,13 +177,19 @@ fn reunir(rutas: &[PathBuf]) -> (Vec<Pieza>, Vec<(PathBuf, String)>) {
 pub fn previa(rutas: &[PathBuf]) -> Vec<Value> {
     let (piezas, errores) = reunir(rutas);
     let mut vistas = HashSet::new();
+    let sueltas: HashSet<PathBuf> = rutas.iter().filter(|r| r.is_file()).cloned().collect();
+    let mut de_sueltas = Vec::new();
     let pesa = |r: &Path| fs::metadata(r).map(|m| m.len()).unwrap_or(0);
-    piezas.into_iter()
+    let mut lista: Vec<Value> = piezas.into_iter()
         .filter(|p| vistas.insert(fuentes::clave_ruta(&p.copia.ruta)))
-        .map(|Pieza { copia: Copia { ruta, destino }, licencia }| {
+        .map(|Pieza { copia: Copia { ruta, destino, .. }, licencia }| {
             let archivo = ruta.file_name().unwrap_or_default().to_string_lossy().into_owned();
             if licencia { return json!({ "ruta": ruta, "destino": destino, "archivo": archivo, "bytes": pesa(&ruta), "licencia": true }); }
             let caras = fuentes::leer::caras(&ruta).and_then(|c| if c.is_empty() { Err("No font faces".into()) } else { Ok(c) });
+            if let (true, Ok(c)) = (sueltas.contains(&ruta), &caras) {
+                let familia = c[0].familia.clone();
+                de_sueltas.extend(licencias_de(&ruta, &familia).into_iter().map(|l| (l, familia.clone())));
+            }
             json!({
                 "ruta": ruta, "destino": destino, "archivo": archivo, "bytes": pesa(&ruta),
                 "familia": caras.as_ref().ok().map(|c| c[0].familia.clone()),
@@ -166,12 +202,19 @@ pub fn previa(rutas: &[PathBuf]) -> Vec<Value> {
             "ruta": ruta, "destino": "", "archivo": ruta.file_name().unwrap_or_default().to_string_lossy(),
             "bytes": pesa(&ruta), "caras": 0, "zip": true, "error": e,
         })))
-        .collect()
+        .collect();
+    for (ruta, familia) in de_sueltas {
+        if !vistas.insert(fuentes::clave_ruta(&ruta)) { continue; }
+        let archivo = ruta.file_name().unwrap_or_default().to_string_lossy().into_owned();
+        lista.push(json!({ "ruta": ruta, "destino": "", "archivo": archivo, "nombre": nombre_licencia(&familia, &archivo), "de": familia, "bytes": pesa(&ruta), "licencia": true }));
+    }
+    lista
 }
 
 /// Copia sin pisar nada: si ya hay otro archivo con ese nombre, le pone un número; si es el
 /// mismo, no hace nada. Lo que ya está dentro de la biblioteca se queda donde está.
-pub fn copiar(ruta: &Path, raiz: &Path, destino: &str) -> Result<(), String> {
+pub fn copiar(ruta: &Path, raiz: &Path, destino: &str) -> Result<(), String> { copiar_como(ruta, raiz, destino, None) }
+pub fn copiar_como(ruta: &Path, raiz: &Path, destino: &str, otro: Option<&str>) -> Result<(), String> {
     let raiz = raiz.canonicalize().map_err(err)?;
     if ruta.canonicalize().map_err(err)?.starts_with(&raiz) { return Ok(()); }
     let dir = raiz.join(subcarpeta(destino)?);
@@ -179,13 +222,16 @@ pub fn copiar(ruta: &Path, raiz: &Path, destino: &str) -> Result<(), String> {
     // Un enlace dentro de la biblioteca no puede llevarse la copia a otro sitio.
     let dir = dir.canonicalize().map_err(err)?;
     if !dir.starts_with(&raiz) { return Err("ruta no permitida".into()); }
-    let nombre = ruta.file_name().ok_or("Missing filename")?;
-    let base = ruta.file_stem().unwrap_or(nombre).to_string_lossy();
-    let ext = ruta.extension().map(|x| format!(".{}", x.to_string_lossy())).unwrap_or_default();
+    let nombre = match otro {
+        Some(n) => PathBuf::from(nombre_valido(n).ok_or("Missing filename")?),
+        None => PathBuf::from(ruta.file_name().ok_or("Missing filename")?),
+    };
+    let base = nombre.file_stem().unwrap_or_default().to_string_lossy();
+    let ext = nombre.extension().map(|x| format!(".{}", x.to_string_lossy())).unwrap_or_default();
     let mut temporal = tempfile::NamedTempFile::new_in(&dir).map_err(err)?;
     std::io::copy(&mut fs::File::open(ruta).map_err(err)?, temporal.as_file_mut()).map_err(err)?;
     for n in 1u64.. {
-        let destino = if n == 1 { dir.join(nombre) } else { dir.join(format!("{base} ({n}){ext}")) };
+        let destino = if n == 1 { dir.join(&nombre) } else { dir.join(format!("{base} ({n}){ext}")) };
         match temporal.persist_noclobber(&destino) {
             Ok(_) => return Ok(()),
             Err(e) if e.error.kind() == std::io::ErrorKind::AlreadyExists => {
@@ -236,8 +282,8 @@ mod pruebas {
         for p in ["Gochi/a.ttf", "Gochi/OFL.txt", "Gochi/Mais/c.ttf", "Gochi/Pesos/a.ttf", "Gochi/Pesos/Extra/b.ttf"] { assert!(casa.join(p).is_file(), "{p}"); }
         // Copiarla dos veces no la duplica.
         assert_eq!(fs::read_dir(casa.join("Gochi")).unwrap().count(), 4);
-        // Un archivo suelto sigue yendo a la raíz.
-        assert_eq!(resumen(&previa(&[origen.join("a.ttf")])), [par("", "a.ttf")]);
+        // Un archivo suelto sigue yendo a la raíz, con su licencia.
+        assert_eq!(resumen(&previa(&[origen.join("a.ttf")])), [par("", "OFL.txt"), par("", "a.ttf")]);
     }
 
     #[test]
@@ -259,6 +305,32 @@ mod pruebas {
         let vacio = tmp.path().join("fotos.zip");
         zip(&vacio, &[("a.png", b"x"), ("license.txt", b"x")]);
         assert!(previa(&[vacio]).is_empty());
+    }
+
+    #[test]
+    fn una_fuente_suelta_trae_la_licencia_de_al_lado() {
+        let tmp = tempfile::tempdir().unwrap();
+        let casa = tmp.path().join("casa");
+        let bajada = tmp.path().join("Descargas");
+        for d in [&casa, &bajada] { fs::create_dir(d).unwrap(); }
+        let f = bajada.join("gochi.ttf");
+        fs::write(&f, FUENTE).unwrap();
+        fs::write(bajada.join("OFL.txt"), "licencia").unwrap();
+        fs::write(bajada.join("notas.txt"), "no").unwrap();
+        let v = previa(&[f.clone()]);
+        assert_eq!(resumen(&v), [par("", "OFL.txt"), par("", "gochi.ttf")]);
+        let l = v.iter().find(|x| x["licencia"] == true).unwrap();
+        assert_eq!((&l["nombre"], &l["de"]), (&json!("Gochi Hand - OFL.txt"), &json!("Gochi Hand")));
+        copiar_como(Path::new(l["ruta"].as_str().unwrap()), &casa, "", l["nombre"].as_str()).unwrap();
+        assert!(casa.join("Gochi Hand - OFL.txt").is_file());
+        // Con otra fuente ilegible o de otra familia al lado, solo vale la que la nombra.
+        fs::write(bajada.join("otra.ttf"), "otra").unwrap();
+        fs::write(bajada.join("GochiHand-License.txt"), "suya").unwrap();
+        assert_eq!(resumen(&previa(&[f])), [par("", "GochiHand-License.txt"), par("", "gochi.ttf")]);
+        for (n, es) in [("OFL.txt", true), ("Roboto - OFL.txt", true), ("LICENSE", true), ("MyFont License.pdf", true), ("Licença de uso.txt", true), ("waffle.txt", false), ("ofl.ttf", false), ("leia.txt", false)] {
+            assert_eq!(es_licencia(Path::new(n)), es, "{n}");
+        }
+        assert!(copiar_como(&bajada.join("OFL.txt"), &casa, "", Some("..")).is_err());
     }
 
     #[test]

@@ -2,12 +2,13 @@
   // Página de inicio: la fuente del día, una tarjeta por cada sección del menú, los atajos
   // y lo último que se abrió. La lista entera está en Biblioteca.
   import Icono from "../componentes/Icono.svelte";
+  import BuscaInicio from "../componentes/BuscaInicio.svelte";
   import Letra from "../componentes/Letra.svelte";
   import { delDia, rotulo } from "../lib/delDia.js";
   import { estiloDe } from "../lib/fuentes.svelte.js";
   import { letraDe } from "../lib/escrituras.js";
   import { t, cuantas } from "../lib/i18n.svelte.js";
-  let { resumen, total, activas, favoritas, recientes, sistema, duplicadas, colecciones, carpetas, candidatas, invitar, acciones, onir, onabrir, onanadir, onahorano } = $props();
+  let { resumen, total, activas, favoritas, recientes, sistema, duplicadas, colecciones, carpetas, candidatas, listaColecciones, colores, muestra, campo = $bindable(), ongoogle, oninstalar, ontodos, invitar, acciones, onir, onabrir, onanadir, onahorano } = $props();
 
   let salto = $state(0);
   const dia = $derived(delDia(candidatas, new Date(), salto));
@@ -66,6 +67,8 @@
     </div>
     <div class="acciones">{@render acciones()}</div>
   </div>
+
+  <BuscaInicio bind:campo familias={candidatas} colecciones={listaColecciones} {colores} {muestra} onfamilia={onabrir} oncoleccion={(c) => onir("col:" + c.id)} {ongoogle} {oninstalar} {ontodos} />
 
   {#if invitar}
     <section class="convite" aria-labelledby="convite">
@@ -135,7 +138,7 @@
   .ahorano:hover { color: var(--ink); }
   .fuerte, .fuerte:hover:not(:disabled) { background: var(--ink); box-shadow: none; color: var(--surface); }
 
-  .cartel { position: relative; display: flex; align-items: stretch; gap: 24px; height: 300px; overflow: hidden; border-radius: 40px; background: var(--primary); color: var(--on-primary); }
+  .cartel { position: relative; display: flex; align-items: stretch; gap: 24px; height: 272px; overflow: hidden; border-radius: 40px; background: var(--primary); color: var(--on-primary); }
   .ficha-dia { position: relative; flex: none; display: flex; flex-direction: column; align-items: flex-start; width: 270px; padding: 34px 0 30px 36px; }
   .sobre { font-weight: 600; }
   .ficha-dia h2 { max-width: 100%; margin: 6px 0 8px; font-size: 32px; font-weight: 800; line-height: 1.05; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
