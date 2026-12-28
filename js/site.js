@@ -72,6 +72,90 @@
   }));
   filtros.forEach((botao) => botao.addEventListener('click', () => { filtro = botao.dataset.filtro; listar(); }));
 
+  // Soltar o ZIP: a árvore entra de novo, linha por linha
+  const cena = um('.zip-cena');
+  todos('.zip-arvore li').forEach((item, i) => { item.style.animationDelay = `${.35 + i * .07}s`; });
+  um('[data-soltar]').addEventListener('click', () => {
+    delete cena.dataset.soltando;
+    void cena.offsetWidth;
+    cena.dataset.soltando = '';
+  });
+
+  // Uma busca para tudo
+  const achados = um('.achados');
+  const [daBiblioteca, daColecao, doGoogle] = [...achados.children].map((item) => item.cloneNode(true));
+  const acervo = [
+    ...['Fraunces', 'Playfair Display', 'DM Serif Display', 'Space Grotesk', 'Syne', 'JetBrains Mono'].map((nome) => [daBiblioteca, nome]),
+    ...texto(['Placas e sinalização', 'Revista', 'Identidade visual', 'Aplicativo', 'Convites'], ['Plaques and signage', 'Magazine', 'Brand identity', 'Mobile app', 'Invitations']).map((nome) => [daColecao, nome]),
+    ...['Playpen Sans', 'Roboto', 'Lora', 'Space Mono', 'Archivo', 'Merriweather', 'Inter', 'Caveat', 'Bebas Neue', 'Work Sans'].map((nome) => [doGoogle, nome])
+  ];
+  const simples = (valor) => valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const busca = um('[data-busca]');
+  const buscar = () => {
+    const termo = simples(busca.value);
+    const vistos = new Map();
+    const itens = acervo.filter(([modelo, nome]) => {
+      if (!termo || !simples(nome).split(' ').some((parte, i, partes) => partes.slice(i).join(' ').startsWith(termo))) return false;
+      vistos.set(modelo, (vistos.get(modelo) ?? 0) + 1);
+      return vistos.get(modelo) <= 1;
+    }).map(([modelo, nome]) => {
+      const item = modelo.cloneNode(true);
+      um('b', item).textContent = nome;
+      return item;
+    });
+    if (!itens.length) {
+      const item = document.createElement('li');
+      item.textContent = termo ? texto('Nada com esse nome aqui.', 'Nothing by that name here.') : texto('Digite para buscar. Tente “space” ou “lora”.', 'Type to search. Try “space” or “lora”.');
+      itens.push(item);
+    }
+    achados.replaceChildren(...itens);
+  };
+  busca.addEventListener('input', buscar);
+  if (busca.value !== busca.defaultValue) buscar();
+
+  // Filtros por tipo: sem nenhum ligado, aparecem três de tipos diferentes
+  const tipos = todos('[data-tipo]');
+  const doTipo = todos('[data-de]');
+  tipos.forEach((botao) => botao.addEventListener('click', () => {
+    botao.setAttribute('aria-pressed', String(botao.getAttribute('aria-pressed') !== 'true'));
+    const ligados = tipos.filter((item) => item.getAttribute('aria-pressed') === 'true').map((item) => item.dataset.tipo);
+    let resta = 3;
+    const usados = new Set();
+    const vez = (item) => {
+      if (ligados.length) return ligados.includes(item.dataset.de);
+      const novo = !usados.has(item.dataset.de);
+      usados.add(item.dataset.de);
+      return novo;
+    };
+    doTipo.forEach((item) => { item.hidden = !(vez(item) && resta-- > 0); });
+  }));
+
+  // Copiar o glifo em SVG, de verdade
+  const copiar = um('[data-copiar]');
+  const aviso = um('span', copiar);
+  const rotulo = aviso.textContent;
+  let espera;
+  copiar.addEventListener('click', async () => {
+    const desenho = um('[data-desenho]');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${desenho.getAttribute('viewBox')}"><path d="${um('path', desenho).getAttribute('d')}"/></svg>`;
+    try {
+      await navigator.clipboard.writeText(svg);
+      aviso.textContent = texto('Copiado', 'Copied');
+    } catch {
+      aviso.textContent = texto('Não deu para copiar', 'Could not copy');
+    }
+    clearTimeout(espera);
+    espera = setTimeout(() => { aviso.textContent = rotulo; }, 2200);
+  });
+
+  // Telas do app
+  const telas = todos('[data-tela]');
+  telas.forEach((botao) => botao.addEventListener('click', () => {
+    apertar(telas, botao);
+    um('#tela').src = botao.dataset.tela;
+    um('#tela').alt = botao.dataset.alt;
+  }));
+
   // Comparar: de uma a quatro famílias; a quinta tira a mais antiga
   const pares = [['bp', 'bi'], ['yp', 'yi'], ['up', 'ui'], ['lp', 'li']];
   const opcoes = todos('[data-comparar]');
