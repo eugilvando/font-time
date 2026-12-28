@@ -7,6 +7,10 @@
 
 O Font Time é um gerenciador de fontes para quem guarda muitas famílias tipográficas e usa apenas algumas em cada projeto. Adicione a pasta onde sua biblioteca já está, veja como um texto fica em cada família e ative as fontes que quiser usar em outros aplicativos. Os arquivos originais continuam na pasta que você escolheu, inclusive quando ela fica no OneDrive.
 
+![Biblioteca do Font Time, com atalhos coloridos e a lista de famílias](docs/font-time-biblioteca.png)
+
+**[Conheça o site do Font Time](https://eugilvando.github.io/font-time/)** · [Novidades da versão 1.0.0](https://github.com/eugilvando/font-time/releases/tag/v1.0.0)
+
 ## Baixar o Font Time
 
 | Sistema | Download da versão 1.0.0 | Como usar |
@@ -47,15 +51,17 @@ As novidades de cada versão estão na [página de releases](https://github.com/
 
 ## Imagens do aplicativo
 
-Capturas com uma biblioteca de demonstração.
+Capturas da interface 1.0 com uma biblioteca de demonstração.
 
-![Biblioteca com atalhos coloridos e famílias em lista](docs/font-time-biblioteca.png)
-
-![Família aberta, com capa, detalhes e estilos](docs/font-time-familia.png)
-
-![Explorar, com famílias do Google Fonts em cards coloridos](docs/font-time-explorar.png)
-
-![Grade no tema escuro, com o menu no topo](docs/font-time-grade.png)
+| Família | Eixos variáveis |
+| --- | --- |
+| ![Família aberta, com capa, detalhes e estilos](docs/font-time-familia.png) | ![Eixos de uma fonte variável, com estilos prontos](docs/font-time-eixos.png) |
+| **Comparar** | **Explorar o Google Fonts** |
+| ![Três famílias lado a lado com o mesmo texto](docs/font-time-comparar.png) | ![Famílias do Google Fonts em cards coloridos](docs/font-time-explorar.png) |
+| **Coleções** | **Arrastar para uma coleção** |
+| ![Coleções, cada uma com sua cor](docs/font-time-colecoes.png) | ![Faixa de coleções no rodapé ao arrastar uma fonte](docs/font-time-arrastar.png) |
+| **Tema escuro, em grade, com menu no topo** | **Ajustes** |
+| ![Grade no tema escuro, com o menu no topo](docs/font-time-grade.png) | ![Aparência nos Ajustes, com cores de destaque e idioma](docs/font-time-ajustes.png) |
 
 ## Executar o projeto no Windows
 

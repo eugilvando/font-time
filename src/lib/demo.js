@@ -6,7 +6,7 @@ const NOMBRES = [
   ["Cormorant", "serif", "Fontes\\Serifadas\\Editorial", 5, "v"], ["Courier Prime", "mono", "Fontes\\Código", 2, "a"], ["DM Serif Display", "serif", "Fontes\\Serifadas", 2, "a"],
   ["Fraunces", "serif", "Fontes\\Serifadas\\Editorial", 9, "avd"], ["Great Vibes", "script", "Fontes\\Títulos", 1, ""], ["JetBrains Mono", "mono", "Fontes\\Código", 8, "av"],
   ["Lora", "serif", "Fontes\\Serifadas", 8, "av"], ["Noto Color Emoji", "symbols", "Fontes", 1, "c"], ["Playfair Display", "serif", "Fontes\\Serifadas", 12, "v"],
-  ["Rubik", "sans", "Fontes\\Sem serifa", 6, "a"], ["Space Grotesk", "sans", "Clientes\\Mystand", 5, "avd"], ["Syne", "display", "Clientes\\Mystand", 5, "a"], ["Work Sans", "sans", "Clientes", 9, "p"],
+  ["Rubik", "sans", "Fontes\\Sem serifa", 6, "a"], ["Space Grotesk", "sans", "Clientes\\Café Aurora", 5, "avd"], ["Syne", "display", "Clientes\\Café Aurora", 5, "a"], ["Work Sans", "sans", "Clientes", 9, "p"],
 ];
 const PESOS = [400, 700, 300, 500, 600, 800, 900, 200, 100];
 const PESO = { 100: "Thin", 200: "ExtraLight", 300: "Light", 400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold", 800: "ExtraBold", 900: "Black" };
