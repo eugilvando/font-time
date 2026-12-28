@@ -222,7 +222,9 @@
   if (/^\d+\.\d+\.\d+$/.test(config.versao ?? '')) {
     todos('[data-versao]').forEach((item) => { item.textContent = config.versao; });
     todos('[data-arquivo]').forEach((link) => {
-      link.href = `https://github.com/eugilvando/font-time/releases/download/v${config.versao}/font-time_${config.versao}_${link.dataset.arquivo}`;
+      const versao = (link.dataset.arquivo.startsWith('macos') && config.versaoMac) || config.versao;
+      link.href = `https://github.com/eugilvando/font-time/releases/download/v${versao}/font-time_${versao}_${link.dataset.arquivo}`;
+      if (versao !== config.versao) link.append(` (${versao})`);
     });
   }
 
