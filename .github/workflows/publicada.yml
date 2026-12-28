@@ -56,12 +56,16 @@ jobs:
           if [[ "$ultima" != "$TAG" ]]; then echo "la última es $ultima, no $TAG: no se toca nada"; exit 0; fi
           v="${TAG#v}"
           guion="$PWD/codigo/scripts/version-publicada.mjs"
+          # El archivo de Mac puede faltar (GitHub sin máquinas): su enlace va a la última
+          # versión publicada que lo tenga. Al añadirlo, se repite este flujo a mano con el tag.
+          mac=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=30" --jq '[.[] | select((.draft or .prerelease | not) and any(.assets[]; .name | endswith("_macos-universal.dmg")))][0].tag_name // empty')
+          mac="${mac#v}"; echo "macOS: ${mac:=$v}"
           subir() {
             git diff --quiet && return 1
             git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qam "$1"
             git push origin "HEAD:$2"
           }
-          (cd main && node "$guion" "$v" README.md && { subir "README: descargas de la $v" main || true; })
+          (cd main && node "$guion" --mac "$mac" "$v" README.md && { subir "README: descargas de la $v" main || true; })
           cd sitio
-          node "$guion" "$v" js/config.js index.html en/index.html
+          node "$guion" --mac "$mac" "$v" js/config.js index.html en/index.html
           if subir "Versión $v" gh-pages; then gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq .status; fi
