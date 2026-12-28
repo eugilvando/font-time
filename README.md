@@ -5,7 +5,7 @@
 
 # Font Time
 
-O Font Time é um gerenciador de fontes para quem guarda muitas famílias tipográficas e usa apenas algumas em cada projeto. Adicione a pasta onde sua biblioteca já está, veja como um texto fica em cada família e ative as fontes que quiser usar em outros aplicativos. Os arquivos originais continuam na pasta que você escolheu, inclusive quando ela é sincronizada por uma nuvem, como OneDrive, Google Drive, Dropbox ou iCloud.
+O Font Time é um gerenciador de fontes para quem guarda muitas famílias tipográficas e usa apenas algumas em cada projeto. Adicione a pasta onde sua biblioteca já está, veja como um texto fica em cada família e ative as fontes que quiser usar em outros aplicativos. Uma busca só encontra o que está na biblioteca, nas coleções e no Google Fonts, e fontes novas entram arrastando arquivos, pastas inteiras ou ZIP, com a licença junto. Os arquivos originais continuam na pasta que você escolheu, inclusive quando ela é sincronizada por uma nuvem, como OneDrive, Google Drive, Dropbox ou iCloud.
 
 ![Página Início do Font Time, com a fonte do dia e um card para cada seção](docs/font-time-inicio.png)
 
@@ -24,11 +24,21 @@ O Font Time é um gerenciador de fontes para quem guarda muitas famílias tipogr
 
 Os arquivos SHA-256 para conferir os downloads e as novidades de cada versão ficam na [página de releases](https://github.com/eugilvando/font-time/releases).
 
+## Novo na versão 1.1
+
+- **Página Início**, com busca, fonte do dia e um card para cada seção.
+- **ZIP e pastas inteiras**, copiados com a mesma organização de subpastas.
+- **Licença junto da fonte**, ao importar ou instalar pelo Google Fonts.
+- **Boas-vindas** para escolher cores, telas e comportamento na primeira abertura.
+- **Filtros com ícones e cores**, menos fontes sem classificação e glifos com nome por extenso.
+
+A lista completa está nas [novidades de cada versão](https://eugilvando.github.io/font-time/novidades/).
+
 ## Usar uma pasta como biblioteca
 
-1. Clique em **Adicionar pasta** e selecione a pasta das suas fontes. Se elas ficam em uma nuvem, escolha a pasta que ela sincroniza no computador e mantenha disponíveis localmente os arquivos que quiser visualizar ou ativar.
+1. Na página **Início**, clique em **Adicionar pasta** e selecione a pasta das suas fontes. Se elas ficam em uma nuvem, escolha a pasta que ela sincroniza no computador e mantenha disponíveis localmente os arquivos que quiser visualizar ou ativar.
 2. Em **Pastas**, navegue pelas subpastas. Digite uma frase no campo de amostra para ver o mesmo texto em todas as famílias.
-3. Ligue o interruptor ao lado de uma família para ativá-la. **Ativas** reúne as que estão em uso.
+3. Ligue o interruptor ao lado de uma família para ativá-la. **Ativas**, na página Início, reúne as que estão em uso.
 4. Para incluir fontes novas, clique em **Instalar fontes** ou arraste arquivos, pastas ou ZIP para a janela. As pastas mantêm as subpastas, e cada ZIP vira uma pasta. Confira a lista e copie. Elas vão para a pasta principal e só são ativadas se você ligar **Ativar ao copiar**.
 5. Ao terminar o projeto, desative as fontes que já não usa. Por padrão, elas continuam ativas ao fechar o aplicativo; mude em **Ajustes, Comportamento**.
 
@@ -40,6 +50,7 @@ Os arquivos SHA-256 para conferir os downloads e as novidades de cada versão fi
 | Biblioteca e pastas monitoradas | Navegar por subpastas, acompanhar alterações e localizar fontes TTF, OTF, TTC e OTC. |
 | Busca e filtros | Procurar ao mesmo tempo na biblioteca, nas coleções e no Google Fonts. Filtrar por estado, categoria, etiqueta, peso, contraste, proporção e altura-x; achar variáveis, coloridas e duplicadas; salvar combinações. |
 | Seleção e menu de contexto | Selecionar intervalos com Shift+clique e ativar, favoritar, organizar, comparar ou enviar à lixeira. |
+| Página Início | Ver a fonte do dia e as últimas abertas, e ir direto para ativas, favoritas, recentes, do sistema e duplicadas. A primeira tela do app é configurável. |
 | Família | Ver estilos, cascata, glifos, eixos, licença e arquivos. Copiar qualquer glifo, como texto ou SVG. |
 | Comparar | Colocar até quatro famílias lado a lado com o mesmo texto. |
 | Coleções | Reunir fontes por projeto, ativar todas de uma vez, importar, exportar e sincronizar por uma pasta em qualquer nuvem. |
@@ -48,7 +59,7 @@ Os arquivos SHA-256 para conferir os downloads e as novidades de cada versão fi
 | Atualização | Verificar, baixar e instalar pelo próprio app, com assinatura conferida. |
 | Adobe Bridge (experimental) | Ativar famílias ausentes ao abrir documentos do InDesign, Photoshop e Illustrator. A validação nos aplicativos Adobe está pendente. |
 
-As novidades de cada versão estão na [página de releases](https://github.com/eugilvando/font-time/releases).
+As notas de cada versão também ficam na [página de releases](https://github.com/eugilvando/font-time/releases).
 
 ## Imagens do aplicativo
 
