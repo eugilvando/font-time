@@ -16,11 +16,12 @@
   import Icono from "./componentes/Icono.svelte";
   import Superior from "./componentes/Superior.svelte";
   import Novedades from "./componentes/Novedades.svelte";
+  import IconoCategoria from "./componentes/IconoCategoria.svelte";
   import TarjetaViva from "./componentes/TarjetaViva.svelte";
   import Portada from "./componentes/Portada.svelte";
   import DialogoColeccion from "./componentes/DialogoColeccion.svelte";
   import Colecciones from "./vistas/Colecciones.svelte";
-  import { pintarCategoria, coloresDe, VIVOS } from "./lib/colores.js";
+  import { pintarCategoria, pintarFiltro, coloresDe, VIVOS } from "./lib/colores.js";
   import Lateral from "./componentes/Lateral.svelte";
   import Controles from "./componentes/Controles.svelte";
   import Avisos from "./componentes/Avisos.svelte";
@@ -37,6 +38,7 @@
   import BarraSeleccion from "./componentes/BarraSeleccion.svelte";
   import Ajustes from "./vistas/Ajustes.svelte";
   import Inicio from "./vistas/Inicio.svelte";
+  import BoasVindas from "./vistas/BoasVindas.svelte";
   import Especimen from "./vistas/Especimen.svelte";
   import PreviaGoogle from "./vistas/PreviaGoogle.svelte";
   import Comparar from "./vistas/Comparar.svelte";
@@ -74,13 +76,23 @@
   let posicion = $state(0);
   let panelFiltros = $state(false);
   // Diálogo Instalar fontes: null si está cerrado; si no, las rutas recién soltadas.
-  let novedades = $state(estrenaVersion());
+  let bienvenida = $state(!ajustes.bienvenida);
+  // En la primera apertura tras la 1.1.0, las boas-vindas ya cuentan lo nuevo.
+  let novedades = $state(estrenaVersion() && ajustes.bienvenida);
+  function cerrarBienvenida() {
+    ajustes.bienvenida = true;
+    bienvenida = false;
+    irA(seccionInicial(ajustes.primeraPantalla, ajustes.carpetaPrincipal));
+  }
   // El sitio está en portugués y en inglés.
   const direccion = (cual) => (cual === "novedades" && ajustes.idioma !== "pt-BR" ? "novedades-en" : cual);
   const abrirWeb = (cual) => llamar("abrir_web", { cual: direccion(cual) }).catch((e) => avisar("err", t("err.una"), String(e)));
   let instalando = $state.raw(null);
   let soltando = $state(false);
   let carpetas = $state([]);
+  // Hasta saber qué carpetas hay, no se da por hecho que no hay ninguna.
+  let sinCarpetas = $state(false);
+  $effect(() => { if (carpetas.length) sinCarpetas = false; });
   let leyendo = $state(null);
   let buscador = $state();
 
@@ -108,7 +120,8 @@
   const motivo = (f) => f.estiloVista && !f.estiloVista.editable ? t("org.styleLock") : f.error === "cloud-only" ? t("cloudOnly") : f.externa ? t("externalFont") : (f.imprescindible ? t("candado.imprescindible") : t("candado.sistema"));
   // Las del sistema con candado no se enseñan salvo que se pida en ajustes
   // (en favoritas y colecciones sí: ahí las has puesto tú).
-  const visible = (f) => ajustes.verBloqueadas || f.origen !== "sis" || !bloqueada(f);
+  // Sin ninguna carpeta configurada, las del sistema son lo que hay que enseñar.
+  const visible = (f) => ajustes.verBloqueadas || sinCarpetas || f.origen !== "sis" || !bloqueada(f);
   // Por archivo, no por origen: si la familia también está instalada, cuenta como instalada.
   const favs = $derived(new Set(biblioteca.favoritas));
 
@@ -376,6 +389,7 @@
 
   async function quitarCarpeta(ruta) {
     carpetas = await llamar("quitar_carpeta", { ruta });
+    sinCarpetas = !carpetas.length;
     if (ajustes.carpetaPrincipal === ruta) {
       ajustes.carpetaPrincipal = "";
       if (ajustes.primeraPantalla === "carpeta") ajustes.primeraPantalla = "inicio";
@@ -529,7 +543,7 @@
     iniciarFuentes();
     precargar(muestra);
     if (seccion === "descubrir") cargarCatalogo();
-    llamar("carpetas").then((l) => (carpetas = l));
+    llamar("carpetas").then((l) => ((carpetas = l), (sinCarpetas = !l.length)));
     if (!enTauri) return dejarActualizador;
     // Fuentes instaladas o quitadas con otros programas: se comprueban al volver a
     // la ventana, como mucho cada 15 s (solo se releen los archivos que cambian).
@@ -695,10 +709,10 @@
     <div class="chips">
       {#if chips}
         <div class="chips" role="group" aria-label={t("estado.filtrar")}>
-          {#each ["todas", "activas", "inactivas"] as k (k)}<button type="button" class="btn chip" aria-pressed={filtros.estado === k} onclick={() => (filtros.estado = k)}>{t("vista." + k)}</button>{/each}
+          {#each ["todas", "activas", "inactivas"] as k (k)}<button type="button" class="btn chip tono" style={pintarFiltro(k)} aria-pressed={filtros.estado === k} onclick={() => (filtros.estado = k)}>{t("vista." + k)}</button>{/each}
         </div>
       {/if}
-      <button type="button" class="btn chip" aria-pressed={filtros.variable} onclick={() => (filtros.variable = !filtros.variable)}>{t("filter.variable")}</button>
+      <button type="button" class="btn chip tono" style={pintarFiltro("variable")} aria-pressed={filtros.variable} onclick={() => (filtros.variable = !filtros.variable)}>{t("filter.variable")}</button>
       <button type="button" class="btn" aria-haspopup="dialog" onclick={() => (panelFiltros = true)}><Icono n="filter_list" />{t("filter.title")}</button>
       {#each puestos(filtros, t).filter((p) => p.id !== "variable") as p (p.id)}<button type="button" class="puesto" aria-label={t("filter.quitar", { n: p.texto })} onclick={p.quitar}>{p.texto}<Icono n="close" tam={16} /></button>{/each}
       {#if cantidad(filtros) - (estadoFijo ? 1 : 0) > 0}<button type="button" class="enlace" onclick={limpiarFiltros}>{t("filter.clear")}</button>{/if}
@@ -784,7 +798,7 @@
       <div class="herramientas" data-barra>
         <div class="chips" role="group" aria-label={t("grupo.categorias")}>
           <button type="button" class="btn chip" aria-pressed={!filtros.categorias.length} onclick={() => (filtros.categorias = [])}>{t("vista.todas")}</button>
-          {#each ["serif", "sans", "display", "mono", "script", "otros"] as c (c)}<button type="button" class="btn chip" aria-pressed={filtros.categorias[0] === c} onclick={() => (filtros.categorias = filtros.categorias[0] === c ? [] : [c])}><i class="punto-cat" style={pintarCategoria(c)}></i>{t("cat." + c)}</button>{/each}
+          {#each ["serif", "sans", "display", "mono", "script", "otros"] as c (c)}<button type="button" class="btn chip tono" style={pintarCategoria(c)} aria-pressed={filtros.categorias[0] === c} onclick={() => (filtros.categorias = filtros.categorias[0] === c ? [] : [c])}><IconoCategoria {c} />{t("cat." + c)}</button>{/each}
         </div>
         <Segmentado etiqueta={t("orden.titulo")} opciones={["popularidad", "recientes", "alfabetico"].map((v) => ({ valor: v, etiqueta: t("orden." + v) }))} valor={orden} onelegir={(v) => (orden = v)} />
         <div class="prueba">
@@ -894,14 +908,19 @@
       />
     {:else if seccion === "inicio"}
       <Inicio
+        total={instaladas.length}
+        carpetas={carpetas.length}
         resumen={t("home.sub", { n: cuantas("familias", instaladas.length), a: activasN.toLocaleString(ajustes.idioma) })}
         activas={activasN}
         favoritas={biblioteca.favoritas.length}
         {recientes}
         sistema={cuentas.sistema}
         duplicadas={duplicadasN}
-        colecciones={biblioteca.colecciones}
-        colores={colorColeccion}
+        colecciones={biblioteca.colecciones.length}
+        candidatas={instaladas}
+        invitar={sinCarpetas && !ajustes.sinInvitar}
+        onanadir={() => anadirCarpeta(true)}
+        onahorano={() => (ajustes.sinInvitar = true)}
         {acciones}
         onir={irA}
         onabrir={(f) => abrirFamilia(f)}
@@ -976,6 +995,7 @@
   {#if instalando}<DialogoInstalar rutas={instalando} {soltando} destino={ajustes.carpetaPrincipal} oncerrar={() => { if (instalando) { instalando = null; limpiarImportacion(); } }} oncopiar={instalarArchivos} />{/if}
   {#if intercambio.entrada && !ajustesEn}<DialogoImportar />{/if}
   {#if panelFiltros && vistaNormal && !enDescubrir}<Filtros bind:filtros busqueda={q} estilos={estilosBase} {estadoFijo} total={lista.length + favGoogle.length} onlimpiar={limpiarFiltros} oncerrar={() => (panelFiltros = false)} />{/if}
+  {#if bienvenida && !splash}<BoasVindas oncerrar={cerrarBienvenida} />{/if}
   {#if novedades && !splash}<Novedades oncerrar={() => (novedades = false)} onweb={abrirWeb} />{/if}
   {#if dialogoCol}<DialogoColeccion que={dialogoCol} oncerrar={() => (dialogoCol = null)} oncrear={crearColeccion} onrenombrar={renombrar} oneliminar={borrarColeccion} />{/if}
 

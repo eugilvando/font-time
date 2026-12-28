@@ -58,7 +58,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path $perfil,$env:QA_FONT_DIR,$env:CAPTURAS | Out-Null
           Copy-Item src-tauri/tests/fixtures/GochiHand-Regular.ttf $env:QA_FONT_DIR
           ConvertTo-Json -InputObject @($env:QA_FONT_DIR) | Set-Content "$perfil/carpetas.json" -Encoding utf8NoBOM
-          @{idioma='pt-BR'; idiomaElegido=$true; tema='light'; carpetaPrincipal=$env:QA_FONT_DIR; alAbrir='instaladas'; alCerrar='salir'; navegacion='lateral'; buscarActualizaciones=$false} | ConvertTo-Json | Set-Content "$perfil/ajustes.json" -Encoding utf8NoBOM
+          @{idioma='pt-BR'; idiomaElegido=$true; tema='light'; carpetaPrincipal=$env:QA_FONT_DIR; alAbrir='instaladas'; alCerrar='salir'; bienvenida=$true; navegacion='lateral'; buscarActualizaciones=$false} | ConvertTo-Json | Set-Content "$perfil/ajustes.json" -Encoding utf8NoBOM
           @{favoritas=@('Gochi Hand'); colecciones=@(@{id='test'; nombre='Editorial'; fuentes=@('Gochi Hand')})} | ConvertTo-Json -Depth 5 | Set-Content "$perfil/biblioteca.json" -Encoding utf8NoBOM
           npm install --prefix "$env:RUNNER_TEMP/font-test" --no-audit --no-fund --ignore-scripts playwright-core@1.65.1
           $env:NODE_PATH = Join-Path $env:RUNNER_TEMP 'font-test/node_modules'

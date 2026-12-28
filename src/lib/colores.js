@@ -34,6 +34,14 @@ export function pintarCategoria(categoria) {
   return c === "tinta" ? "--cat:var(--ink);--cat-ink:var(--surface)" : `--cat:var(--vivo-${c});--cat-ink:var(--vivo-${c}-ink)`;
 }
 
+/** Los filtros de estado, con el color de su tarjeta en Início. */
+const COLOR_FILTRO = { favoritas: "rosa", duplicada: "ambar", variable: "azul", color: "lima" };
+export function pintarFiltro(k) {
+  if (k === "activas") return "--cat:var(--primary);--cat-ink:var(--on-primary)";
+  const c = COLOR_FILTRO[k];
+  return c ? `--cat:var(--vivo-${c});--cat-ink:var(--vivo-${c}-ink)` : "--cat:var(--ink);--cat-ink:var(--surface)";
+}
+
 /** Color de cada colección. Sale de su id (no se guarda: el diario de sincronización
     solo lleva nombre y fuentes), sin repetir mientras queden colores libres. */
 export function coloresDe(ids) {

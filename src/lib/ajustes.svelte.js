@@ -56,6 +56,10 @@ const POR_DEFECTO = {
   actUltima: 0,
   // Última versión cuyas novedades se han enseñado.
   versionVista: "",
+  // Ya se pasó por las boas-vindas (desde la 1.1.0, una vez por equipo).
+  bienvenida: false,
+  // «Agora não» en la invitación a añadir la primera carpeta (página Início).
+  sinInvitar: false,
   // Texto de prueba por defecto ("" = el de siempre del idioma).
   textoPrueba: "",
   muestras: null,
@@ -81,6 +85,8 @@ const POR_DEFECTO = {
 };
 
 export const ajustes = $state({ ...POR_DEFECTO, ...inicio.ajustes });
+// La 1.1.0 sube el menú arriba para todos; en las boas-vindas se puede dejar al lado.
+if (!ajustes.bienvenida) ajustes.navegacion = "superior";
 ajustes.atajos = { ...ATAJOS, ...(ajustes.atajos || {}) };
 
 if (!ajustes.idiomaElegido) ajustes.idioma = idiomaSistema;

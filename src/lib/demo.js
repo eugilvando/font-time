@@ -83,7 +83,7 @@ export function demo(cmd, args = {}) {
     case "trazos_glifos": return {};
     case "fuentes_guardadas": return lista;
     case "fuentes_actualizar": return { familias: lista, directorios, leidas: 0 };
-    case "carpetas": return CARPETAS;
+    case "carpetas": return window.__TUNA__?.sinCarpetas ? [] : CARPETAS;
     case "respaldadas": return 4;
     case "caracteres": return Array.from({ length: 94 }, (_, i) => 33 + i);
   }

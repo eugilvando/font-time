@@ -49,7 +49,7 @@ Los valores viven en `src/app.css` y `src/lib/colores.js`; este documento explic
 - `Avisos` abajo a la derecha, por encima de los diálogos y sin tapar la barra de selección.
 
 ## Navegación
-Barra lateral por defecto; el menú superior es una opción con las mismas pantallas. Glifos y Ejes son pestañas de la familia; Comparar sale de la barra de selección.
+Menú arriba por defecto (desde la 1.1.0); la barra lateral es una opción con las mismas pantallas. Início tiene la fuente del día, una tarjeta por cada sección del menú y los atajos; Biblioteca no lleva tarjetas. Las boas-vindas (`BoasVindas`) salen una vez por equipo, también al actualizar, y todas sus pantallas se pueden saltar. Un filtro activo se llena del color de su tarjeta o de su etiqueta (`pintarFiltro`, `pintarCategoria`). Glifos y Ejes son pestañas de la familia; Comparar sale de la barra de selección.
 
 ## Movimiento
 De 0,15 a 0,28 s, sin rebotes. Con `prefers-reduced-motion` no se anima nada.
