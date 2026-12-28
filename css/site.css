@@ -64,5 +64,23 @@ body{margin:0;background:var(--s)}
 .cor{width:44px;height:44px;padding:0;border-radius:50%;border:4px solid var(--cor);background:var(--cor);box-shadow:0 0 0 2px #F4F0E8;cursor:pointer}.cor[aria-pressed="true"]{border-color:#F4F0E8}
 .doca .doca-tema svg{margin:auto}
 @media (prefers-reduced-transparency:reduce){.doca{background:#fff}[data-tema-pagina="escuro"] .doca{background:#463F35}}
+/* Novidades de cada versão */
+.notas-topo{padding-bottom:clamp(36px,5cqw,72px)!important}.notas-topo p{margin:20px 0 0;max-width:34em;font-weight:500}
+.notas-pagina{max-width:1328px;margin:0 auto;padding-inline:clamp(20px,3.4cqw,48px)}
+.notas-barra{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:28px}.notas-barra nav{display:flex;margin-left:-16px}
+.notas-barra nav a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:inherit;font:700 20px 'Bricolage Grotesque',sans-serif;text-decoration:none}.notas-barra nav a:hover{background:var(--o);color:var(--s)}
+.notas-barra button{box-shadow:inset 0 0 0 2px currentColor}
+.serie{padding-top:clamp(48px,6cqw,80px)}.serie h2{margin:0 0 20px;font:700 clamp(28px,3cqw,40px)/1.05 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em}
+.notas{border-bottom:1px solid var(--b)}.notas details{border-top:1px solid var(--b);scroll-margin-top:16px}
+.notas summary{display:grid;grid-template-columns:minmax(0,1fr) 24px;align-items:center;gap:0 16px;padding:18px 0;list-style:none;cursor:pointer}.notas summary::-webkit-details-marker{display:none}
+.nota-numero{font:800 32px/1.1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.nota-numero .novo{font-family:Inter,system-ui,sans-serif;letter-spacing:0;vertical-align:5px}
+.nota-titulo{grid-column:1;display:flex;flex-direction:column}.nota-titulo strong{font-weight:600;line-height:1.4}.nota-titulo time{font-size:16px;color:var(--v)}
+.notas summary svg{grid-area:1/2/3/3;transition:transform .2s ease-out}.notas [open]>summary svg{transform:rotate(180deg)}
+.nota-corpo{padding:8px 0 28px}.nota-corpo section{padding-bottom:28px}.nota-corpo h3{margin:0 0 12px;font:700 22px/1.2 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em}
+.nota-corpo ul{margin:0;padding:0 0 0 20px}.nota-corpo li{padding:0 0 10px 4px;max-width:68ch;font-size:17px;line-height:1.5}
+.site .nota-original{margin:0;font-size:16px}.nota-original a,.notas-rodape a{display:inline-flex;align-items:center;min-height:44px;color:inherit}
+.notas-rodape{display:flex;flex-wrap:wrap;gap:4px 28px;padding-block:clamp(56px,7cqw,96px) 108px;font-size:16px;font-weight:500}
+@container (min-width:900px){.notas summary{grid-template-columns:200px minmax(0,1fr) 24px;padding:22px 0}.nota-numero{font-size:44px}.nota-titulo{grid-column:2;flex-direction:row;align-items:baseline;justify-content:space-between;gap:24px}.nota-titulo time{flex:none}.notas summary svg{grid-area:auto}.nota-corpo{padding-left:216px}.nota-corpo section{display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px}}
+@media (prefers-reduced-motion:reduce){.notas summary svg{transition:none}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.doca{background:#fff}[data-tema-pagina="escuro"] .doca{background:#463F35}}
 @container (max-width:900px){.bento>*{grid-column:1/-1}.d-tchan{grid-template-columns:minmax(0,1fr)!important}.recursos summary{min-height:68px!important}.recursos h3{font-size:24px!important}.site .so-largo{display:none!important}.gf{flex-direction:row!important;align-items:center;padding:14px 18px!important}.gf>:first-child{font-size:36px!important;width:52px}.gf .btn{margin-left:auto}.cmp{min-height:0!important}.cmp>:first-child{font-size:32px!important}.fundo{font-size:170px!important}.fundo-elo{display:none}.site .grade-gf{grid-template-columns:minmax(0,1fr)!important}.fonte{grid-template-columns:minmax(0,1fr) auto!important}.fonte .am{grid-column:1/-1;grid-row:2}.card{border-radius:30px}}

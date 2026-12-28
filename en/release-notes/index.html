@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Font Time 1.0.1: release notes</title>
+<meta name="description" content="What arrived in Font Time 1.0.1 and in every version of the font manager for Windows, macOS and Ubuntu, since the first public one.">
+<link rel="canonical" href="https://eugilvando.github.io/font-time/en/release-notes/">
+<link rel="alternate" hreflang="pt-BR" href="https://eugilvando.github.io/font-time/novidades/">
+<link rel="alternate" hreflang="en" href="https://eugilvando.github.io/font-time/en/release-notes/">
+<link rel="alternate" hreflang="x-default" href="https://eugilvando.github.io/font-time/en/release-notes/">
+<meta name="theme-color" content="#FF5B4A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Font Time">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Font Time 1.0.1: release notes">
+<meta property="og:description" content="What arrived in Font Time 1.0.1 and in every version of the font manager for Windows, macOS and Ubuntu, since the first public one.">
+<meta property="og:url" content="https://eugilvando.github.io/font-time/en/release-notes/">
+<meta property="og:image" content="https://eugilvando.github.io/font-time/img/compartilhar.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Font Time, with the headline Your fonts, right on time">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/icone-180.png">
+<link rel="preload" href="../../fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../css/site.css?v=f457599f">
+<script src="../../js/cores.js?v=c51280b5"></script>
+<script src="../../js/novidades.js?v=d1c24003" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebPage",
+   "name": "Font Time 1.0.1: release notes",
+   "description": "What arrived in Font Time 1.0.1 and in every version of the font manager for Windows, macOS and Ubuntu, since the first public one.",
+   "url": "https://eugilvando.github.io/font-time/en/release-notes/",
+   "inLanguage": "en",
+   "dateModified": "2026-12-28",
+   "about": {
+    "@type": "SoftwareApplication",
+    "name": "Font Time",
+    "url": "https://eugilvando.github.io/font-time/"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Font Time",
+     "item": "https://eugilvando.github.io/font-time/en/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Release notes",
+     "item": "https://eugilvando.github.io/font-time/en/release-notes/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<div class="site">
+<header class="caixa" style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; padding-block: 18px">
+<a href="../" style="margin-right: auto"><img class="logo-claro" src="../../img/logo-escuro.svg" alt="Font Time, home page" width="168" height="42" style="width: 168px; height: 42px"><img class="logo-escuro" src="../../img/logo-branco.svg" alt="Font Time, home page" width="168" height="42" style="width: 168px; height: 42px"></a>
+<div style="display: flex; align-items: center; gap: 8px"><button type="button" class="btn tema" data-tema aria-label="Switch to the dark theme" data-para-escuro="Switch to the dark theme" data-para-claro="Switch to the light theme"><svg class="ms so-claro" aria-hidden="true" viewBox="0 -960 960 960"><path d="M480-120q-150 0-255-105T120-480q0-135 79.5-229T408-830q20-5 34-1t22 15q8 10 7.5 25t-8.5 35q-9 23-14 47t-5 49q0 90 63 153t153 63q25 0 48.5-4.5T754-461q22-8 38-7t26 9q10 8 13 23t-2 36q-27 121-121 200.5T480-120Z" fill="currentColor"></path></svg><svg class="ms so-escuro" aria-hidden="true" viewBox="0 -960 960 960"><path d="M338.5-338.5Q280-397 280-480t58.5-141.5Q397-680 480-680t141.5 58.5Q680-563 680-480t-58.5 141.5Q563-280 480-280t-141.5-58.5ZM70-450q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32Q57.25-510 70-510h100q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H70Zm720 0q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h100q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H790ZM458.5-768.63Q450-777.25 450-790v-100q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v100q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63Zm0 720Q450-57.25 450-70v-100q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v100q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63ZM240-678l-57-56q-9-9-8.63-21.6.37-12.61 8.53-21.5 8.89-8.9 21.5-8.9 12.6 0 21.6 9l56 57q8 9 8 21t-8 20.5q-8 8.5-20.5 8.5t-21.5-8Zm494 495-56-57q-8-9-8-21.38 0-12.37 8.5-20.62 8.5-9 20.5-9t21 9l57 56q9 9 8.63 21.6-.37 12.61-8.53 21.5-8.89 8.9-21.5 8.9-12.6 0-21.6-9Zm-56-495q-9-9-9-21t9-21l56-57q9-9 21.6-8.63 12.61.37 21.5 8.53 8.9 8.89 8.9 21.5 0 12.6-9 21.6l-57 56q-8 8-20.36 8-12.37 0-21.64-8ZM182.9-182.9q-8.9-8.89-8.9-21.5 0-12.6 9-21.6l57-56q8.8-9 20.9-9 12.1 0 20.71 9 9.39 9 9.39 21t-9 21l-56 57q-9 9-21.6 8.63-12.61-.37-21.5-8.53Z" fill="currentColor"></path></svg></button><div class="idiomas" role="group" aria-label="Language"><a aria-label="Português" href="../../novidades/" hreflang="pt-BR" lang="pt-BR" data-idioma="pt">PT</a><a aria-current="page" aria-label="English" href="./" hreflang="en" lang="en" data-idioma="en">EN</a></div></div>
+</header>
+
+<div class="caixa topo">
+<section class="notas-topo" style="position: relative; overflow: hidden; border-radius: 40px; background: var(--p); color: var(--op); padding: clamp(28px, 5cqw, 72px) clamp(16px, 5cqw, 72px) 0">
+<div class="h" aria-hidden="true" style="position: absolute; right: -3cqw; top: -6cqw; font-size: 38cqw; line-height: 1; letter-spacing: -.07em; color: var(--pg)">Aa</div>
+<div style="position: relative">
+<h1 class="h" style="max-width: 900px; font-size: clamp(42px, 7cqw, 96px); line-height: .98; letter-spacing: -.045em">What is new in each version</h1>
+<p>8 versions, from the newest to the first public one. Open one to see what it brought.</p>
+</div>
+</section>
+<div id="fim-topo"></div>
+</div>
+
+<main class="notas-pagina">
+<div class="notas-barra"><nav aria-label="Series"><a href="#serie-1" aria-label="Version 1">1</a><a href="#serie-0" aria-label="Version 0">0</a></nav><button type="button" class="btn" data-abrir data-fechar-texto="Close all">Open all</button></div>
+<section class="serie" id="serie-1"><h2>Version 1</h2>
+<div class="notas"><details id="v1-0-1" open><summary><span class="nota-numero">1.0.1 <span class="novo">New</span></span><span class="nota-titulo"><strong>Folder tree, filter window and previews in Explore</strong><time datetime="2026-12-28">December 28, 2026</time></span><svg aria-hidden="true" fill="none" width="24" height="24" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"></path></svg></summary>
+<div class="nota-corpo">
+<section><h3>Folders</h3><ul><li>With the top menu, folders sit in a tree next to the fonts, with their own scrolling. Before, many subfolders filled the whole screen.</li><li>With more than 15 folders, a field finds the one you want.</li><li>In the sidebar, folders with many subfolders start closed.</li></ul></section>
+<section><h3>Filters</h3><ul><li>Filters open in their own window, with room for every option.</li><li>The button shows how many families are left as you choose.</li></ul></section>
+<section><h3>Explore</h3><ul><li>Click a card to see every style before installing. If the font is already in your library, its page opens.</li></ul></section>
+<section><h3>Navigation</h3><ul><li>With the top menu, Active, Favorites, Recent, Inactive and System fonts now have a back button.</li></ul></section>
+<section><h3>About</h3><ul><li>The About screen was redone, with a link to the site. Updates now live there.</li></ul></section>
+<section><h3>Fixes</h3><ul><li>In Compare, the subtitle no longer touches the title.</li></ul></section>
+<p class="nota-original"><a href="https://github.com/eugilvando/font-time/releases/tag/v1.0.1">Original notes and downloads for 1.0.1 on GitHub</a></p>
+</div></details>
+<details id="v1-0-0"><summary><span class="nota-numero">1.0.0 <span class="novo">New</span></span><span class="nota-titulo"><strong>A whole new Font Time</strong><time datetime="2026-12-27">December 27, 2026</time></span><svg aria-hidden="true" fill="none" width="24" height="24" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"></path></svg></summary>
+<div class="nota-corpo">
+<section><h3>Look</h3><ul><li>A new look, light and dark, with seven accent colors or the Windows color.</li><li>Colorful cards. Turn off "Make it pop" in Settings to use only shades of your color.</li><li>Sidebar or top menu. The sidebar holds search, collections, folders and saved filters.</li></ul></section>
+<section><h3>Home</h3><ul><li>Shortcuts to active, favorite, variable, duplicate and color fonts.</li></ul></section>
+<section><h3>Collections</h3><ul><li>Each collection has its own color.</li><li>When you drag fonts, a strip at the bottom shows where to drop them, with the option to create a collection.</li></ul></section>
+<section><h3>Install fonts</h3><ul><li>A window lists the files before copying, accepts whole folders and can activate everything when done.</li></ul></section>
+<section><h3>Family and Compare</h3><ul><li>The family page has a cover set in the font itself, axes with ready-made styles, an enlarged glyph and a license link.</li><li>Compare shows families side by side, at 32 or 64 px, on a light or dark background.</li></ul></section>
+<section><h3>Updates in the app</h3><ul><li>Font Time checks, downloads in the background and installs when you quit, or right away if you prefer.</li><li>If you had turned off update checks, they stay off.</li></ul></section>
+<section><h3>About</h3><ul><li>The screen credits the original project, Tuna Fonts, by AtunFrito.</li></ul></section>
+<p class="nota-original"><a href="https://github.com/eugilvando/font-time/releases/tag/v1.0.0">Original notes and downloads for 1.0.0 on GitHub</a></p>
+</div></details>
+</div></section>
+<section class="serie" id="serie-0"><h2>Version 0</h2>
+<div class="notas"><details id="v0-6-1"><summary><span class="nota-numero">0.6.1</span><span class="nota-titulo"><strong>More color and contrast</strong><time datetime="2026-12-22">December 22, 2026</time></span><svg aria-hidden="true" fill="none" width="24" height="24" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"></path></svg></summary>
+<div class="nota-corpo">
+<section><h3>Appearance</h3><ul><li>The active sidebar item and each font category are now highlighted in red.</li><li>The sidebar background is slightly pink, in the light and dark themes.</li><li>Section labels, hints and other supporting text have more contrast.</li></ul></section>
+<p class="nota-original"><a href="https://github.com/eugilvando/font-time/releases/tag/v0.6.1">Original notes and downloads for 0.6.1 on GitHub</a></p>
+</div></details>
+<details id="v0-6-0"><summary><span class="nota-numero">0.6.0</span><span class="nota-titulo"><strong>New icon and range selection</strong><time datetime="2026-11-30">November 30, 2026</time></span><svg aria-hidden="true" fill="none" width="24" height="24" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"></path></svg></summary>
+<div class="nota-corpo">
+<section><h3>Appearance</h3><ul><li>New solid-color icon in the app, the installer, the taskbar and the tray.</li><li>The interface uses the system font, and font names are larger in the list and the grid.</li></ul></section>
+<section><h3>Selection and menu</h3><ul><li>Shift + click selects every font between the last click and this one.</li><li>Right-click adds or removes favorites and shows the file in Explorer.</li></ul></section>
+<section><h3>Library</h3><ul><li>Fonts dragged onto the window are copied to the main folder, and the app says where they went. Activation stays manual.</li><li>When you return to the window, the app checks for fonts installed or removed by other programs.</li></ul></section>
+<section><h3>Fixes</h3><ul><li>Error messages appear in the language you chose.</li><li>The message shown when you turn a single selected font on or off was corrected.</li></ul></section>
+<section><h3>Origin</h3><ul><li>Text sizes, range selection, refresh on return and translated errors were adapted from Tuna Fonts, by AtunFrito.</li></ul></section>
+<p class="nota-original"><a href="https://github.com/eugilvando/font-time/releases/tag/v0.6.0">Original notes and downloads for 0.6.0 on GitHub</a></p>
+</div></details>
+<details id="v0-5-0"><summary><span class="nota-numero">0.5.0</span><span class="nota-titulo"><strong>Glyphs, filters and single styles</strong><time datetime="2026-11-19">November 19, 2026</time></span><svg aria-hidden="true" fill="none" width="24" height="24" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"></path></svg></summary>
+<div class="nota-corpo">
+<section><h3>Activation</h3><ul><li>A single style can be turned on or off, on the family page or in the style list.</li><li>Right-click shows how many selected items can be turned on or off.</li></ul></section>
+<section><h3>Glyphs</h3><ul><li>Explore the glyphs of each style and search by character, name or Unicode code.</li><li>Glyphs with no Unicode code are copied as an SVG drawing.</li></ul></section>
+<section><h3>Filters</h3><ul><li>Status, categories, tags and charts for weight, contrast, width and x-height.</li><li>Find variable fonts, color fonts and identical copies, and save combinations as smart filters.</li></ul></section>
+<section><h3>Folders and files</h3><ul><li>The main folder receives imported files and Google Fonts families. It can be your OneDrive folder.</li><li>Circles show whether a folder is fully active, partly active or inactive.</li><li>When deleting inactive originals, you check the paths before they go to the recycle bin.</li></ul></section>
+<section><h3>Family page</h3><ul><li>Five tabs: Styles, Licenses, Waterfall, Glyphs and Details. Switching tabs keeps the chosen style.</li><li>Edit your tags one by one and see the Google Fonts ones when you need them.</li></ul></section>
+<section><h3>Appearance</h3><ul><li>The interface scale goes from 90% to 150%.</li></ul></section>
+<p class="nota-original"><a href="https://github.com/eugilvando/font-time/releases/tag/v0.5.0">Original notes and downloads for 0.5.0 on GitHub</a></p>
+</div></details>
+<details id="v0-4-1"><summary><span class="nota-numero">0.4.1</span><span class="nota-titulo"><strong>Collections, tags and variable fonts</strong><time datetime="2026-11-19">November 19, 2026</time></span><svg aria-hidden="true" fill="none" width="24" height="24" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"></path></svg></summary>
+<div class="nota-corpo">
+<section><h3>Library</h3><ul><li>Adjust size and scrolling speed, keep several sample sentences and switch between families and styles.</li><li>Each family can have a group and your own tags, and search finds both.</li></ul></section>
+<section><h3>Collections</h3><ul><li>Export and import collections. Before merging, the app shows the missing families.</li><li>The ZIP export also carries the available font files.</li><li>Sync collections between computers through a shared folder, OneDrive included.</li></ul></section>
+<section><h3>Variable fonts and tags</h3><ul><li>Try axes such as weight and width, when the font has them.</li><li>Show the tags from the files and the Google Fonts classifications, if you like.</li></ul></section>
+<section><h3>Adobe, experimental</h3><ul><li>An optional script for Adobe Bridge activates the families used in InDesign, Photoshop and Illustrator documents. It is off by default and has not been validated with real documents yet.</li></ul></section>
+<section><h3>Windows</h3><ul><li>The app can start without opening its window.</li><li>Signed Font Time updates start here. If you use 0.3.3, run the installer once.</li></ul></section>
+<p class="nota-original"><a href="https://github.com/eugilvando/font-time/releases/tag/v0.4.1">Original notes and downloads for 0.4.1 on GitHub</a></p>
+</div></details>
+<details id="v0-3-3"><summary><span class="nota-numero">0.3.3</span><span class="nota-titulo"><strong>Portuguese, macOS and Ubuntu</strong><time datetime="2026-11-18">November 18, 2026</time></span><svg aria-hidden="true" fill="none" width="24" height="24" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"></path></svg></summary>
+<div class="nota-corpo">
+<section><h3>Readability</h3><ul><li>Inactive fonts are easier to read in the list and the grid, in the light and dark themes.</li></ul></section>
+<section><h3>Language</h3><ul><li>Brazilian Portuguese, in the tray menu too. The app follows the Windows language until you choose another.</li></ul></section>
+<section><h3>Appearance and About</h3><ul><li>The window and the taskbar use the current Font Time artwork.</li><li>The About screen has the version, what is new, the links and the credit to Tuna Fonts.</li></ul></section>
+<section><h3>macOS and Ubuntu</h3><ul><li>First experimental editions, for Apple Silicon, Intel and Ubuntu 24.04.</li></ul></section>
+<p class="nota-original"><a href="https://github.com/eugilvando/font-time/releases/tag/v0.3.3">Original notes and downloads for 0.3.3 on GitHub</a></p>
+</div></details>
+<details id="v0-3-2"><summary><span class="nota-numero">0.3.2</span><span class="nota-titulo"><strong>The first public version</strong><time datetime="2026-11-18">November 18, 2026</time></span><svg aria-hidden="true" fill="none" width="24" height="24" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"></path></svg></summary>
+<div class="nota-corpo">
+<section><h3>Library</h3><ul><li>Use a folder on your computer or in OneDrive as your library, with subfolders in the sidebar.</li><li>Recent, favorite, active and inactive fonts in the sidebar, and categories for the whole library.</li></ul></section>
+<section><h3>Activation</h3><ul><li>The fonts you activate stay available when you close the app. If you prefer, they go off with it.</li><li>The green mark shows active families.</li></ul></section>
+<section><h3>Appearance</h3><ul><li>Light, dark or system theme, with the new Font Time logo and icon.</li></ul></section>
+<p class="nota-original"><a href="https://github.com/eugilvando/font-time/releases/tag/v0.3.2">Original notes and downloads for 0.3.2 on GitHub</a></p>
+</div></details>
+</div></section>
+</main>
+
+<footer class="notas-pagina notas-rodape"><a href="../">Home page</a><a href="../#baixar">Download the latest version</a><a href="https://github.com/eugilvando/font-time/issues">Report a problem</a></footer>
+
+<div class="doca-base"><div class="doca" role="group" aria-label="Site appearance and language"><a class="doca-idioma" href="../../novidades/" hreflang="pt-BR" data-idioma="pt" aria-label="Language: EN, English. Switch to Portuguese"><svg aria-hidden="true" class="bandeira" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#FFFFFF"></circle><path d="M4.5 2.6h15A12 12 0 0 1 21.6 5.2H2.4A12 12 0 0 1 4.5 2.6zM1 7.8h22a12 12 0 0 1 .8 2.6H.2A12 12 0 0 1 1 7.8zM0 13h24a12 12 0 0 1-.6 2.6H.6A12 12 0 0 1 0 13zM1.9 18.2h20.2a12 12 0 0 1-2.6 2.8h-15a12 12 0 0 1-2.6-2.8z" fill="#B22234"></path><path d="M12 0v13H0A12 12 0 0 1 12 0z" fill="#3C3B6E"></path><path d="M8.5 3.2v0M5 6.2v0M9 6.8v0M3.4 10v0M7 10v0M10.2 10.2v0" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-width="1.5"></path></svg><span>EN</span></a><button type="button" class="doca-tema" data-tema aria-label="Switch to the dark theme" data-para-escuro="Switch to the dark theme" data-para-claro="Switch to the light theme"><svg aria-hidden="true" class="so-claro" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M20 14.2A8.3 8.3 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2z"></path></svg><svg aria-hidden="true" class="so-escuro" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M12 7.8a4.2 4.2 0 1 0 0 8.4a4.2 4.2 0 0 0 0-8.4zM12 2.8v1.8M12 19.4v1.8M2.8 12h1.8M19.4 12h1.8M5.5 5.5l1.3 1.3M17.2 17.2l1.3 1.3M18.5 5.5l-1.3 1.3M6.8 17.2l-1.3 1.3"></path></svg></button></div></div>
+</div>
+</body>
+</html>
