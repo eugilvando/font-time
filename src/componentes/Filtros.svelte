@@ -2,6 +2,7 @@
   // Filtros de la biblioteca. Se aplican al momento; el botón principal dice cuántas quedan.
   import Icono from "./Icono.svelte";
   import Dialogo from "./Dialogo.svelte";
+  import { pintarCategoria } from "../lib/colores.js";
   import { t, cuantas } from "../lib/i18n.svelte.js";
   import { ajustes } from "../lib/ajustes.svelte.js";
   import { avisar } from "../lib/avisos.svelte.js";
@@ -31,8 +32,8 @@
   }
 </script>
 
-{#snippet opcion(texto, activa, onclick, disabled = false)}
-  <button type="button" class="btn chip" aria-pressed={activa} {disabled} {onclick}>{texto}</button>
+{#snippet opcion(texto, activa, onclick, disabled = false, cat = "")}
+  <button type="button" class="btn chip" aria-pressed={activa} {disabled} {onclick}>{#if cat}<i class="punto-cat" style={pintarCategoria(cat)}></i>{/if}{texto}</button>
 {/snippet}
 
 <Dialogo titulo={t("filter.title")} ancho={720} {oncerrar} onenviar={oncerrar}>
@@ -42,7 +43,7 @@
   </div>
 
   <h3>{t("grupo.categorias")}</h3>
-  <div class="chips">{#each categorias as c (c)}{@render opcion(t("cat." + c), filtros.categorias.includes(c), () => categoria(c))}{/each}</div>
+  <div class="chips">{#each categorias as c (c)}{@render opcion(t("cat." + c), filtros.categorias.includes(c), () => categoria(c), false, c)}{/each}</div>
 
   <h3><label for="{id}-e">{t("filter.etiqueta")}</label></h3>
   <div class="campo-texto"><Icono n="label" /><input id="{id}-e" list="{id}-l" bind:value={filtros.etiqueta} placeholder={t("filter.tag")} autocomplete="off" spellcheck="false" /></div>

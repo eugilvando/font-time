@@ -3,10 +3,11 @@
   import Interruptor from "./Interruptor.svelte";
   import Corazon from "./Corazon.svelte";
   import { t } from "../lib/i18n.svelte.js";
+  import { letraDe } from "../lib/escrituras.js";
   import { encajar } from "../lib/encajar.js";
 
   let { f, estilo, sel, fav, bloqueada, motivo, icono, onsel, onabrir, onalternar, onfav, onarrastre } = $props();
-  const aa = $derived(f.categoria === "otros" ? "あ" : "Aa Bb");
+  const aa = $derived(letraDe(f.nombre, f.categoria, f.escritura, "Aa Bb"));
   const activos = $derived(f.estilos.filter((s) => s.activa).length);
   const parcial = $derived(!f.estiloVista && f.activa && activos > 0 && activos < f.estilos.length);
 </script>

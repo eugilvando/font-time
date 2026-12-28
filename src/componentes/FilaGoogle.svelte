@@ -2,6 +2,7 @@
   // Una familia de Google Fonts: en Descubrir y, si no está instalada, en favoritas.
   import Icono from "./Icono.svelte";
   import Corazon from "./Corazon.svelte";
+  import { pintarCategoria } from "../lib/colores.js";
   import { t } from "../lib/i18n.svelte.js";
 
   let { g, muestra, tamano, instalada, pct, fav, onabrir, onfav, oninstalar, sinInstalar = false } = $props();
@@ -10,7 +11,7 @@
 <div class="fila">
   <div class="datos">
     <button type="button" class="nombre" onclick={onabrir}>{g.nombre}</button>
-    <div class="meta"><span class="tag">{sinInstalar ? t("g.noInstalada") : t("cat." + g.categoria)}</span><span>{g.estilos} {g.estilos === 1 ? t("estilo") : t("estilos")}</span></div>
+    <div class="meta"><span class="tag" style={sinInstalar ? undefined : pintarCategoria(g.categoria)}>{sinInstalar ? t("g.noInstalada") : t("cat." + g.categoria)}</span><span>{g.estilos} {g.estilos === 1 ? t("estilo") : t("estilos")}</span></div>
   </div>
   <span class="muestra" style:font-family={`"${g.nombre}", var(--sans)`} style:font-size="{tamano}px">{muestra}</span>
   <div class="acciones">
@@ -37,7 +38,7 @@
   .nombre:focus-visible::after { outline: 2px solid var(--primary); outline-offset: -4px; }
   .fila:hover .nombre { text-decoration: underline; text-underline-offset: 3px; }
   .meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: var(--fs-meta); color: var(--ink2); white-space: nowrap; overflow: hidden; }
-  .tag { padding: 2px 10px; border-radius: 999px; background: var(--primary-container); color: var(--ink); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+  .tag { padding: 2px 10px; border-radius: 999px; background: var(--cat, var(--primary-container)); color: var(--cat-ink, var(--ink)); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
   /* Recorta solo a lo ancho: los adornos de las caligráficas suben y bajan mucho. */
   .muestra { min-width: 0; line-height: 1.38; white-space: nowrap; overflow-x: clip; overflow-y: visible; text-overflow: ellipsis; }
   .acciones { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; }

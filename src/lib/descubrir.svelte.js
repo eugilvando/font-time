@@ -5,6 +5,7 @@ import { traducirError } from "./errores.svelte.js";
 import { enTauri } from "./ajustes.svelte.js";
 import { avisar } from "./avisos.svelte.js";
 import { t } from "./i18n.svelte.js";
+import { letraDe } from "./escrituras.js";
 import { urlFamilia } from "./estilosGoogle.js";
 
 export const descubrir = $state({
@@ -33,6 +34,22 @@ export function cargarCatalogo(forzar = false) {
   return pedido;
 }
 
+// familia -> su letra, si no es latina
+const letras = $derived.by(() => new Map(descubrir.lista.filter((g) => g.categoria === "otros").map((g) => [g.nombre, letraDe(g.nombre, g.categoria, g.escritura)])));
+/** Lo que el dibujo no aclara (una manuscrita, por ejemplo) lo dice el catálogo de Google,
+    si la familia está en él. También da la escritura de las que no son latinas. */
+export function completarCategorias(familias) {
+  const clave = (n) => n.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  const catalogo = new Map(descubrir.lista.map((g) => [clave(g.nombre), g]));
+  for (const f of familias) {
+    if (f.categoria !== "unknown" && f.categoria !== "otros") continue;
+    const g = catalogo.get(clave(f.nombre));
+    if (!g) continue;
+    if (f.categoria === "unknown") f.categoria = g.categoria;
+    if (f.categoria === "otros" && g.escritura && f.escritura !== g.escritura) f.escritura = g.escritura;
+  }
+}
+
 // familia -> caracteres ya pedidos
 const pedidos = new Map();
 const LOTE = 15;
@@ -43,12 +60,14 @@ export function pedirVistas(familias, texto) {
   const faltan = [];
   for (const f of familias) {
     const ya = pedidos.get(f) ?? new Set();
-    if ([...chars].some((c) => !ya.has(c))) faltan.push(f);
+    const letra = letras.get(f);
+    if ([...chars].some((c) => !ya.has(c)) || (letra && !ya.has(letra))) faltan.push(f);
   }
   for (let i = 0; i < faltan.length; i += LOTE) {
     const lote = faltan.slice(i, i + LOTE);
     // El texto del lote: la muestra más lo que ya se pidió antes (la nueva regla sustituye a la vieja).
     const todo = new Set(chars);
+    for (const f of lote) if (letras.has(f)) todo.add(letras.get(f));
     for (const f of lote) for (const c of pedidos.get(f) ?? []) todo.add(c);
     for (const f of lote) pedidos.set(f, new Set(todo));
     const l = document.createElement("link");

@@ -4,6 +4,8 @@
   import { llamar, estiloDe } from "../lib/fuentes.svelte.js";
   import { t } from "../lib/i18n.svelte.js";
   import { avisar } from "../lib/avisos.svelte.js";
+  import { ajustes } from "../lib/ajustes.svelte.js";
+  import { cargarSignos, nombreDe } from "../lib/nombres/nombres.js";
   import bloquesTxt from "../lib/Blocks.txt?raw";
   let { f, estilo } = $props();
   const bloques = bloquesTxt.split(/\r?\n/).flatMap(line => {
@@ -13,6 +15,16 @@
   const traducciones = {"Basic Latin":"latin","Currency Symbols":"currency","Latin-1 Supplement":"latin1","Private Use Area":"private"};
   const titulo = name => name === "gid" ? t("gl.unencoded") : traducciones[name] ? t("gl."+traducciones[name]) : name;
   const hex = cp => "U+" + cp.toString(16).toUpperCase().padStart(4,"0");
+  // El nombre en el idioma de la app; el del archivo («Atilde») queda debajo.
+  let signos = $state.raw(null);
+  $effect(() => {
+    const idioma = ajustes.idioma;
+    let vivo = true;
+    cargarSignos(idioma).then((s) => vivo && (signos = s)).catch(() => {});
+    return () => (vivo = false);
+  });
+  const nombreEn = (g) => (g.cps.length ? nombreDe(g.cps[0], signos, ajustes.idioma) : "");
+  const llano = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
   const PAGE = 90;
   let buscar = $state(""), abierto = $state(""), pagina = $state(0);
   let elegido = $state.raw(null);
@@ -46,10 +58,10 @@
     return [...grupos];
   });
   const visibles = $derived.by(() => {
-    const q=buscar.trim().toLowerCase();
+    const q=buscar.trim().toLowerCase(), ql=llano(q);
     if(!q) return grupos;
     return grupos.map(([b,gs]) => [b,titulo(b).toLowerCase().includes(q) || b.toLowerCase().includes(q) ? gs : gs.filter(g =>
-      g.nombre.toLowerCase().includes(q) || ("gid "+g.id)===q || g.cps.some(c => String.fromCodePoint(c).toLowerCase()===q || hex(c).toLowerCase().includes(q))) ]).filter(([,gs])=>gs.length);
+      g.nombre.toLowerCase().includes(q) || (ql.length>1 && llano(nombreEn(g)).includes(ql)) || ("gid "+g.id)===q || g.cps.some(c => String.fromCodePoint(c).toLowerCase()===q || hex(c).toLowerCase().includes(q))) ]).filter(([,gs])=>gs.length);
   });
   // abierto: el bloque elegido, o "" para todos.
   const lista = $derived(abierto && visibles.some(([b]) => b===abierto) ? visibles.find(([b]) => b===abierto)[1] : visibles.flatMap(([,gs]) => gs));
@@ -65,7 +77,7 @@
     if(target && ids.length) llamar("trazos_glifos",{fuente:target,ids}).then(r=>{if(vivo) trazos=r;}).catch(e=>{if(vivo) error=traducirError(String(e));});
     return () => {vivo=false;};
   });
-  function etiqueta(g) {return [g.nombre,...g.cps.map(hex),"GID "+g.id].filter(Boolean).join(" · ");}
+  function etiqueta(g) {return [nombreEn(g) || g.nombre,...g.cps.map(hex),"GID "+g.id].filter(Boolean).join(" · ");}
   async function copiar(g, path=trazos[g.id]) {
     const texto=g.cps.length ? String.fromCodePoint(g.cps[0]) : path && `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${path[0]}"><path d="${path[1]}"/></svg>`;
     if (!texto) return;
@@ -110,6 +122,7 @@
     {#if visto}
       <aside>
         <div class="grande">{@render dibujo(visto, trazo, css)}</div>
+        {#if nombreEn(visto)}<b class="nombre">{nombreEn(visto)}</b>{/if}
         <b>{visto.cps.length ? visto.cps.slice(0, 3).map(hex).join(", ") : "GID " + visto.id}</b>
         <span>{visto.nombre || t("gl.pista")}</span>
         <button type="button" class="btn" onclick={() => copiar(visto, trazo)}><Icono n="content_copy" />{t("gl.copiar")}</button>
@@ -135,6 +148,8 @@
   .grande { align-self: stretch; height: 150px; display: flex; align-items: center; margin-bottom: 18px; font-size: 120px; line-height: 1; overflow: hidden; }
   .grande svg { max-width: 100%; height: 100%; }
   aside b { font-weight: 600; }
+  aside .nombre { margin-bottom: 8px; font: 800 22px/1.15 var(--titulos); letter-spacing: -0.02em; }
+  aside .nombre::first-letter { text-transform: uppercase; }
   aside span { margin-top: 4px; }
   aside .btn { margin-top: 18px; background: var(--vivo-violeta-ink); color: var(--vivo-violeta); box-shadow: none; }
   aside .btn:hover { background: var(--vivo-violeta-ink); }

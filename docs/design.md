@@ -41,6 +41,8 @@ Los valores viven en `src/app.css` y `src/lib/colores.js`; este documento explic
 - Con el menú arriba, las secciones de la biblioteca llevan `.volver` a la página inicial.
 - En Explorar toda la tarjeta abre la fuente: la familia si está en la biblioteca, o `PreviaGoogle` si no.
 - «Sobre»: la tarjeta de color es la de Font Time; el proyecto original va en una fila.
+- Cada categoría tiene un color fijo (`COLOR_CATEGORIA` en `src/lib/colores.js`): sin serifa azul, con serifa violeta, slab terra, manuscrita rosa, display ámbar, monoespaciada verde, símbolos lima, otras escrituras ameixa, blackletter tinta. Sin clasificar, gris.
+- Las fuentes no latinas se presentan con una letra de su escritura (`src/lib/escrituras.js`).
 - `Avisos` abajo a la derecha, por encima de los diálogos y sin tapar la barra de selección.
 
 ## Navegación

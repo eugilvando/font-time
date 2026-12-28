@@ -28,9 +28,10 @@
   .titulo { font: 800 22px/1.05 var(--titulos); letter-spacing: -0.025em; }
   .grande .titulo { font-size: 34px; }
   .texto { margin-top: 8px; font-size: var(--fs-body); }
-  .fantasma { position: absolute; left: 12px; bottom: -22px; color: var(--fantasma); pointer-events: none; }
+  .fantasma { position: absolute; right: -9px; bottom: -22px; color: var(--fantasma); pointer-events: none; }
   .cifra { display: block; margin-bottom: 8px; font: 800 104px/1 var(--titulos); letter-spacing: -0.07em; }
-  .grande .fantasma { left: auto; right: 6px; }
+  .fantasma:has(.cifra) { right: 12px; }
+  .grande .fantasma { right: 6px; }
   .grande .cifra { margin-bottom: -4px; font-size: 150px; }
   .boton { display: inline-flex; align-items: center; min-height: 46px; margin-top: auto; padding: 0 24px; border-radius: 999px; font: 600 15px var(--sans); }
   .viva:focus-visible { outline-offset: 3px; }

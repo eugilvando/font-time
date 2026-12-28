@@ -11,8 +11,8 @@ const NOMBRES = [
 const PESOS = [400, 700, 300, 500, 600, 800, 900, 200, 100];
 const PESO = { 100: "Thin", 200: "ExtraLight", 300: "Light", 400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold", 800: "ExtraBold", 900: "Black" };
 
-const GOOGLE = [["Roboto", "sans"], ["Open Sans", "sans"], ["Merriweather", "serif"], ["Lora", "serif"], ["Oswald", "display"], ["Fira Code", "mono"], ["Pacifico", "script"], ["Bitter", "serif"], ["Noto Sans JP", "otros"], ["Abril Fatface", "display"]]
-  .map(([nombre, categoria], i) => ({ nombre, categoria, estilos: 2 + i, variantes: ["400", "700", "400i", "700i", "300", "500", "600", "800", "900", "300i", "900i"].slice(0, 2 + i), autores: ["Autoria de exemplo"], popularidad: i, fecha: "2026-0" + (1 + (i % 9)) }));
+const GOOGLE = [["Roboto", "sans"], ["Open Sans", "sans"], ["Merriweather", "serif"], ["Lora", "serif"], ["Oswald", "display"], ["Fira Code", "mono"], ["Pacifico", "script"], ["Bitter", "serif"], ["Noto Sans JP", "otros", "Jpan"], ["Noto Sans KR", "otros", "Kore"], ["Noto Sans Hebrew", "otros", "Hebr"], ["Noto Sans Thai", "otros", "Thai"], ["Abril Fatface", "display"]]
+  .map(([nombre, categoria, escritura = "Latn"], i) => ({ nombre, categoria, escritura, estilos: 2 + i, variantes: ["400", "700", "400i", "700i", "300", "500", "600", "800", "900", "300i", "900i"].slice(0, 2 + i), autores: ["Autoria de exemplo"], popularidad: i, fecha: "2026-0" + (1 + (i % 9)) }));
 
 let inventario = null;
 function crear() {

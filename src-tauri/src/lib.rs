@@ -630,6 +630,16 @@ fn windows_oscuro() -> bool {
         .unwrap_or(false)
 }
 
+/// La barra de tareas tiene su propio tema, aparte del de las apps.
+#[cfg(windows)]
+pub(crate) fn barra_oscura() -> bool {
+    winreg::RegKey::predef(winreg::enums::HKEY_CURRENT_USER)
+        .open_subkey(r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize")
+        .and_then(|k| k.get_value::<u32, _>("SystemUsesLightTheme"))
+        .map(|v| v == 0)
+        .unwrap_or(true)
+}
+
 /// Color de destaque de Windows como «#rrggbb», o None si no se puede leer.
 #[cfg(windows)]
 #[tauri::command]
@@ -690,6 +700,8 @@ pub fn run() {
         // La X y Alt+F4: a la bandeja (las carpetas vigiladas siguen disponibles),
         // salvo que en ajustes se haya elegido cerrar del todo.
         .on_window_event(|w, ev| {
+            #[cfg(windows)]
+            if let tauri::WindowEvent::ThemeChanged(_) = ev { bandeja::repintar(w.app_handle()); }
             #[cfg(windows)]
             if let tauri::WindowEvent::CloseRequested { api, .. } = ev {
                 if w.label() == "main" {

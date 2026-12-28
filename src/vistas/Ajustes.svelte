@@ -304,7 +304,7 @@
   .asi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 100px; gap: 10px; }
   .asi :global(.viva) { padding: 16px; border-radius: 24px; }
   .asi :global(.titulo) { font-size: 16px; }
-  .asi :global(.fantasma) { left: auto; right: -6px; bottom: -14px; }
+  .asi :global(.fantasma) { right: -6px; bottom: -14px; }
   .asi :global(.fantasma svg) { width: 74px; height: 74px; }
   .varios { display: flex; flex-wrap: wrap; gap: 8px; }
   .deslizar input { width: 140px; flex: none; }

@@ -1,6 +1,6 @@
 [package]
 name = "font-time"
-version = "1.0.1"
+version = "1.0.2"
 edition = "2021"
 authors = ["eugilvando"]
 license = "MIT"

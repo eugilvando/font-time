@@ -20,7 +20,7 @@
   import Portada from "./componentes/Portada.svelte";
   import DialogoColeccion from "./componentes/DialogoColeccion.svelte";
   import Colecciones from "./vistas/Colecciones.svelte";
-  import { coloresDe, VIVOS } from "./lib/colores.js";
+  import { pintarCategoria, coloresDe, VIVOS } from "./lib/colores.js";
   import Lateral from "./componentes/Lateral.svelte";
   import Controles from "./componentes/Controles.svelte";
   import Avisos from "./componentes/Avisos.svelte";
@@ -46,7 +46,7 @@
   import { avisar } from "./lib/avisos.svelte.js";
   import { fuentes, iniciarFuentes, actualizarFuentes, alternar, agregarArchivos, estiloDe, ponerLista, llamar } from "./lib/fuentes.svelte.js";
   import { biblioteca, iniciarBiblioteca, alternarFavorita, aFavoritas, nuevaColeccion, renombrar, eliminarColeccion, aColeccion } from "./lib/biblioteca.svelte.js";
-  import { descubrir, cargarCatalogo, pedirVistas, precargar, instalarGoogle } from "./lib/descubrir.svelte.js";
+  import { completarCategorias, descubrir, cargarCatalogo, pedirVistas, precargar, instalarGoogle } from "./lib/descubrir.svelte.js";
   import { arrastre, empezarArrastre } from "./lib/arrastre.svelte.js";
   import { comboDe } from "./lib/atajos.js";
   import { tramo } from "./lib/seleccion.js";
@@ -136,6 +136,9 @@
     if(!f.estilos.length) return coincideEstilo(f,filtros);
     return f.estilos.some(s=>enOrigen(s) && coincideEstilo(s,filtros));
   }));
+  $effect(() => {
+    if (descubrir.lista.length && fuentes.lista.length) completarCategorias(fuentes.lista);
+  });
   const instaladasNombres = $derived(new Set(fuentes.lista.map((f) => f.nombre.toLowerCase())));
   // Favoritas de Google Fonts sin instalar (marcarlas no instala nada: es una lista de deseos).
   const favGoogle = $derived(
@@ -725,7 +728,7 @@
       <div class="herramientas" data-barra>
         <div class="chips" role="group" aria-label={t("grupo.categorias")}>
           <button type="button" class="btn chip" aria-pressed={!filtros.categorias.length} onclick={() => (filtros.categorias = [])}>{t("vista.todas")}</button>
-          {#each ["serif", "sans", "display", "mono", "script", "otros"] as c (c)}<button type="button" class="btn chip" aria-pressed={filtros.categorias[0] === c} onclick={() => (filtros.categorias = filtros.categorias[0] === c ? [] : [c])}>{t("cat." + c)}</button>{/each}
+          {#each ["serif", "sans", "display", "mono", "script", "otros"] as c (c)}<button type="button" class="btn chip" aria-pressed={filtros.categorias[0] === c} onclick={() => (filtros.categorias = filtros.categorias[0] === c ? [] : [c])}><i class="punto-cat" style={pintarCategoria(c)}></i>{t("cat." + c)}</button>{/each}
         </div>
         <Segmentado etiqueta={t("orden.titulo")} opciones={["popularidad", "recientes", "alfabetico"].map((v) => ({ valor: v, etiqueta: t("orden." + v) }))} valor={orden} onelegir={(v) => (orden = v)} />
         <div class="prueba">

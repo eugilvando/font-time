@@ -225,8 +225,11 @@ pub fn caras(ruta: &Path) -> Result<Vec<Cara>, String> {
                 d.codepages = be32(o, 78);
             }
         }
-        let props=propiedades(ttf_parser::Face::parse(&bytes,index as u32).ok(),&d.panose,&huella);
-        fuera.push(Cara { propiedades:props, familia, familia_win, estilo, completo, postscript: nombre(&name,6).unwrap_or_default(), peso, cursiva, categoria: categoria::clasificar(&d).into() });
+        let face=ttf_parser::Face::parse(&bytes,index as u32).ok();
+        let mut categoria=categoria::clasificar(&d);
+        if categoria=="unknown" { categoria=face.as_ref().and_then(super::trazado::clasificar).unwrap_or(categoria); }
+        let props=propiedades(face,&d.panose,&huella);
+        fuera.push(Cara { propiedades:props, familia, familia_win, estilo, completo, postscript: nombre(&name,6).unwrap_or_default(), peso, cursiva, categoria: categoria.into() });
     }
     if fuera.is_empty() {
         return Err("el archivo no trae ninguna fuente".into());

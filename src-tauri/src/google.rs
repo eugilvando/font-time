@@ -45,6 +45,8 @@ pub struct Entrada {
     fecha: String,
     /// «400», «700i»…: para ver la familia antes de instalarla.
     variantes: Vec<String>,
+    /// Código de la escritura principal («Latn», «Kore»…), si viene.
+    escritura: String,
     autores: Vec<String>,
 }
 
@@ -75,6 +77,7 @@ fn compactar(v: &Value) -> Vec<Entrada> {
                         popularidad: f["popularity"].as_i64().unwrap_or(i64::MAX),
                         fecha: f["dateAdded"].as_str().unwrap_or("").to_string(),
                         variantes: f["fonts"].as_object().map(|o| o.keys().cloned().collect()).unwrap_or_default(),
+                        escritura: f["primaryScript"].as_str().unwrap_or("").to_string(),
                         autores: f["designers"].as_array().map(|a| a.iter().filter_map(|d| d.as_str().map(String::from)).collect()).unwrap_or_default(),
                     })
                 })
@@ -169,6 +172,7 @@ mod pruebas {
         assert_eq!(l[0].estilos, 2);
         assert!(l[0].variantes.contains(&"400".to_string()) && l[0].variantes.contains(&"700i".to_string()));
         assert_eq!(l[0].autores, ["Cyreal"]);
+        assert_eq!((l[0].escritura.as_str(), l[1].escritura.as_str()), ("Latn", ""));
         assert!(l[1].variantes.is_empty() && l[1].autores.is_empty());
     }
 }

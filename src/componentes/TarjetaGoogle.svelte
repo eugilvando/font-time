@@ -2,11 +2,12 @@
   // Tarjeta de una favorita de Google Fonts que aún no está instalada.
   import Corazon from "./Corazon.svelte";
   import { t } from "../lib/i18n.svelte.js";
+  import { letraDe } from "../lib/escrituras.js";
   import { encajar } from "../lib/encajar.js";
 
   let { g, pct, fav, onabrir, onfav, oninstalar } = $props();
   const familia = $derived(`"${g.nombre}", var(--sans)`);
-  const aa = $derived(g.categoria === "otros" ? "あ" : "Aa Bb");
+  const aa = $derived(letraDe(g.nombre, g.categoria, g.escritura, "Aa Bb"));
 </script>
 
 <div class="tarjeta">
