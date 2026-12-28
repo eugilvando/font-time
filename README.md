@@ -54,8 +54,12 @@ As novidades de cada versão estão na [página de releases](https://github.com/
 
 Capturas da interface 1.1 com uma biblioteca de demonstração.
 
-| Biblioteca | Ajustes |
+| Busca na página Início | Importar ZIP e pastas |
 | --- | --- |
+| ![Resultados da busca com a amostra de cada fonte](docs/font-time-busca.png) | ![Fontes de uma pasta com a subpasta de destino de cada uma e a licença junto](docs/font-time-importar.png) |
+| **Boas-vindas** | **Filtros** |
+| ![Escolha de tema e cor na primeira abertura, com prévia ao lado](docs/font-time-boas-vindas.png) | ![Filtros com ícones, cada um na cor da sua etiqueta](docs/font-time-filtros.png) |
+| **Biblioteca** | **Ajustes** |
 | ![Lista de famílias com a categoria de cada uma](docs/font-time-biblioteca.png) | ![Aparência nos Ajustes, com cores de destaque e idioma](docs/font-time-ajustes.png) |
 | **Família** | **Eixos variáveis** |
 | ![Família aberta, com capa, detalhes e estilos](docs/font-time-familia.png) | ![Eixos de uma fonte variável, com estilos prontos](docs/font-time-eixos.png) |
@@ -63,8 +67,10 @@ Capturas da interface 1.1 com uma biblioteca de demonstração.
 | ![Três famílias lado a lado com o mesmo texto](docs/font-time-comparar.png) | ![Famílias do Google Fonts em cards coloridos](docs/font-time-explorar.png) |
 | **Coleções** | **Arrastar para uma coleção** |
 | ![Coleções, cada uma com sua cor](docs/font-time-colecoes.png) | ![Faixa de coleções no rodapé ao arrastar uma fonte](docs/font-time-arrastar.png) |
-| **Tema escuro, em grade** | |
-| ![Grade no tema escuro](docs/font-time-grade.png) | |
+
+**Tema escuro, em grade**
+
+![Biblioteca em grade no tema escuro](docs/font-time-grade.png)
 
 ## Executar o projeto no Windows
 
