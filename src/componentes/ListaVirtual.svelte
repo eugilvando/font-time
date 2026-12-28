@@ -40,7 +40,7 @@
     if (posicion) requestAnimationFrame(() => caja && (caja.scrollTop = posicion));
   });
   /** Lleva la vista a los filtros y la lista, por debajo de los atajos. */
-  export function irALista(suave = true) {
+  function irALista(suave = true) {
     const barra = caja?.querySelector("[data-barra]");
     if (!barra) return;
     const y = caja.scrollTop + (barra.getBoundingClientRect().top - caja.getBoundingClientRect().top) / (ajustes.escala / 100) - 16;

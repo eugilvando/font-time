@@ -2,14 +2,13 @@
   // Tarjeta de color de los atajos. Con «dar o tchan» cada una tiene su color; sin él,
   // salen en tonos del destaque (src/lib/colores.js).
   import Icono from "./Icono.svelte";
-  let { color = null, titulo, texto, numero = null, icono = null, boton = null, grande = false, activa = false, onclick } = $props();
+  let { color = null, titulo, texto, numero = null, icono = null, boton = null, grande = false, onclick } = $props();
 </script>
 
 <button
   type="button"
   class="viva"
   class:grande
-  aria-pressed={activa}
   {onclick}
   style:background={color ? `var(--vivo-${color})` : "var(--primary)"}
   style:color={color ? `var(--vivo-${color}-ink)` : "var(--on-primary)"}

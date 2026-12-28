@@ -25,7 +25,7 @@
     {/if}
   </span>
   <button type="button" onclick={oncomparar} disabled={!comparable} title={titCmp}><Icono n="compare" /><span class="largo">{t("compare")}</span></button>
-  <button type="button" class="limpiar" title={t("clearSel")} aria-label={t("clearSel")} onclick={onlimpiar}><Icono n="close" /></button>
+  <button type="button" title={t("clearSel")} aria-label={t("sel.quitar")} onclick={onlimpiar}><Icono n="close" /><span class="largo">{t("sel.quitar")}</span></button>
 </div>
 
 <style>
@@ -43,7 +43,6 @@
   .barra > .contorno { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--surface) 55%, transparent); }
   button:disabled { opacity: 0.45; cursor: default; }
   .barra button:focus-visible { outline-color: var(--surface); outline-offset: -3px; }
-  .barra > .limpiar { width: 40px; padding: 0; }
   .pop { position: relative; }
   .menu { position: absolute; left: 0; bottom: 62px; min-width: 260px; max-width: 340px; display: flex; flex-direction: column; padding: 10px; border: 1px solid var(--line); border-radius: 24px; background: var(--card); color: var(--ink); animation: tf-up 0.15s ease-out; }
   .lista { display: flex; flex-direction: column; max-height: 40vh; overflow-y: auto; }
@@ -52,5 +51,5 @@
   .menu button:hover { background: var(--hov); }
   .menu button:focus-visible { outline-color: var(--ink); }
   .menu button span { overflow: hidden; text-overflow: ellipsis; }
-  @container (max-width: 860px) { .largo { display: none; } }
+  @container (max-width: 1040px) { .largo { display: none; } }
 </style>

@@ -78,6 +78,20 @@
     return () => {vivo=false;};
   });
   function etiqueta(g) {return [nombreEn(g) || g.nombre,...g.cps.map(hex),"GID "+g.id].filter(Boolean).join(" · ");}
+  // El dibujo como SVG, ajustado a lo que ocupa. Las unidades de la fuente (1000 o 2048)
+  // serían un tamaño enorme al pegarlo: el lado mayor queda en 256 px.
+  let grande = $state();
+  function svgDe(path) {
+    const b=grande?.querySelector("path")?.getBBox();
+    const [x,y,w,h]=b?.width && b?.height ? [b.x,b.y,b.width,b.height].map(n => +n.toFixed(2)) : path[0].split(" ").map(Number);
+    const escala=256/Math.max(w,h);
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${+(w*escala).toFixed(2)}" height="${+(h*escala).toFixed(2)}" viewBox="${x} ${y} ${w} ${h}"><path d="${path[1]}"/></svg>`;
+  }
+  async function copiarSvg(path) {
+    if (!path) return;
+    try { await navigator.clipboard.writeText(svgDe(path)); avisar("ok",t("ok.copiado",{c:"SVG"}),t("gl.svgTexto")); }
+    catch(e) { avisar("err",t("err.una"),String(e)); }
+  }
   async function copiar(g, path=trazos[g.id]) {
     const texto=g.cps.length ? String.fromCodePoint(g.cps[0]) : path && `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${path[0]}"><path d="${path[1]}"/></svg>`;
     if (!texto) return;
@@ -121,11 +135,14 @@
     </div>
     {#if visto}
       <aside>
-        <div class="grande">{@render dibujo(visto, trazo, css)}</div>
+        <div class="grande" bind:this={grande}>{@render dibujo(visto, trazo, css)}</div>
         {#if nombreEn(visto)}<b class="nombre">{nombreEn(visto)}</b>{/if}
         <b>{visto.cps.length ? visto.cps.slice(0, 3).map(hex).join(", ") : "GID " + visto.id}</b>
         <span>{visto.nombre || t("gl.pista")}</span>
-        <button type="button" class="btn" onclick={() => copiar(visto, trazo)}><Icono n="content_copy" />{t("gl.copiar")}</button>
+        <div class="copias">
+          {#if visto.cps.length}<button type="button" class="btn" onclick={() => copiar(visto, trazo)}><Icono n="content_copy" />{t("gl.copiar")}</button>{/if}
+          <button type="button" class="btn" class:segundo={visto.cps.length} disabled={!trazo} title={t(trazo ? "gl.svgTexto" : "gl.sinSvg")} onclick={() => copiarSvg(trazo)}><Icono n="content_copy" />{t("gl.copiarSvg")}</button>
+        </div>
       </aside>
     {/if}
   </div>
@@ -151,7 +168,9 @@
   aside .nombre { margin-bottom: 8px; font: 800 22px/1.15 var(--titulos); letter-spacing: -0.02em; }
   aside .nombre::first-letter { text-transform: uppercase; }
   aside span { margin-top: 4px; }
-  aside .btn { margin-top: 18px; background: var(--vivo-violeta-ink); color: var(--vivo-violeta); box-shadow: none; }
+  .copias { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  aside .btn { background: var(--vivo-violeta-ink); color: var(--vivo-violeta); box-shadow: none; }
+  aside .btn.segundo, aside .btn.segundo:hover { background: transparent; color: var(--vivo-violeta-ink); box-shadow: inset 0 0 0 1px var(--vivo-violeta-ink); }
   aside .btn:hover { background: var(--vivo-violeta-ink); }
   aside .btn:focus-visible { outline-color: var(--vivo-violeta-ink); }
   @container (max-width: 760px) { .mesa { grid-template-columns: minmax(0, 1fr); } aside { position: static; order: -1; } }
