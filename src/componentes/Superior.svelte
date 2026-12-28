@@ -7,11 +7,13 @@
   import { esWindows } from "../lib/ajustes.svelte.js";
   import { t } from "../lib/i18n.svelte.js";
   let { seccion, q = $bindable(), buscador = $bindable(), onseccion, onajustes, onbuscar } = $props();
-  const enColecciones = $derived(["colecciones", "carpetas"].includes(seccion) || /^(col|car):/.test(seccion));
+  const enColecciones = $derived(seccion === "colecciones" || seccion.startsWith("col:"));
+  const enCarpetas = $derived(seccion === "carpetas" || seccion.startsWith("car:"));
   const sitios = $derived([
-    ["instaladas", "nav.library", "library_books", seccion !== "descubrir" && !enColecciones],
+    ["instaladas", "nav.library", "library_books", seccion !== "descubrir" && !enColecciones && !enCarpetas],
     ["descubrir", "nav.explore", "explore", seccion === "descubrir"],
-    ["colecciones", "nav.collections", "folder", enColecciones],
+    ["colecciones", "nav.collections", "folder_special", enColecciones],
+    ["carpetas", "nav.folders", "folder", enCarpetas],
   ]);
 </script>
 
@@ -39,12 +41,15 @@
   .lado { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
   .lado :global(label) { flex: 0 1 200px; background: var(--card); }
   /* Más estrecha: el menú deja de ir centrado para que quepa la búsqueda. */
-  @container (max-width: 1040px) { header { grid-template-columns: auto auto minmax(0, 1fr); } }
-  /* Muy estrecha o muy ampliada: del logo queda el símbolo, y del menú, el nombre de donde estás. */
-  @container (max-width: 820px) {
-    header { padding-left: 20px; gap: 12px; }
+  @container (max-width: 1220px) { header { grid-template-columns: auto auto minmax(0, 1fr); } }
+  /* Del logo queda el símbolo. */
+  @container (max-width: 1020px) {
     .marca { width: 38px; overflow: hidden; }
     .marca :global(img) { max-width: none; }
+  }
+  /* Muy estrecha o muy ampliada: del menú, solo el nombre de donde estás. */
+  @container (max-width: 900px) {
+    header { padding-left: 20px; gap: 12px; }
     nav button:not(.activo) span { display: none; }
   }
   .lado .btn { background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }

@@ -351,6 +351,8 @@ export default {
   "familiasN": "{n} famílias",
   "colecciones1": "{n} coleção",
   "coleccionesN": "{n} coleções",
+  "carpetas1": "{n} pasta monitorada",
+  "carpetasN": "{n} pastas monitoradas",
   "estado.filtrar": "Filtrar por estado",
   "fila.mas": "Mais ações",
   "fila.activos": "{n} ativos",

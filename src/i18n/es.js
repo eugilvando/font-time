@@ -353,6 +353,8 @@ export default {
   "familiasN": "{n} familias",
   "colecciones1": "{n} colección",
   "coleccionesN": "{n} colecciones",
+  "carpetas1": "{n} carpeta vigilada",
+  "carpetasN": "{n} carpetas vigiladas",
   "estado.filtrar": "Filtrar por estado",
   "fila.mas": "Más acciones",
   "fila.activos": "{n} activos",

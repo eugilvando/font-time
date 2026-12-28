@@ -352,6 +352,8 @@ export default {
   "familiasN": "{n} families",
   "colecciones1": "{n} collection",
   "coleccionesN": "{n} collections",
+  "carpetas1": "{n} watched folder",
+  "carpetasN": "{n} watched folders",
   "estado.filtrar": "Filter by status",
   "fila.mas": "More actions",
   "fila.activos": "{n} active",

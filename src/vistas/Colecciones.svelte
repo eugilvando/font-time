@@ -2,14 +2,13 @@
   // Todas las colecciones, cada una con su color.
   import Icono from "../componentes/Icono.svelte";
   import TarjetaViva from "../componentes/TarjetaViva.svelte";
-  import Segmentado from "../componentes/Segmentado.svelte";
   import { biblioteca } from "../lib/biblioteca.svelte.js";
   import { coloresDe } from "../lib/colores.js";
   import { t, cuantas } from "../lib/i18n.svelte.js";
   import { importarColecciones, exportarColecciones } from "../lib/intercambio.svelte.js";
   const id = $props.id();
   let menu = $state();
-  let { onabrir, onnueva, oncarpetas } = $props();
+  let { onabrir, onnueva } = $props();
   const lista = $derived(biblioteca.colecciones);
   const colores = $derived(coloresDe(lista.map((c) => c.id)));
   const organizadas = $derived(new Set(lista.flatMap((c) => c.fuentes)).size);
@@ -22,7 +21,6 @@
       <p>{cuantas("colecciones", lista.length)} · {cuantas("familias", organizadas)}</p>
     </div>
     <div class="acciones">
-      <Segmentado etiqueta={t("nav.collections")} opciones={[{ valor: "col", etiqueta: t("nav.collections") }, { valor: "car", etiqueta: t("nav.folders") }]} valor="col" onelegir={oncarpetas} />
       <button type="button" class="btn" onclick={importarColecciones}><Icono n="file_open" />{t("imp.boton")}</button>
       {#if lista.length}
         <button type="button" class="btn" popovertarget={id} style:anchor-name="--exportar"><Icono n="keyboard_arrow_down" />{t("exp.boton")}</button>

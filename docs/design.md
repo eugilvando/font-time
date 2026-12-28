@@ -37,6 +37,7 @@ Los valores viven en `src/app.css` y `src/lib/colores.js`; este documento explic
 - `TarjetaViva` en atajos y colecciones; `Portada` en familia, colección y carpeta.
 - `Dialogo` para todo lo modal. Esc, X y pulsar fuera lo cierran, salvo en borrados (`firme`). Nunca un diálogo sobre otro.
 - `Filtros` es un `Dialogo`: se aplican al momento y el botón principal dice cuántas familias quedan.
+- Con el menú arriba hay cuatro secciones: Biblioteca, Explorar, Coleções y Pastas. Coleções y Pastas no comparten pantalla.
 - `Arbol` es el árbol de carpetas: en la barra lateral o, con el menú arriba, en un panel al lado de la lista. Nunca los dos a la vez.
 - Con el menú arriba, las secciones de la biblioteca llevan `.volver` a la página inicial.
 - En Explorar toda la tarjeta abre la fuente: la familia si está en la biblioteca, o `PreviaGoogle` si no.

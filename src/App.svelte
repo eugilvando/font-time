@@ -237,7 +237,6 @@
   });
   // Con el menú arriba no hay barra lateral: el árbol va al lado de la lista.
   const arbolAlLado = $derived(!!carpeta && !lateral);
-  const irACarpetas = () => irA(carpetas.length ? "car:" + carpetas[0].ruta : "carpetas");
   const vistaNormal = $derived(!detalleF && !detalleG && !comparadas.length);
 
   // Vistas previas de Descubrir: solo lo que se ve.
@@ -258,6 +257,8 @@
 
   // ---- acciones ----
   function irA(s) {
+    // Pastas abre la primera vigilada; sin ninguna, invita a añadirla.
+    if (s === "carpetas" && carpetas.length) s = "car:" + carpetas[0].ruta;
     seccion = s;
     posicion = 0;
     q = "";
@@ -690,7 +691,10 @@
 
 {#snippet barraCarpetas()}
   <div class="encabezado carpeta">
-    <Segmentado etiqueta={t("nav.collections")} opciones={[{ valor: "col", etiqueta: t("nav.collections") }, { valor: "car", etiqueta: t("nav.folders") }]} valor="car" onelegir={() => irA("colecciones")} />
+    <div>
+      <h1>{t("nav.folders")}</h1>
+      <p>{cuantas("carpetas", carpetas.length)}</p>
+    </div>
     <button type="button" class="btn" onclick={() => anadirCarpeta()}><Icono n="create_new_folder" />{t("nav.add")}</button>
   </div>
 {/snippet}
@@ -706,8 +710,7 @@
     </Portada>
     {@render herramientas(true)}
   {:else if carpeta}
-    {#if lateral}{@render barraCarpetas()}{/if}
-    <Portada color="ambar" titulo={nombreDe(carpeta)} texto={carpeta + " · " + cuantas("familias", base.length)} icono="folder_open" baja>
+    <Portada color="ambar" titulo={nombreDe(carpeta)} texto={carpeta + " · " + cuantas("familias", base.length)} icono="folder_open" baja nivel={lateral ? 1 : 2}>
       <button type="button" class="btn principal" onclick={() => llamar("mostrar_carpeta", { ruta: carpeta }).catch((e) => avisar("err", t("err.una"), String(e)))}>{t(esWindows ? "car.mostrar" : "car.mostrarOtro")}</button>
       {#if raizElegida}<button type="button" class="btn" onclick={() => quitarCarpeta(carpeta)}>{t("car.parar")}</button>{/if}
     </Portada>
@@ -849,7 +852,7 @@
         onquitar={(n) => (comparar = comparar.length <= 2 ? [] : comparar.filter((x) => x !== n))}
       />
     {:else if seccion === "colecciones"}
-      <Colecciones onabrir={(id) => irA("col:" + id)} onnueva={() => (dialogoCol = { tipo: "nueva" })} oncarpetas={irACarpetas} />
+      <Colecciones onabrir={(id) => irA("col:" + id)} onnueva={() => (dialogoCol = { tipo: "nueva" })} />
     {:else if seccion === "carpetas"}
       <Vacio icono="create_new_folder" color="ambar" titulo={t("car.vacioTitulo")} texto={t("car.vacioTexto")} boton={t("nav.add")} onboton={() => anadirCarpeta()} />
     {:else}
@@ -957,7 +960,6 @@
   .ramaje :global(.filtro) { position: sticky; top: 0; z-index: 1; }
   .leyenda { flex: none; display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 20px; padding: 14px 0 16px; border-top: 1px solid var(--line); color: var(--ink2); font-size: var(--fs-meta); }
   .leyenda span { display: inline-flex; align-items: center; gap: 6px; }
-  .con-arbol .herramientas { margin-top: 24px; }
   @container (max-width: 1100px) { .arbol { width: 264px; } }
   /* A partir de aquí la lista trae márgenes de 20 px (ListaVirtual). */
   @container (max-width: 1020px) { .arbol { margin-right: 0; } }
@@ -982,8 +984,9 @@
   .tamano .n { min-width: 18px; color: var(--ink); font-size: var(--fs-small); font-weight: 600; }
   .enlace { padding: 6px 4px; border: 0; background: transparent; color: var(--accent-text); font-weight: 600; }
   .enlace:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .volver ~ .herramientas, .carpeta ~ .herramientas { margin-top: 28px; }
-  .carpeta { align-items: center; margin-bottom: 16px; }
+  .volver ~ .herramientas { margin-top: 28px; }
+  :global(section) + .herramientas { margin-top: 24px; }
+  .carpeta { margin-bottom: 20px; }
 
   .atajos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 190px; gap: 20px; }
   .doble { grid-column: span 2; }
