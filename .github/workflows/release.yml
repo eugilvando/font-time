@@ -3,9 +3,11 @@
 # las sumas SHA-256, y lo deja todo en una release BORRADOR con las notas de
 # .github/notas/vX.Y.Z.md. Se publica a mano después de revisarla.
 #
-# Lanzado a mano (workflow_dispatch) solo compila: sube los archivos como
-# artifact del run y no crea ni toca ninguna release. Si los secrets de firma
-# están puestos, también firma (para probar que la clave funciona).
+# Lanzado a mano (Actions, release, Run workflow), hace lo mismo con el branch
+# elegido si se marca «Criar rascunho»: la versión sale de package.json y el tag
+# lo crea GitHub al publicar el borrador, en el commit que se compiló. Sin marcar,
+# solo compila: sube los archivos como artifact y no toca ninguna release.
+# Nada se publica solo.
 #
 # Secrets: TAURI_SIGNING_PRIVATE_KEY y TAURI_SIGNING_PRIVATE_KEY_PASSWORD
 # (la clave del actualizador; su parte pública está en src-tauri/tauri.conf.json).
@@ -15,6 +17,11 @@ on:
   push:
     tags: ["v*.*.*"]
   workflow_dispatch:
+    inputs:
+      borrador:
+        description: "Criar rascunho da release"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -25,7 +32,7 @@ concurrency:
 
 jobs:
   desktop:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.borrador
     uses: ./.github/workflows/desktop-packages.yml
     permissions:
       contents: write
@@ -41,7 +48,9 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       ES_TAG: ${{ github.ref_type == 'tag' }}
-      TAG: ${{ github.ref_name }}
+      BORRADOR: ${{ github.ref_type == 'tag' || inputs.borrador == true }}
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
     steps:
       # Acciones fijadas por commit: una etiqueta se puede mover, un SHA no.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -49,16 +58,26 @@ jobs:
           persist-credentials: false
 
       - name: Versión (y que el tag coincida)
+        id: version
         shell: pwsh
+        env:
+          REF: ${{ github.ref_name }}
         run: |
           $paquete = (Get-Content package.json -Raw | ConvertFrom-Json).version
           $tauri = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
           if ($paquete -ne $tauri) { throw "package.json $paquete, tauri.conf.json $tauri" }
-          if ($env:ES_TAG -eq "true") {
-            if ("v$paquete" -ne $env:TAG) { throw "tag $env:TAG, versión $paquete" }
-            if (-not (Test-Path ".github/notas/$env:TAG.md")) { throw "falta .github/notas/$env:TAG.md" }
+          $tag = "v$paquete"
+          if ($env:ES_TAG -eq "true" -and $tag -ne $env:REF) { throw "tag $env:REF, versión $paquete" }
+          if ($env:BORRADOR -eq "true") {
+            if (-not (Test-Path ".github/notas/$tag.md")) { throw "falta .github/notas/$tag.md" }
+            # Antes de compilar: ni dos borradores iguales ni tocar una versión publicada.
+            $hay = @(gh api --paginate "repos/$env:GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            if ($hay -contains $tag) { throw "ya hay una release o un borrador $tag" }
           }
           "VERSION=$paquete" >> $env:GITHUB_ENV
+          "TAG=$tag" >> $env:GITHUB_ENV
+          "tag=$tag" >> $env:GITHUB_OUTPUT
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -82,7 +101,7 @@ jobs:
             # Solo aquí se generan los paquetes firmados (.sig): compilar en local no pide la clave.
             npm run instalador -- --ci --config src-tauri/tauri.release.conf.json
             "FIRMADO=1" >> $env:GITHUB_ENV
-          } elseif ($updaterKey -and $env:ES_TAG -eq "true") {
+          } elseif ($updaterKey -and $env:BORRADOR -eq "true") {
             throw "faltan los secrets TAURI_SIGNING_PRIVATE_KEY y TAURI_SIGNING_PRIVATE_KEY_PASSWORD: sin firma, el actualizador no aceptaría esta versión"
           } else {
             Write-Host "Distribución manual: instalador y zip portable"
@@ -136,7 +155,7 @@ jobs:
           Get-Content salida/SHA256SUMS.txt
 
       - name: Archivos del run (solo a mano)
-        if: github.ref_type != 'tag'
+        if: env.BORRADOR != 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: font-time-${{ env.VERSION }}-${{ github.sha }}
@@ -144,7 +163,7 @@ jobs:
           if-no-files-found: error
 
       - name: Release borrador
-        if: github.ref_type == 'tag'
+        if: env.BORRADOR == 'true'
         shell: pwsh
         run: |
           $cuerpo = (Get-Content ".github/notas/$env:TAG.md" -Raw).TrimEnd()
@@ -152,10 +171,12 @@ jobs:
           $cuerpo += "`n`n### SHA-256`n$tres`n" + ((Get-Content salida/SHA256SUMS.txt) -join "`n") + "`n$tres`n"
           $cuerpo | Set-Content notas.md -Encoding utf8
           $archivos = @(Get-ChildItem salida -File | ForEach-Object FullName)
-          gh release create $env:TAG --draft --verify-tag --title "Font Time $env:TAG" --notes-file notas.md @archivos
+          # Con un tag, tiene que existir; desde el botón, el borrador apunta al commit compilado.
+          $destino = if ($env:ES_TAG -eq "true") { @("--verify-tag") } else { @("--target", $env:GITHUB_SHA) }
+          gh release create $env:TAG --draft @destino --title "Font Time $env:TAG" --notes-file notas.md @archivos
 
   attach-desktop:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.borrador
     needs: [windows, desktop]
     runs-on: ubuntu-24.04
     permissions:
@@ -170,7 +191,7 @@ jobs:
         working-directory: deliver
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.windows.outputs.tag }}
         run: |
           set -euo pipefail
           sha256sum *.deb *.dmg > SHA256SUMS-desktop.txt
