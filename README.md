@@ -7,7 +7,7 @@
 
 O Font Time é um gerenciador de fontes para quem guarda muitas famílias tipográficas e usa apenas algumas em cada projeto. Adicione a pasta onde sua biblioteca já está, veja como um texto fica em cada família e ative as fontes que quiser usar em outros aplicativos. Os arquivos originais continuam na pasta que você escolheu, inclusive quando ela é sincronizada por uma nuvem, como OneDrive, Google Drive, Dropbox ou iCloud.
 
-![Biblioteca do Font Time, com atalhos coloridos e a lista de famílias](docs/font-time-biblioteca.png)
+![Página Início do Font Time, com a fonte do dia e um card para cada seção](docs/font-time-inicio.png)
 
 **[Conheça o site do Font Time](https://eugilvando.github.io/font-time/)** · [Novidades da versão 1.1.0](https://github.com/eugilvando/font-time/releases/tag/v1.1.0)
 
@@ -17,10 +17,10 @@ O Font Time é um gerenciador de fontes para quem guarda muitas famílias tipogr
 | --- | --- | --- |
 | Windows 10 e 11 · 64 bits | [Instalador (.exe)](https://github.com/eugilvando/font-time/releases/download/v1.1.0/font-time_1.1.0_x64-setup.exe) | Execute para instalar ou atualizar. |
 | Windows 10 e 11 · 64 bits | [Edição portátil (.zip)](https://github.com/eugilvando/font-time/releases/download/v1.1.0/font-time_1.1.0_x64-portable.zip) | Extraia o ZIP e abra `font-time.exe`. |
-| macOS · Apple Silicon e Intel | [Instalador universal (.dmg) · 1.0.1](https://github.com/eugilvando/font-time/releases/download/v1.0.1/font-time_1.0.1_macos-universal.dmg) | Abra a imagem e arraste o Font Time para Aplicativos. |
-| Ubuntu 24.04 LTS · AMD64/x86-64 | [Pacote Debian (.deb)](https://github.com/eugilvando/font-time/releases/download/v1.1.0/font-time_1.1.0_ubuntu-24.04_amd64.deb) | Na pasta do download, execute `sudo apt install ./font-time_1.1.0_ubuntu-24.04_amd64.deb`. |
+| macOS (experimental) · Apple Silicon e Intel | [Instalador universal (.dmg) · 1.0.1](https://github.com/eugilvando/font-time/releases/download/v1.0.1/font-time_1.0.1_macos-universal.dmg) | Abra a imagem e arraste o Font Time para Aplicativos. |
+| Ubuntu 24.04 LTS (experimental) · AMD64/x86-64 | [Pacote Debian (.deb)](https://github.com/eugilvando/font-time/releases/download/v1.1.0/font-time_1.1.0_ubuntu-24.04_amd64.deb) | Na pasta do download, execute `sudo apt install ./font-time_1.1.0_ubuntu-24.04_amd64.deb`. |
 
-**macOS e Ubuntu são edições experimentais.** A cor do Windows, a bandeja e a atualização automática existem só no Windows. A notarização da Apple segue pendente.
+**macOS e Ubuntu são edições experimentais**, feitas para testar. A de macOS não tem a certificação da Apple, por isso o sistema mostra um alerta ao abrir. A cor do Windows, a bandeja e a atualização automática existem só no Windows.
 
 Os arquivos SHA-256 para conferir os downloads e as novidades de cada versão ficam na [página de releases](https://github.com/eugilvando/font-time/releases).
 
@@ -29,21 +29,22 @@ Os arquivos SHA-256 para conferir os downloads e as novidades de cada versão fi
 1. Clique em **Adicionar pasta** e selecione a pasta das suas fontes. Se elas ficam em uma nuvem, escolha a pasta que ela sincroniza no computador e mantenha disponíveis localmente os arquivos que quiser visualizar ou ativar.
 2. Em **Pastas**, navegue pelas subpastas. Digite uma frase no campo de amostra para ver o mesmo texto em todas as famílias.
 3. Ligue o interruptor ao lado de uma família para ativá-la. **Ativas** reúne as que estão em uso.
-4. Para incluir fontes novas, clique em **Instalar fontes** ou arraste arquivos e pastas para a janela. Confira a lista e copie. Elas vão para a pasta principal e só são ativadas se você ligar **Ativar ao copiar**.
+4. Para incluir fontes novas, clique em **Instalar fontes** ou arraste arquivos, pastas ou ZIP para a janela. As pastas mantêm as subpastas, e cada ZIP vira uma pasta. Confira a lista e copie. Elas vão para a pasta principal e só são ativadas se você ligar **Ativar ao copiar**.
 5. Ao terminar o projeto, desative as fontes que já não usa. Por padrão, elas continuam ativas ao fechar o aplicativo; mude em **Ajustes, Comportamento**.
 
 ## Funcionalidades
 
 | Recurso | O que você pode fazer |
 | --- | --- |
+| Arrastar ZIP e pastas | Copiar pastas inteiras com a mesma organização e abrir ZIP sem extrair antes. O arquivo de licença vai junto, também com fontes soltas e do Google Fonts. |
 | Biblioteca e pastas monitoradas | Navegar por subpastas, acompanhar alterações e localizar fontes TTF, OTF, TTC e OTC. |
-| Busca e filtros | Filtrar por estado, categoria, etiqueta, peso, contraste, proporção e altura-x; achar variáveis, coloridas e duplicadas; salvar combinações. |
+| Busca e filtros | Procurar ao mesmo tempo na biblioteca, nas coleções e no Google Fonts. Filtrar por estado, categoria, etiqueta, peso, contraste, proporção e altura-x; achar variáveis, coloridas e duplicadas; salvar combinações. |
 | Seleção e menu de contexto | Selecionar intervalos com Shift+clique e ativar, favoritar, organizar, comparar ou enviar à lixeira. |
-| Família | Ver estilos, cascata, glifos, eixos, licença e arquivos. Copiar qualquer glifo. |
+| Família | Ver estilos, cascata, glifos, eixos, licença e arquivos. Copiar qualquer glifo, como texto ou SVG. |
 | Comparar | Colocar até quatro famílias lado a lado com o mesmo texto. |
 | Coleções | Reunir fontes por projeto, ativar todas de uma vez, importar, exportar e sincronizar por uma pasta em qualquer nuvem. |
 | Google Fonts | Explorar o catálogo e instalar famílias pelo aplicativo. |
-| Aparência e idioma | Tema claro ou escuro, sete cores de destaque ou a do Windows, barra lateral ou menu no topo, escala de 90% a 150%. Português do Brasil, inglês e espanhol. |
+| Aparência e idioma | Tema claro ou escuro, sete cores de destaque ou a do Windows, menu no topo ou barra lateral, primeira tela à sua escolha, escala de 90% a 150%. Português do Brasil, inglês e espanhol. |
 | Atualização | Verificar, baixar e instalar pelo próprio app, com assinatura conferida. |
 | Adobe Bridge (experimental) | Ativar famílias ausentes ao abrir documentos do InDesign, Photoshop e Illustrator. A validação nos aplicativos Adobe está pendente. |
 
@@ -51,17 +52,25 @@ As novidades de cada versão estão na [página de releases](https://github.com/
 
 ## Imagens do aplicativo
 
-Capturas da interface 1.0 com uma biblioteca de demonstração.
+Capturas da interface 1.1 com uma biblioteca de demonstração.
 
-| Família | Eixos variáveis |
+| Busca na página Início | Importar ZIP e pastas |
 | --- | --- |
+| ![Resultados da busca com a amostra de cada fonte](docs/font-time-busca.png) | ![Fontes de uma pasta com a subpasta de destino de cada uma e a licença junto](docs/font-time-importar.png) |
+| **Boas-vindas** | **Filtros** |
+| ![Escolha de tema e cor na primeira abertura, com prévia ao lado](docs/font-time-boas-vindas.png) | ![Filtros com ícones, cada um na cor da sua etiqueta](docs/font-time-filtros.png) |
+| **Biblioteca** | **Ajustes** |
+| ![Lista de famílias com a categoria de cada uma](docs/font-time-biblioteca.png) | ![Aparência nos Ajustes, com cores de destaque e idioma](docs/font-time-ajustes.png) |
+| **Família** | **Eixos variáveis** |
 | ![Família aberta, com capa, detalhes e estilos](docs/font-time-familia.png) | ![Eixos de uma fonte variável, com estilos prontos](docs/font-time-eixos.png) |
 | **Comparar** | **Explorar o Google Fonts** |
 | ![Três famílias lado a lado com o mesmo texto](docs/font-time-comparar.png) | ![Famílias do Google Fonts em cards coloridos](docs/font-time-explorar.png) |
 | **Coleções** | **Arrastar para uma coleção** |
 | ![Coleções, cada uma com sua cor](docs/font-time-colecoes.png) | ![Faixa de coleções no rodapé ao arrastar uma fonte](docs/font-time-arrastar.png) |
-| **Tema escuro, em grade, com menu no topo** | **Ajustes** |
-| ![Grade no tema escuro, com o menu no topo](docs/font-time-grade.png) | ![Aparência nos Ajustes, com cores de destaque e idioma](docs/font-time-ajustes.png) |
+
+**Tema escuro, em grade**
+
+![Biblioteca em grade no tema escuro](docs/font-time-grade.png)
 
 ## Executar o projeto no Windows
 

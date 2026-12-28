@@ -4,6 +4,7 @@
   import Interruptor from "./Interruptor.svelte";
   import Icono from "./Icono.svelte";
   import Corazon from "./Corazon.svelte";
+  import { pintarCategoria } from "../lib/colores.js";
   import { t } from "../lib/i18n.svelte.js";
 
   let { f, estilo, muestra, tamano, sel, fav, bloqueada, motivo, icono, onsel, onetiqueta, onabrir, onalternar, onfav, onarrastre } = $props();
@@ -13,6 +14,7 @@
     const { personal, sistema } = etiquetasDe(f);
     return [...new Set([...personal, ...sistema.slice(0, 1)])].slice(0, 2);
   });
+  const categoria = $derived(t("cat." + f.categoria));
   const activos = $derived(f.estilos.filter((s) => s.activa).length);
   const parcial = $derived(!f.estiloVista && f.activa && activos > 0 && activos < f.estilos.length);
   const estilos = $derived(f.estilos.length + " " + t(f.estilos.length === 1 ? "estilo" : "estilos"));
@@ -29,7 +31,7 @@
   <div class="datos">
     <button type="button" class="nombre" onclick={(e) => (e.stopPropagation(), onabrir())} ondblclick={(e) => e.stopPropagation()}>{f.tituloVista ?? f.nombre}</button>
     <div class="meta">
-      {#each etiquetas as tag (tag)}<button type="button" class="tag" title={t("filter.tag") + " · " + tag} onclick={(e) => (e.stopPropagation(), onetiqueta(tag))} ondblclick={(e) => e.stopPropagation()}>{tag}</button>{/each}
+      {#each etiquetas as tag (tag)}<button type="button" class="tag" class:cat={tag === categoria} style={tag === categoria ? pintarCategoria(f.categoria) : undefined} title={t("filter.tag") + " · " + tag} onclick={(e) => (e.stopPropagation(), onetiqueta(tag))} ondblclick={(e) => e.stopPropagation()}>{tag}</button>{/each}
       <span class="cuantos" class:roto={f.error && f.error !== "cloud-only"}>{f.error ? t(f.error === "cloud-only" ? "cloudOnly" : "err.ilegible") : f.externa ? t("externalFont") : parcial ? estilos + " · " + t("fila.activos", { n: activos }) : estilos}</span>
     </div>
   </div>
@@ -52,6 +54,7 @@
   .tag { flex: 0 1 auto; min-width: 0; padding: 2px 10px; border: 0; border-radius: 999px; background: var(--primary-container); color: var(--ink); font: 600 var(--fs-meta)/1.4 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tag + .tag { background: var(--track); font-weight: 500; }
   .fila.sel .tag { background: var(--card); }
+  .fila .tag.cat { background: var(--cat); color: var(--cat-ink); font-weight: 600; }
   .cuantos { flex: none; font-size: var(--fs-meta); color: var(--ink2); white-space: nowrap; }
   .roto { color: var(--accent-text); font-weight: 600; }
   /* Recorta solo a lo ancho: los adornos de las caligráficas suben y bajan mucho. */

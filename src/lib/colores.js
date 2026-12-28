@@ -25,6 +25,23 @@ const FIJOS = {
 };
 export const VIVOS = Object.keys(FIJOS);
 
+/** Un color fijo por tipo de fuente. Sin clasificar no lleva color, para no fingir que se sabe. */
+export const COLOR_CATEGORIA = { sans: "azul", serif: "violeta", slab: "terra", script: "rosa", display: "ambar", mono: "verde", symbols: "lima", otros: "ameixa", blackletter: "tinta" };
+/** Variables para pintar con el color de una categoría: --cat y --cat-ink. */
+export function pintarCategoria(categoria) {
+  const c = COLOR_CATEGORIA[categoria];
+  if (!c) return "--cat:var(--track);--cat-ink:var(--ink2)";
+  return c === "tinta" ? "--cat:var(--ink);--cat-ink:var(--surface)" : `--cat:var(--vivo-${c});--cat-ink:var(--vivo-${c}-ink)`;
+}
+
+/** Los filtros de estado, con el color de su tarjeta en Início. */
+const COLOR_FILTRO = { favoritas: "rosa", duplicada: "ambar", variable: "azul", color: "lima" };
+export function pintarFiltro(k) {
+  if (k === "activas") return "--cat:var(--primary);--cat-ink:var(--on-primary)";
+  const c = COLOR_FILTRO[k];
+  return c ? `--cat:var(--vivo-${c});--cat-ink:var(--vivo-${c}-ink)` : "--cat:var(--ink);--cat-ink:var(--surface)";
+}
+
 /** Color de cada colección. Sale de su id (no se guarda: el diario de sincronización
     solo lleva nombre y fuentes), sin repetir mientras queden colores libres. */
 export function coloresDe(ids) {

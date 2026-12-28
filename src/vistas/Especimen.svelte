@@ -13,6 +13,8 @@
   import Glifos from "./Glifos.svelte";
   import Ejes from "./Ejes.svelte";
   import { estiloDe, mostrarEnExplorador, llamar } from "../lib/fuentes.svelte.js";
+  import { pintarCategoria } from "../lib/colores.js";
+  import { letraDe } from "../lib/escrituras.js";
   import { t } from "../lib/i18n.svelte.js";
 
   let { f, inicial, muestra, fav, bloqueada, motivo, volver, onvolver, onalternar, onestilo, onfav } = $props();
@@ -99,7 +101,7 @@
         sobre={[t("cat." + f.categoria), f.estilos.length + " " + t(f.estilos.length === 1 ? "estilo" : "estilos"), variable && t("fam.variable")].filter(Boolean).join(" · ")}
         titulo={f.nombre}
         texto={t(f.activa ? (activos < f.estilos.length ? "fam.enParte" : "fam.enActiva") : "fam.enInactiva", { c: carpetaDe(original), n: activos })}
-        letra={{ texto: otros ? "あ" : "Aa", familia: e.familia, peso: e.peso, cursiva: e.cursiva }}
+        letra={{ texto: letraDe(f.nombre, f.categoria, f.escritura), familia: e.familia, peso: e.peso, cursiva: e.cursiva }}
       >
         {#if bloqueada}<span class="btn principal fijo" title={motivo}><Icono n="lock" />{t(f.activa ? "alwaysOn" : "fam.bloqueada")}</span>
         {:else}<button type="button" class="btn principal" onclick={onalternar}>{t(f.activa ? "sheet.deactivateFamily" : "sheet.activateFamily")}</button>{/if}
@@ -108,7 +110,7 @@
       <section class="ficha">
         <h2>{t("sheet.details")}</h2>
         <dl>{#each datos as [k, v] (k)}<dt>{k}</dt><dd>{v}</dd>{/each}</dl>
-        <div class="etiquetas">{#each etiquetas as x (x)}<span>{x}</span>{/each}</div>
+        <div class="etiquetas">{#each etiquetas as x (x)}<span class:cat={x === t("cat." + f.categoria)} style={x === t("cat." + f.categoria) ? pintarCategoria(f.categoria) : undefined}>{x}</span>{/each}</div>
       </section>
     </div>
   {/if}
@@ -190,7 +192,7 @@
   dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
   .etiquetas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
   .etiquetas span { padding: 4px 12px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); font: 600 var(--fs-meta)/1.4 var(--sans); }
-  .etiquetas span:first-child { background: var(--primary-container); box-shadow: none; }
+  .etiquetas .cat { background: var(--cat); color: var(--cat-ink); box-shadow: none; }
 
   .barra { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin: 28px 0 20px; }
   .encabezado + .barra { margin-top: 0; }

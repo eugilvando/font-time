@@ -3,14 +3,15 @@
   import { t } from "../lib/i18n.svelte.js";
   import { ajustes, esWindows } from "../lib/ajustes.svelte.js";
   import { llamar, actualizarFuentes, mostrarEnExplorador } from "../lib/fuentes.svelte.js";
-  import { biblioteca, alternarFavorita, aFavoritas } from "../lib/biblioteca.svelte.js";
+  import { biblioteca, alternarFavorita, aFavoritas, sacarDeColeccion } from "../lib/biblioteca.svelte.js";
   import { configurar, grupoDe } from "../lib/organizacion.svelte.js";
+  import { coloresDe } from "../lib/colores.js";
   import { avisar } from "../lib/avisos.svelte.js";
   import CampoGrupo from "./CampoGrupo.svelte";
   import Icono from "./Icono.svelte";
   import Dialogo from "./Dialogo.svelte";
   import Organizacion from "./Organizacion.svelte";
-  let { lista, seleccion, bloqueada, onalternar, onabrir } = $props();
+  let { lista, seleccion, bloqueada, onalternar, onabrir, oncoleccion } = $props();
   let menu;
   let filas=$state.raw([]), foco=$state(null), modo=$state(""), grupo=$state(""), tagFamilia=$state("");
   let rutas=$state.raw([]), ocupado=$state(false);
@@ -28,6 +29,27 @@
     if(todasFavoritas) for(const n of familias) alternarFavorita(n);
     else aFavoritas(familias);
   }
+  // El menú tiene una segunda hoja con las colecciones; la marcada ya las tiene todas.
+  let enColecciones=$state(false), punto={x:0,y:0};
+  const colores=$derived(coloresDe(biblioteca.colecciones.map(c=>c.id)));
+  const tiene=c=>familias.length>0 && familias.every(n=>c.fuentes.includes(n));
+  async function hoja(colecciones) {
+    enColecciones=colecciones;
+    await tick(); colocar();
+    menu.querySelector("button:not(:disabled)")?.focus();
+  }
+  function enColeccion(c) {
+    menu.hidePopover();
+    if(!c) return oncoleccion(null,familias);
+    if(!tiene(c)) return oncoleccion(c.id,familias);
+    sacarDeColeccion(c.id,familias);
+    avisar("ok",t("ok.deColeccion",{n:familias.length===1?familias[0]:t("fuentesN",{n:familias.length}),c:c.nombre}),"");
+  }
+  function colocar() {
+    const z=(ajustes.escala || 100)/100, rect=menu.getBoundingClientRect();
+    menu.style.left=Math.max(2,Math.min(punto.x,innerWidth-rect.width-4))/z+"px";
+    menu.style.top=Math.max(2,Math.min(punto.y,innerHeight-rect.height-4))/z+"px";
+  }
   const args=()=>({familias:filas.filter(f=>!f.estiloVista).map(f=>f.nombre),estilos:filas.filter(f=>f.estiloVista).map(f=>({
     familia:f.nombre,nombre:f.estiloVista.nombre,peso:f.estiloVista.peso,cursiva:f.estiloVista.cursiva
   }))});
@@ -38,17 +60,16 @@
     if(!f) return;
     e.preventDefault();
     foco=f; filas=seleccion.some(x=>clave(x)===clave(f))?[...seleccion]:[f];
-    menu.showPopover();
+    enColecciones=false; menu.showPopover();
     await tick();
-    const z=(ajustes.escala || 100)/100, rect=menu.getBoundingClientRect();
-    const punto=row.getBoundingClientRect();
-    const x=e.clientX || punto.left, y=e.clientY || punto.bottom;
-    menu.style.left=Math.max(2,Math.min(x,innerWidth-rect.width-4))/z+"px";
-    menu.style.top=Math.max(2,Math.min(y,innerHeight-rect.height-4))/z+"px";
+    const caja=row.getBoundingClientRect();
+    punto={x:e.clientX || caja.left,y:e.clientY || caja.bottom};
+    colocar();
     menu.querySelector("button:not(:disabled)")?.focus();
   }
   function teclado(e) {
     if(!menu.matches(":popover-open")) return;
+    if(enColecciones && e.key==="ArrowLeft") { e.preventDefault(); return hoja(false); }
     if(["ArrowDown","ArrowUp","Home","End"].includes(e.key)){
       e.preventDefault();
       const items=[...menu.querySelectorAll("button:not(:disabled)")], i=items.indexOf(document.activeElement);
@@ -85,16 +106,28 @@
 {/snippet}
 
 <div class="menu" popover="auto" bind:this={menu} role="menu" aria-label={t("ctx.actions")}>
+  {#if enColecciones}
+    {@render accion("arrow_back", t("ctx.coleccion"), () => hoja(false), false, "vuelta")}
+    <hr />
+    <div class="colecciones">
+      {#each biblioteca.colecciones as c (c.id)}
+        <button type="button" role="menuitemcheckbox" aria-checked={tiene(c)} title={t(tiene(c) ? "ctx.sacar" : "ctx.meter", { c: c.nombre })} onclick={() => enColeccion(c)}><i style:background="var(--vivo-{colores[c.id]})"></i><span>{c.nombre}</span>{#if tiene(c)}<Icono n="check" />{/if}</button>
+      {/each}
+    </div>
+    {@render accion("add", t("col.nueva"), () => enColeccion(null))}
+  {:else}
   {@render accion("toggle_on", t("ctx.activate", { n: encender.length }), () => alternar(encender, true), !encender.length)}
   {@render accion("toggle_off", t("ctx.deactivate", { n: apagar.length }), () => alternar(apagar, false), !apagar.length)}
   <hr />
   {@render accion("visibility", t("ctx.view"), () => (menu.hidePopover(), onabrir(foco)))}
   {@render accion("favorite", t(todasFavoritas ? "fav.quitar" : "fav.poner") + (familias.length > 1 ? ` (${familias.length})` : ""), favoritas)}
+  <button type="button" role="menuitem" aria-haspopup="menu" onclick={() => hoja(true)}><Icono n="create_new_folder" />{t("ctx.coleccion")}<span class="flecha"><Icono n="chevron_right" /></span></button>
   {@render accion("folder_open", t(esWindows ? "ruta.mostrar" : "ruta.mostrarOtro"), () => (menu.hidePopover(), mostrarEnExplorador(ruta)), !ruta)}
   {@render accion("label", t("ctx.tags"), () => gestionar("tags"))}
   {@render accion("workspaces", t("org.editGroup"), () => gestionar("group"))}
   <hr />
   {@render accion("delete", t("ctx.delete"), prepararBorrado, false, "peligro")}
+  {/if}
 </div>
 
 {#if modo === "group"}
@@ -125,6 +158,11 @@
   .menu button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 0 14px 0 10px; border: 0; border-radius: 14px; background: transparent; font: 500 var(--fs-body) var(--sans); text-align: left; white-space: nowrap; }
   .menu button:enabled:hover, .menu button:focus-visible { background: var(--track); }
   .menu button:disabled { opacity: 0.5; cursor: default; }
+  .flecha { margin-left: auto; display: grid; color: var(--ink2); }
+  .menu .vuelta { font-weight: 600; }
+  .colecciones { max-height: min(320px, 50vh); overflow-y: auto; }
+  .colecciones span { flex: 1; min-width: 0; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+  .colecciones i { flex: none; width: 14px; height: 14px; margin: 0 5px; border-radius: 50%; }
   .menu .peligro { color: var(--danger); }
   :global([data-theme="dark"]) .menu .peligro { color: #ff8a80; }
   hr { margin: 6px 8px; border: 0; border-top: 1px solid var(--line); }

@@ -37,14 +37,19 @@ Los valores viven en `src/app.css` y `src/lib/colores.js`; este documento explic
 - `TarjetaViva` en atajos y colecciones; `Portada` en familia, colección y carpeta.
 - `Dialogo` para todo lo modal. Esc, X y pulsar fuera lo cierran, salvo en borrados (`firme`). Nunca un diálogo sobre otro.
 - `Filtros` es un `Dialogo`: se aplican al momento y el botón principal dice cuántas familias quedan.
+- Con el menú arriba hay cinco secciones: Início, Biblioteca, Explorar, Coleções y Pastas. Coleções y Pastas no comparten pantalla.
+- `Inicio` es la página principal (tarjetas, abiertas hace poco, colecciones); Biblioteca es solo la lista. Con qué se abre la app: `pantallas.js`.
+- Las tarjetas de Inicio abren una página, nunca ponen un filtro. Variáveis es un filtro rápido.
 - `Arbol` es el árbol de carpetas: en la barra lateral o, con el menú arriba, en un panel al lado de la lista. Nunca los dos a la vez.
 - Con el menú arriba, las secciones de la biblioteca llevan `.volver` a la página inicial.
 - En Explorar toda la tarjeta abre la fuente: la familia si está en la biblioteca, o `PreviaGoogle` si no.
 - «Sobre»: la tarjeta de color es la de Font Time; el proyecto original va en una fila.
+- Cada categoría tiene un color fijo (`COLOR_CATEGORIA` en `src/lib/colores.js`): sin serifa azul, con serifa violeta, slab terra, manuscrita rosa, display ámbar, monoespaciada verde, símbolos lima, otras escrituras ameixa, blackletter tinta. Sin clasificar, gris.
+- Las fuentes no latinas se presentan con una letra de su escritura (`src/lib/escrituras.js`).
 - `Avisos` abajo a la derecha, por encima de los diálogos y sin tapar la barra de selección.
 
 ## Navegación
-Barra lateral por defecto; el menú superior es una opción con las mismas pantallas. Glifos y Ejes son pestañas de la familia; Comparar sale de la barra de selección.
+Menú arriba por defecto (desde la 1.1.0); la barra lateral es una opción con las mismas pantallas. Início tiene la fuente del día, una tarjeta por cada sección del menú y los atajos; Biblioteca no lleva tarjetas. Las boas-vindas (`BoasVindas`) salen una vez por equipo, también al actualizar, y todas sus pantallas se pueden saltar. Un filtro activo se llena del color de su tarjeta o de su etiqueta (`pintarFiltro`, `pintarCategoria`). Glifos y Ejes son pestañas de la familia; Comparar sale de la barra de selección.
 
 ## Movimiento
 De 0,15 a 0,28 s, sin rebotes. Con `prefers-reduced-motion` no se anima nada.

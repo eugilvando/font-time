@@ -16,11 +16,12 @@
   import Icono from "./componentes/Icono.svelte";
   import Superior from "./componentes/Superior.svelte";
   import Novedades from "./componentes/Novedades.svelte";
+  import IconoCategoria from "./componentes/IconoCategoria.svelte";
   import TarjetaViva from "./componentes/TarjetaViva.svelte";
   import Portada from "./componentes/Portada.svelte";
   import DialogoColeccion from "./componentes/DialogoColeccion.svelte";
   import Colecciones from "./vistas/Colecciones.svelte";
-  import { coloresDe, VIVOS } from "./lib/colores.js";
+  import { pintarCategoria, pintarFiltro, coloresDe, VIVOS } from "./lib/colores.js";
   import Lateral from "./componentes/Lateral.svelte";
   import Controles from "./componentes/Controles.svelte";
   import Avisos from "./componentes/Avisos.svelte";
@@ -36,6 +37,8 @@
   import MenuFuentes from "./componentes/MenuFuentes.svelte";
   import BarraSeleccion from "./componentes/BarraSeleccion.svelte";
   import Ajustes from "./vistas/Ajustes.svelte";
+  import Inicio from "./vistas/Inicio.svelte";
+  import BoasVindas from "./vistas/BoasVindas.svelte";
   import Especimen from "./vistas/Especimen.svelte";
   import PreviaGoogle from "./vistas/PreviaGoogle.svelte";
   import Comparar from "./vistas/Comparar.svelte";
@@ -46,15 +49,16 @@
   import { avisar } from "./lib/avisos.svelte.js";
   import { fuentes, iniciarFuentes, actualizarFuentes, alternar, agregarArchivos, estiloDe, ponerLista, llamar } from "./lib/fuentes.svelte.js";
   import { biblioteca, iniciarBiblioteca, alternarFavorita, aFavoritas, nuevaColeccion, renombrar, eliminarColeccion, aColeccion } from "./lib/biblioteca.svelte.js";
-  import { descubrir, cargarCatalogo, pedirVistas, precargar, instalarGoogle } from "./lib/descubrir.svelte.js";
+  import { completarCategorias, descubrir, cargarCatalogo, pedirVistas, precargar, instalarGoogle } from "./lib/descubrir.svelte.js";
   import { arrastre, empezarArrastre } from "./lib/arrastre.svelte.js";
   import { comboDe } from "./lib/atajos.js";
+  import { seccionAnterior, seccionInicial } from "./lib/pantallas.js";
   import { tramo } from "./lib/seleccion.js";
 
   // ---- estado de la vista ----
   // instaladas | activas | inactivas | sistema | recientes | favoritas | descubrir
   // | colecciones | carpetas (solo si no hay ninguna) | col:<id> | car:<ruta>
-  let seccion = $state(ajustes.alAbrir === "carpeta" && ajustes.carpetaPrincipal ? "car:" + ajustes.carpetaPrincipal : ajustes.alAbrir === "favoritas" ? "favoritas" : "instaladas");
+  let seccion = $state(seccionInicial(ajustes.primeraPantalla, ajustes.carpetaPrincipal));
   let filtros = $state(vacios());
   let q = $state("");
   let muestraPropia = $state("");
@@ -69,17 +73,30 @@
   let renombrando = $state(null);
   // Diálogo de colección abierto (ver DialogoColeccion.svelte).
   let dialogoCol = $state(null);
-  let vistaLista = $state();
   let posicion = $state(0);
   let panelFiltros = $state(false);
   // Diálogo Instalar fontes: null si está cerrado; si no, las rutas recién soltadas.
-  let novedades = $state(estrenaVersion());
-  const abrirWeb = (cual) => llamar("abrir_web", { cual }).catch((e) => avisar("err", t("err.una"), String(e)));
+  let bienvenida = $state(!ajustes.bienvenida);
+  // En la primera apertura tras la 1.1.0, las boas-vindas ya cuentan lo nuevo.
+  let novedades = $state(estrenaVersion() && ajustes.bienvenida);
+  function cerrarBienvenida() {
+    ajustes.bienvenida = true;
+    bienvenida = false;
+    irA(seccionInicial(ajustes.primeraPantalla, ajustes.carpetaPrincipal));
+  }
+  // El sitio está en portugués y en inglés.
+  const direccion = (cual) => (cual === "novedades" && ajustes.idioma !== "pt-BR" ? "novedades-en" : cual);
+  const abrirWeb = (cual) => llamar("abrir_web", { cual: direccion(cual) }).catch((e) => avisar("err", t("err.una"), String(e)));
   let instalando = $state.raw(null);
   let soltando = $state(false);
   let carpetas = $state([]);
+  // Hasta saber qué carpetas hay, no se da por hecho que no hay ninguna.
+  let sinCarpetas = $state(false);
+  $effect(() => { if (carpetas.length) sinCarpetas = false; });
   let leyendo = $state(null);
   let buscador = $state();
+  // El buscador grande de la página Início, mientras está a la vista.
+  let buscaInicio = $state();
 
   const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let splash = $state(!sinMovimiento);
@@ -105,11 +122,14 @@
   const motivo = (f) => f.estiloVista && !f.estiloVista.editable ? t("org.styleLock") : f.error === "cloud-only" ? t("cloudOnly") : f.externa ? t("externalFont") : (f.imprescindible ? t("candado.imprescindible") : t("candado.sistema"));
   // Las del sistema con candado no se enseñan salvo que se pida en ajustes
   // (en favoritas y colecciones sí: ahí las has puesto tú).
-  const visible = (f) => ajustes.verBloqueadas || f.origen !== "sis" || !bloqueada(f);
+  // Sin ninguna carpeta configurada, las del sistema son lo que hay que enseñar.
+  const visible = (f) => ajustes.verBloqueadas || sinCarpetas || f.origen !== "sis" || !bloqueada(f);
   // Por archivo, no por origen: si la familia también está instalada, cuenta como instalada.
   const favs = $derived(new Set(biblioteca.favoritas));
 
   // ---- listas ----
+  // Páginas de la portada que reúnen estilos con algo en común, vengan de donde vengan.
+  const PAGINAS = { duplicadas: (s) => s.duplicada };
   const base = $derived.by(() => {
     const l = fuentes.lista;
     if (seccion === "activas") return ajustes.agrupar ? instaladas.filter((f) => f.activa) : instaladas;
@@ -119,11 +139,15 @@
     if (seccion === "favoritas") return l.filter((f) => favs.has(f.nombre));
     if (coleccion) return l.filter((f) => coleccion.fuentes.includes(f.nombre));
     if (carpeta) return l.filter((f) => enCarpeta(f, carpeta));
+    if (seccion === "carpetas") return enVigiladas;
+    if (PAGINAS[seccion]) return instaladas.filter((f) => f.estilos.some(PAGINAS[seccion]));
     return instaladas;
   });
   const ql = $derived(q.trim().toLowerCase());
   function enOrigen(s) {
-    return !carpeta || (s.fuentes?.length?s.fuentes:[s.archivo]).some(r=>r && dentro(r,carpeta));
+    if (PAGINAS[seccion]) return !!PAGINAS[seccion](s);
+    const raices = carpeta ? [carpeta] : seccion === "carpetas" ? carpetas.map((c) => c.ruta) : null;
+    return !raices || (s.fuentes?.length?s.fuentes:[s.archivo]).some(r=>r && raices.some((c) => dentro(r, c)));
   }
   const estilosBase=$derived(base.flatMap(f=>f.estilos.filter(enOrigen)));
   const lista=$derived(base.filter(f=>{
@@ -136,6 +160,9 @@
     if(!f.estilos.length) return coincideEstilo(f,filtros);
     return f.estilos.some(s=>enOrigen(s) && coincideEstilo(s,filtros));
   }));
+  $effect(() => {
+    if (descubrir.lista.length && fuentes.lista.length) completarCategorias(fuentes.lista);
+  });
   const instaladasNombres = $derived(new Set(fuentes.lista.map((f) => f.nombre.toLowerCase())));
   // Favoritas de Google Fonts sin instalar (marcarlas no instala nada: es una lista de deseos).
   const favGoogle = $derived(
@@ -200,39 +227,32 @@
     inactivas: totalVista - activasVista, descubrir: descubrir.lista.length || "", favoritas: biblioteca.favoritas.length });
   const carpetasCuenta = $derived(arbolCarpetas(carpetas, fuentes.directorios, fuentes.lista));
 
-  const enInicio = $derived(seccion === "instaladas");
+  // «Todas as fontes» de la página Pastas: las de todas las carpetas vigiladas.
+  const enVigiladas = $derived(fuentes.lista.filter((f) => carpetas.some((c) => enCarpeta(f, c.ruta))));
+
+  const enBiblioteca = $derived(seccion === "instaladas");
   const lateral = $derived(ajustes.navegacion !== "superior");
   const titulo = $derived(
-    seccion === "instaladas" ? t(ql ? "nav.library" : "home.titulo")
-      : t({ activas: "nav.active", inactivas: "sec.inactivas", sistema: "sec.sistema", recientes: "sec.recientes", favoritas: "nav.favorites", descubrir: "nav.explore" }[seccion] ?? "nav.library"),
+    t({ inicio: "nav.home", activas: "nav.active", inactivas: "sec.inactivas", sistema: "sec.sistema", recientes: "sec.recientes", favoritas: "nav.favorites", descubrir: "nav.explore", carpetas: "nav.folders", duplicadas: "filter.duplicada" }[seccion] ?? "nav.library"),
   );
   const volverA = $derived(coleccion ? coleccion.nombre : carpeta ? nombreDe(carpeta) : titulo);
   const colorColeccion = $derived(coloresDe(biblioteca.colecciones.map((c) => c.id)));
   const raizElegida = $derived(carpeta ? carpetas.find((c) => c.ruta === carpeta) : null);
-  // Los atajos de la portada: cuántas familias tienen alguna fuente así.
-  const conPropiedad = (prueba) => instaladas.filter((f) => f.estilos.some(prueba)).length;
-  const atajos = $derived({ variable: conPropiedad((s) => s.propiedades?.variable), duplicada: conPropiedad((s) => s.duplicada), color: conPropiedad((s) => s.propiedades?.color) });
-  function atajo(clave) {
-    const activo = filtros[clave];
-    filtros = vacios();
-    filtros[clave] = !activo;
-    if (!activo) vistaLista?.irALista();
-  }
+  const duplicadasN = $derived(instaladas.filter((f) => f.estilos.some(PAGINAS.duplicadas)).length);
   // Escribir en el buscador siempre lleva a una lista, estés donde estés.
   function alBuscar() {
     if (detalle || comparar.length) {
       detalle = null;
       comparar = [];
     }
-    if (seccion === "colecciones" || seccion === "carpetas") seccion = "instaladas";
+    if (seccion === "inicio" || seccion === "colecciones" || (seccion === "carpetas" && !carpetas.length)) seccion = "instaladas";
   }
   // Importar desde Ajustes: el resumen ocupa su sitio (nunca un diálogo sobre otro).
   $effect(() => {
     if (intercambio.entrada) ajustesEn = null;
   });
   // Con el menú arriba no hay barra lateral: el árbol va al lado de la lista.
-  const arbolAlLado = $derived(!!carpeta && !lateral);
-  const irACarpetas = () => irA(carpetas.length ? "car:" + carpetas[0].ruta : "carpetas");
+  const arbolAlLado = $derived(!lateral && (!!carpeta || (seccion === "carpetas" && carpetas.length > 0)));
   const vistaNormal = $derived(!detalleF && !detalleG && !comparadas.length);
 
   // Vistas previas de Descubrir: solo lo que se ve.
@@ -343,7 +363,6 @@
     carpetas = seleccion.carpetas;
     if (principal === true || !ajustes.carpetaPrincipal) {
       ajustes.carpetaPrincipal = seleccion.ruta;
-      ajustes.alAbrir = "carpeta";
     }
     ajustesEn = null;
     irA("car:" + seleccion.ruta);
@@ -356,10 +375,14 @@
     avisar("ok", t("ok.carpeta"), t("ok.carpetaTexto"));
   }
 
-  async function instalarArchivos(rutas, activar) {
+  // Lo que se sacó de los ZIP para la vista previa, si no lo está usando otro diálogo.
+  const limpiarImportacion = () => { if (!instalando) llamar("limpiar_importacion").catch(() => {}); };
+
+  async function instalarArchivos(copias, activar) {
     const destino = ajustes.carpetaPrincipal;
     instalando = null;
-    const r = await agregarArchivos(rutas);
+    const r = await agregarArchivos(copias);
+    limpiarImportacion();
     if (!r || !r.instaladas.length) return;
     const titulo = r.instaladas.length === 1 ? t("ok.instalada", { n: r.instaladas[0] }) : t("ok.instaladas", { n: r.instaladas.length });
     const hechas = activar ? await alternar(r.instaladas, true, ajustes.desbloqueadas) : null;
@@ -368,12 +391,13 @@
 
   async function quitarCarpeta(ruta) {
     carpetas = await llamar("quitar_carpeta", { ruta });
+    sinCarpetas = !carpetas.length;
     if (ajustes.carpetaPrincipal === ruta) {
       ajustes.carpetaPrincipal = "";
-      if (ajustes.alAbrir === "carpeta") ajustes.alAbrir = "instaladas";
+      if (ajustes.primeraPantalla === "carpeta") ajustes.primeraPantalla = "inicio";
     }
     await actualizarFuentes();
-    if (carpeta && (carpeta === ruta || dentro(carpeta, ruta)) && !carpetas.some((c) => carpeta === c.ruta || dentro(carpeta, c.ruta))) irA("instaladas");
+    if (carpeta && (carpeta === ruta || dentro(carpeta, ruta)) && !carpetas.some((c) => carpeta === c.ruta || dentro(carpeta, c.ruta))) irA(lateral ? "instaladas" : "carpetas");
     avisar("ok", t("ok.carpetaQuitada"), t("ok.carpetaQuitadaTexto"));
   }
 
@@ -419,6 +443,46 @@
   });
 
   // ---- teclado ----
+  const conLista = $derived(vistaNormal && !["inicio", "colecciones"].includes(seccion) && !(seccion === "carpetas" && !carpetas.length));
+  function favoritasDeSeleccion() {
+    const n = familiasSeleccionadas;
+    aFavoritas(n);
+    sel.clear();
+    avisar("ok", t("ok.aFavoritas", { n: n.length }), "");
+  }
+  function compararSeleccion() {
+    if (familiasSeleccionadas.length < 2 || familiasSeleccionadas.length > 4) return;
+    comparar = familiasSeleccionadas;
+    sel.clear();
+  }
+  // Lo que hace cada atajo de Ajustes, aparte de buscar y de los de la selección.
+  const ACCIONES = {
+    ajustes: () => (ajustesEn = "aspecto"),
+    inicio: () => irA("inicio"),
+    biblioteca: () => irA("instaladas"),
+    explorar: () => irA("descubrir"),
+    colecciones: () => irA("colecciones"),
+    carpetas: () => irA(lateral && carpetas.length ? "car:" + carpetas[0].ruta : "carpetas"),
+    volver() {
+      if (comparar.length) return (comparar = []);
+      if (detalle) return (detalle = null);
+      const antes = seccionAnterior(seccion, lateral);
+      if (antes) irA(antes);
+    },
+    filtros: () => conLista && !enDescubrir && (panelFiltros = true),
+    vista() {
+      if (!conLista) return;
+      const clave = enDescubrir ? "vistaExplorar" : "vista";
+      ajustes[clave] = ajustes[clave] === "lista" ? "cuadricula" : "lista";
+    },
+    favorita() {
+      if (detalleF || detalleG) alternarFavorita((detalleF ?? detalleG).nombre);
+      else if (conLista && familiasSeleccionadas.length) favoritasDeSeleccion();
+    },
+    comparar: () => conLista && compararSeleccion(),
+    instalar: () => fuentes.ocupado || (instalando = []),
+    nuevaColeccion: () => (dialogoCol = { tipo: "nueva" }),
+  };
   function tecla(e) {
     if (document.querySelector('dialog[open], [popover="auto"]:popover-open')) return;
     if (ajustesEn || splash) return;
@@ -427,8 +491,9 @@
     const escribiendo = tag === "TEXTAREA" || (tag === "INPUT" && e.target.type !== "range");
     if (combo === ajustes.atajos.buscar) {
       e.preventDefault();
-      buscador?.focus();
-      buscador?.select();
+      const campo = buscaInicio ?? buscador;
+      campo?.focus();
+      campo?.select();
       return;
     }
     if (e.key === "Escape") {
@@ -439,7 +504,13 @@
       else sel.clear();
       return;
     }
-    if (escribiendo || !vistaNormal || enDescubrir || seccion === "colecciones") return;
+    // El resto: los que van solos (espacio, por ejemplo) no se tocan mientras se escribe.
+    const accion = (!escribiendo || /^(Ctrl|Alt)\+/.test(combo)) && Object.keys(ACCIONES).find((k) => ajustes.atajos[k] === combo);
+    if (accion && !(escribiendo && ["favorita", "volver"].includes(accion))) {
+      e.preventDefault();
+      return ACCIONES[accion]();
+    }
+    if (escribiendo || !vistaNormal || enDescubrir || ["inicio", "colecciones"].includes(seccion)) return;
     // Con el foco en un botón, espacio lo pulsa.
     if (tag === "BUTTON" && e.key === " ") return;
     if (combo === ajustes.atajos.todas) {
@@ -474,7 +545,8 @@
     const dejarActualizador = iniciarActualizador();
     iniciarFuentes();
     precargar(muestra);
-    llamar("carpetas").then((l) => (carpetas = l));
+    if (seccion === "descubrir") cargarCatalogo();
+    llamar("carpetas").then((l) => ((carpetas = l), (sinCarpetas = !l.length)));
     if (!enTauri) return dejarActualizador;
     // Fuentes instaladas o quitadas con otros programas: se comprueban al volver a
     // la ventana, como mucho cada 15 s (solo se releen los archivos que cambian).
@@ -526,7 +598,7 @@
 </script>
 
 <svelte:window onkeydown={tecla} />
-<MenuFuentes lista={listaVista} seleccion={seleccionadas} {bloqueada} onalternar={alternarVarias} onabrir={abrirFamilia}/>
+<MenuFuentes lista={listaVista} seleccion={seleccionadas} {bloqueada} onalternar={alternarVarias} onabrir={abrirFamilia} oncoleccion={aCol}/>
 
 {#snippet fila(f)}
   <Fila onetiqueta={s=>filtros.etiqueta=s}
@@ -640,14 +712,14 @@
     <div class="chips">
       {#if chips}
         <div class="chips" role="group" aria-label={t("estado.filtrar")}>
-          {#each ["todas", "activas", "inactivas"] as k (k)}<button type="button" class="btn chip" aria-pressed={filtros.estado === k} onclick={() => (filtros.estado = k)}>{t("vista." + k)}</button>{/each}
-          {#if enInicio}<button type="button" class="btn chip" aria-pressed="false" onclick={() => irA("sistema")}>{t("nav.system")}</button>{/if}
+          {#each ["todas", "activas", "inactivas"] as k (k)}<button type="button" class="btn chip tono" style={pintarFiltro(k)} aria-pressed={filtros.estado === k} onclick={() => (filtros.estado = k)}>{t("vista." + k)}</button>{/each}
         </div>
       {/if}
+      <button type="button" class="btn chip tono" style={pintarFiltro("variable")} aria-pressed={filtros.variable} onclick={() => (filtros.variable = !filtros.variable)}>{t("filter.variable")}</button>
       <button type="button" class="btn" aria-haspopup="dialog" onclick={() => (panelFiltros = true)}><Icono n="filter_list" />{t("filter.title")}</button>
-      {#each puestos(filtros, t) as p (p.id)}<button type="button" class="puesto" aria-label={t("filter.quitar", { n: p.texto })} onclick={p.quitar}>{p.texto}<Icono n="close" tam={16} /></button>{/each}
+      {#each puestos(filtros, t).filter((p) => p.id !== "variable") as p (p.id)}<button type="button" class="puesto" aria-label={t("filter.quitar", { n: p.texto })} onclick={p.quitar}>{p.texto}<Icono n="close" tam={16} /></button>{/each}
       {#if cantidad(filtros) - (estadoFijo ? 1 : 0) > 0}<button type="button" class="enlace" onclick={limpiarFiltros}>{t("filter.clear")}</button>{/if}
-      {#if !lateral && enInicio}
+      {#if !lateral && enBiblioteca}
         {#each ajustes.filtrosGuardados as g (g.nombre)}<button type="button" class="btn chip" onclick={() => aplicarGuardado(g)}>{g.nombre}</button>{/each}
       {/if}
     </div>
@@ -685,7 +757,10 @@
 
 {#snippet barraCarpetas()}
   <div class="encabezado carpeta">
-    <Segmentado etiqueta={t("nav.collections")} opciones={[{ valor: "col", etiqueta: t("nav.collections") }, { valor: "car", etiqueta: t("nav.folders") }]} valor="car" onelegir={() => irA("colecciones")} />
+    <div>
+      <h1>{t("nav.folders")}</h1>
+      <p>{cuantas("carpetas", carpetas.length)} · {cuantas("familias", enVigiladas.length)}</p>
+    </div>
     <button type="button" class="btn" onclick={() => anadirCarpeta()}><Icono n="create_new_folder" />{t("nav.add")}</button>
   </div>
 {/snippet}
@@ -701,31 +776,32 @@
     </Portada>
     {@render herramientas(true)}
   {:else if carpeta}
-    {#if lateral}{@render barraCarpetas()}{/if}
-    <Portada color="ambar" titulo={nombreDe(carpeta)} texto={carpeta + " · " + cuantas("familias", base.length)} icono="folder_open" baja>
+    <Portada color="ambar" titulo={nombreDe(carpeta)} texto={carpeta + " · " + cuantas("familias", base.length)} icono="folder_open" baja nivel={lateral ? 1 : 2}>
       <button type="button" class="btn principal" onclick={() => llamar("mostrar_carpeta", { ruta: carpeta }).catch((e) => avisar("err", t("err.una"), String(e)))}>{t(esWindows ? "car.mostrar" : "car.mostrarOtro")}</button>
       {#if raizElegida}<button type="button" class="btn" onclick={() => quitarCarpeta(carpeta)}>{t("car.parar")}</button>{/if}
     </Portada>
     {@render herramientas(true)}
+  {:else if arbolAlLado}
+    {@render herramientas(true)}
   {:else}
     <div class="encabezado">
       <div>
-        {#if !lateral && !enInicio && !enDescubrir}<button type="button" class="volver" onclick={() => irA("instaladas")}><Icono n="arrow_back" />{t("home.titulo")}</button><br />{/if}
+        {#if seccionAnterior(seccion, lateral) && (!lateral || PAGINAS[seccion])}<button type="button" class="volver" onclick={() => irA("inicio")}><Icono n="arrow_back" />{t("nav.home")}</button><br />{/if}
         <h1>{titulo}</h1>
         <p>
           {#if enDescubrir}{t("explorar.sub")}
           {:else if ql}{t("home.resultados", { q: q.trim() })} · {cuantas("familias", lista.length)}
-          {:else if enInicio}{t("home.sub", { n: cuantas("familias", instaladas.length), a: activasN.toLocaleString(ajustes.idioma) })}
+          {:else if enBiblioteca}{t("home.sub", { n: cuantas("familias", instaladas.length), a: activasN.toLocaleString(ajustes.idioma) })}
           {:else}{cuantas("familias", lista.length + favGoogle.length)}{/if}
         </p>
       </div>
-      {#if enInicio}<div class="acciones">{@render acciones()}</div>{/if}
+      {#if enBiblioteca}<div class="acciones">{@render acciones()}</div>{/if}
     </div>
     {#if enDescubrir}
       <div class="herramientas" data-barra>
         <div class="chips" role="group" aria-label={t("grupo.categorias")}>
           <button type="button" class="btn chip" aria-pressed={!filtros.categorias.length} onclick={() => (filtros.categorias = [])}>{t("vista.todas")}</button>
-          {#each ["serif", "sans", "display", "mono", "script", "otros"] as c (c)}<button type="button" class="btn chip" aria-pressed={filtros.categorias[0] === c} onclick={() => (filtros.categorias = filtros.categorias[0] === c ? [] : [c])}>{t("cat." + c)}</button>{/each}
+          {#each ["serif", "sans", "display", "mono", "script", "otros"] as c (c)}<button type="button" class="btn chip tono" style={pintarCategoria(c)} aria-pressed={filtros.categorias[0] === c} onclick={() => (filtros.categorias = filtros.categorias[0] === c ? [] : [c])}><IconoCategoria {c} />{t("cat." + c)}</button>{/each}
         </div>
         <Segmentado etiqueta={t("orden.titulo")} opciones={["popularidad", "recientes", "alfabetico"].map((v) => ({ valor: v, etiqueta: t("orden." + v) }))} valor={orden} onelegir={(v) => (orden = v)} />
         <div class="prueba">
@@ -734,16 +810,6 @@
         </div>
       </div>
     {:else}
-      {#if enInicio && !ql}
-        <section class="atajos" aria-label={t("home.atajos")}>
-          <div class="doble"><TarjetaViva grande titulo={t("home.activas")} texto={t(esWindows ? "home.activasTexto" : "home.activasTextoOtros")} numero={activasN} boton={t("home.verActivas")} onclick={() => irA("activas")} /></div>
-          <TarjetaViva color="rosa" titulo={t("nav.favorites")} texto={cuantas("familias", biblioteca.favoritas.length)} icono="favorite" onclick={() => irA("favoritas")} />
-          <TarjetaViva color="violeta" titulo={t("filter.variable")} texto={t("home.conEjes")} numero={atajos.variable} activa={filtros.variable} onclick={() => atajo("variable")} />
-          <TarjetaViva color="ambar" titulo={t("filter.duplicada")} texto={t("home.revisar", { n: atajos.duplicada })} icono="content_copy" activa={filtros.duplicada} onclick={() => atajo("duplicada")} />
-          <TarjetaViva color="verde" titulo={t("filter.color")} texto={cuantas("familias", atajos.color)} icono="palette" activa={filtros.color} onclick={() => atajo("color")} />
-        </section>
-        <div class="subtitulo"><h2>{t("home.todas")}</h2>{#if recientes.length}<button type="button" class="enlace" onclick={() => irA("recientes")}>{t("home.recientes")}</button>{/if}</div>
-      {/if}
       {@render herramientas(!estadoFijo)}
     {/if}
   {/if}
@@ -804,7 +870,7 @@
       onacerca={() => (ajustesEn = "acerca")}
     />
   {:else}
-    <Superior {seccion} bind:q bind:buscador onbuscar={alBuscar} onseccion={irA} onajustes={() => (ajustesEn = "aspecto")} />
+    <Superior sinBusca={seccion === "inicio" && vistaNormal} {seccion} bind:q bind:buscador onbuscar={alBuscar} onseccion={irA} onajustes={() => (ajustesEn = "aspecto")} />
   {/if}
 
   <main>
@@ -843,16 +909,42 @@
         onvolver={() => (comparar = [])}
         onquitar={(n) => (comparar = comparar.length <= 2 ? [] : comparar.filter((x) => x !== n))}
       />
+    {:else if seccion === "inicio"}
+      <Inicio
+        total={instaladas.length}
+        carpetas={carpetas.length}
+        resumen={t("home.sub", { n: cuantas("familias", instaladas.length), a: activasN.toLocaleString(ajustes.idioma) })}
+        activas={activasN}
+        favoritas={biblioteca.favoritas.length}
+        {recientes}
+        sistema={cuentas.sistema}
+        duplicadas={duplicadasN}
+        colecciones={biblioteca.colecciones.length}
+        candidatas={instaladas}
+        listaColecciones={biblioteca.colecciones}
+        colores={colorColeccion}
+        {muestra}
+        bind:campo={buscaInicio}
+        ongoogle={abrirGoogle}
+        oninstalar={(g) => instalarGoogle(g.nombre, ponerLista)}
+        ontodos={(s, texto) => { irA(s); q = s === "colecciones" ? "" : texto; }}
+        invitar={sinCarpetas && !ajustes.sinInvitar}
+        onanadir={() => anadirCarpeta(true)}
+        onahorano={() => (ajustes.sinInvitar = true)}
+        {acciones}
+        onir={irA}
+        onabrir={(f) => abrirFamilia(f)}
+      />
     {:else if seccion === "colecciones"}
-      <Colecciones onabrir={(id) => irA("col:" + id)} onnueva={() => (dialogoCol = { tipo: "nueva" })} oncarpetas={irACarpetas} />
-    {:else if seccion === "carpetas"}
+      <Colecciones onabrir={(id) => irA("col:" + id)} onnueva={() => (dialogoCol = { tipo: "nueva" })} />
+    {:else if seccion === "carpetas" && !carpetas.length}
       <Vacio icono="create_new_folder" color="ambar" titulo={t("car.vacioTitulo")} texto={t("car.vacioTexto")} boton={t("nav.add")} onboton={() => anadirCarpeta()} />
     {:else}
       {#if arbolAlLado}<div class="sobre-arbol">{@render barraCarpetas()}</div>{/if}
       <div class="cuerpo" class:con-arbol={arbolAlLado}>
       {#if arbolAlLado}
         <section class="arbol" aria-label={t("nav.folders")}>
-          <div class="ramaje"><Arbol abierto carpetas={carpetasCuenta} actual={carpeta} onir={(ruta) => irA("car:" + ruta)} /></div>
+          <div class="ramaje"><Arbol carpetas={carpetasCuenta} actual={carpeta} todas={enVigiladas.length} onir={(ruta) => irA(ruta ? "car:" + ruta : "carpetas")} /></div>
           <div class="leyenda" aria-hidden="true"><span><i class="punto todo"></i>{t("car.activa")}</span><span><i class="punto parte"></i>{t("car.parcial")}</span><span><i class="punto"></i>{t("car.inactiva")}</span></div>
         </section>
       {/if}
@@ -862,9 +954,9 @@
         {:else if enDescubrir}
           <ListaVirtual bind:posicion hoja items={listaGoogle} alto={altoFila} clave={(g) => g.nombre} fila={filaGoogle} cabeza={cabezaLista} vacio={sinGoogle} reinicio={q + orden + filtros.categorias} alVer={alVerGoogle} />
         {:else if ajustes.vista === "cuadricula"}
-          <ListaVirtual bind:this={vistaLista} bind:posicion items={listaVista} alto={200} minAncho={220} gap={16} clave={claveUnica} fila={tarjetaFav} cabeza={cabezaLista} vacio={sinNada} reinicio={q + JSON.stringify(filtros)} alVer={alVerFav} />
+          <ListaVirtual bind:posicion items={listaVista} alto={200} minAncho={220} gap={16} clave={claveUnica} fila={tarjetaFav} cabeza={cabezaLista} vacio={sinNada} reinicio={q + JSON.stringify(filtros)} alVer={alVerFav} />
         {:else}
-          <ListaVirtual bind:this={vistaLista} bind:posicion hoja items={listaVista} alto={altoFila} clave={claveUnica} fila={filaFav} cabeza={cabezaLista} vacio={sinNada} reinicio={q + JSON.stringify(filtros)} alVer={alVerFav} />
+          <ListaVirtual bind:posicion hoja items={listaVista} alto={altoFila} clave={claveUnica} fila={filaFav} cabeza={cabezaLista} vacio={sinNada} reinicio={q + JSON.stringify(filtros)} alVer={alVerFav} />
         {/if}
       {/key}
       </div>
@@ -877,22 +969,13 @@
         bind:abierta={colAbierta}
         onactivar={() => alternarVarias(seleccionadas, true)}
         ondesactivar={() => alternarVarias(seleccionadas, false)}
-        onfavoritas={() => {
-          const n = familiasSeleccionadas;
-          aFavoritas(n);
-          sel.clear();
-          avisar("ok", t("ok.aFavoritas", { n: n.length }), "");
-        }}
+        onfavoritas={favoritasDeSeleccion}
         oncoleccion={(id) => {
           aCol(id, familiasSeleccionadas);
           if (id) sel.clear();
           colAbierta = false;
         }}
-        oncomparar={() => {
-          if (familiasSeleccionadas.length < 2 || familiasSeleccionadas.length > 4) return;
-          comparar = familiasSeleccionadas;
-          sel.clear();
-        }}
+        oncomparar={compararSeleccion}
         onlimpiar={() => sel.clear()}
       />
     {/if}
@@ -919,9 +1002,10 @@
 <Ajustes {carpetas} onanadirCarpeta={() => anadirCarpeta()} onquitarCarpeta={quitarCarpeta} onelegirCarpeta={() => anadirCarpeta(true)} bind:pestana={ajustesEn} oncerrar={() => (ajustesEn = null)} onweb={abrirWeb} onnovedades={() => ((ajustesEn = null), (novedades = true))} />
   {/if}
 
-  {#if instalando}<DialogoInstalar rutas={instalando} {soltando} destino={ajustes.carpetaPrincipal} oncerrar={() => (instalando = null)} oncopiar={instalarArchivos} />{/if}
+  {#if instalando}<DialogoInstalar rutas={instalando} {soltando} destino={ajustes.carpetaPrincipal} oncerrar={() => { if (instalando) { instalando = null; limpiarImportacion(); } }} oncopiar={instalarArchivos} />{/if}
   {#if intercambio.entrada && !ajustesEn}<DialogoImportar />{/if}
   {#if panelFiltros && vistaNormal && !enDescubrir}<Filtros bind:filtros busqueda={q} estilos={estilosBase} {estadoFijo} total={lista.length + favGoogle.length} onlimpiar={limpiarFiltros} oncerrar={() => (panelFiltros = false)} />{/if}
+  {#if bienvenida && !splash}<BoasVindas oncerrar={cerrarBienvenida} />{/if}
   {#if novedades && !splash}<Novedades oncerrar={() => (novedades = false)} onweb={abrirWeb} />{/if}
   {#if dialogoCol}<DialogoColeccion que={dialogoCol} oncerrar={() => (dialogoCol = null)} oncrear={crearColeccion} onrenombrar={renombrar} oneliminar={borrarColeccion} />{/if}
 
@@ -952,7 +1036,6 @@
   .ramaje :global(.filtro) { position: sticky; top: 0; z-index: 1; }
   .leyenda { flex: none; display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 20px; padding: 14px 0 16px; border-top: 1px solid var(--line); color: var(--ink2); font-size: var(--fs-meta); }
   .leyenda span { display: inline-flex; align-items: center; gap: 6px; }
-  .con-arbol .herramientas { margin-top: 24px; }
   @container (max-width: 1100px) { .arbol { width: 264px; } }
   /* A partir de aquí la lista trae márgenes de 20 px (ListaVirtual). */
   @container (max-width: 1020px) { .arbol { margin-right: 0; } }
@@ -977,17 +1060,10 @@
   .tamano .n { min-width: 18px; color: var(--ink); font-size: var(--fs-small); font-weight: 600; }
   .enlace { padding: 6px 4px; border: 0; background: transparent; color: var(--accent-text); font-weight: 600; }
   .enlace:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .volver ~ .herramientas, .carpeta ~ .herramientas { margin-top: 28px; }
-  .carpeta { align-items: center; margin-bottom: 16px; }
+  .volver ~ .herramientas { margin-top: 28px; }
+  :global(section) + .herramientas { margin-top: 24px; }
+  .carpeta { margin-bottom: 20px; }
 
-  .atajos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 190px; gap: 20px; }
-  .doble { grid-column: span 2; }
-  .subtitulo { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; margin: 44px 0 18px; }
-  .subtitulo h2 { margin: 0; font-size: 30px; line-height: 1.15; }
-  /* Más estrecha, los atajos pasan a dos filas (3 columnas). */
-  @container (max-width: 900px) {
-    .atajos { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 184px; }
-  }
 
   .soltar { position: absolute; inset: 0; z-index: 9; padding: 24px; background: var(--surface); animation: tf-fade 0.15s ease-out; }
   .marco { height: 100%; border: 3px dashed var(--primary); border-radius: 36px; background: var(--primary-container); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; }

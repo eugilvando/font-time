@@ -1,0 +1,71 @@
+# Al publicar una versión (no un borrador): pone sus enlaces en el README de main y su
+# número en el sitio (rama gh-pages). A mano, con el tag de una versión ya publicada.
+name: publicada
+
+on:
+  release:
+    types: [released]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag já publicada (vX.Y.Z)"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicada
+  cancel-in-progress: false
+
+jobs:
+  enlaces:
+    if: startsWith(github.event.release.tag_name || inputs.tag, 'v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      # Un push con el token del flujo no vuelve a montar el sitio: se pide aparte.
+      pages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: main
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: gh-pages
+          path: sitio
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: codigo
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Poner la versión
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Solo la última publicada: ni borradores ni volver atrás.
+          ultima=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          if [[ "$ultima" != "$TAG" ]]; then echo "la última es $ultima, no $TAG: no se toca nada"; exit 0; fi
+          v="${TAG#v}"
+          guion="$PWD/codigo/scripts/version-publicada.mjs"
+          # El archivo de Mac puede faltar (GitHub sin máquinas): su enlace va a la última
+          # versión publicada que lo tenga. Al añadirlo, se repite este flujo a mano con el tag.
+          mac=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=30" --jq '[.[] | select((.draft or .prerelease | not) and any(.assets[]; .name | endswith("_macos-universal.dmg")))][0].tag_name // empty')
+          mac="${mac#v}"; echo "macOS: ${mac:=$v}"
+          subir() {
+            git diff --quiet && return 1
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qam "$1"
+            git push origin "HEAD:$2"
+          }
+          (cd main && node "$guion" --mac "$mac" "$v" README.md && { subir "README: descargas de la $v" main || true; })
+          cd sitio
+          node "$guion" --mac "$mac" "$v" js/config.js index.html en/index.html
+          if subir "Versión $v" gh-pages; then gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq .status; fi

@@ -18,10 +18,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
       - run: npm ci
@@ -31,10 +31,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
       - run: npm ci
@@ -58,7 +58,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path $perfil,$env:QA_FONT_DIR,$env:CAPTURAS | Out-Null
           Copy-Item src-tauri/tests/fixtures/GochiHand-Regular.ttf $env:QA_FONT_DIR
           ConvertTo-Json -InputObject @($env:QA_FONT_DIR) | Set-Content "$perfil/carpetas.json" -Encoding utf8NoBOM
-          @{idioma='pt-BR'; idiomaElegido=$true; tema='light'; carpetaPrincipal=$env:QA_FONT_DIR; alAbrir='instaladas'; alCerrar='salir'; buscarActualizaciones=$false} | ConvertTo-Json | Set-Content "$perfil/ajustes.json" -Encoding utf8NoBOM
+          @{idioma='pt-BR'; idiomaElegido=$true; tema='light'; carpetaPrincipal=$env:QA_FONT_DIR; alAbrir='instaladas'; alCerrar='salir'; bienvenida=$true; navegacion='lateral'; buscarActualizaciones=$false} | ConvertTo-Json | Set-Content "$perfil/ajustes.json" -Encoding utf8NoBOM
           @{favoritas=@('Gochi Hand'); colecciones=@(@{id='test'; nombre='Editorial'; fuentes=@('Gochi Hand')})} | ConvertTo-Json -Depth 5 | Set-Content "$perfil/biblioteca.json" -Encoding utf8NoBOM
           npm install --prefix "$env:RUNNER_TEMP/font-test" --no-audit --no-fund --ignore-scripts playwright-core@1.65.1
           $env:NODE_PATH = Join-Path $env:RUNNER_TEMP 'font-test/node_modules'

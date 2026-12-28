@@ -1,10 +1,10 @@
 {
   "name": "font-time",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
-    "test": "node --test src/lib/*.test.js src/i18n/*.test.js",
+    "test": "node --test src/lib/*.test.js src/lib/nombres/*.test.js src/i18n/*.test.js",
     "dev": "tauri dev",
     "build": "tauri build --no-bundle",
     "instalador": "tauri build --bundles nsis",

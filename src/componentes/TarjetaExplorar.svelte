@@ -2,12 +2,13 @@
   // Una familia de Google Fonts en Explorar.
   import Icono from "./Icono.svelte";
   import Corazon from "./Corazon.svelte";
+  import { letraDe } from "../lib/escrituras.js";
   import { t } from "../lib/i18n.svelte.js";
   let { g, color, muestra, instalada, pct, fav, onabrir, onfav, oninstalar } = $props();
 </script>
 
 <article style:background="var(--vivo-{color})" style:color="var(--vivo-{color}-ink)" style:--fondo="var(--vivo-{color})" style:--tinta="var(--vivo-{color}-ink)">
-  <div class="muestra" class:propia={muestra} style:font-family={`"${g.nombre}", var(--sans)`}>{muestra || (g.categoria === "otros" ? "あ" : "Aa")}</div>
+  <div class="muestra" class:propia={muestra} style:font-family={`"${g.nombre}", var(--sans)`}>{muestra || letraDe(g.nombre, g.categoria, g.escritura)}</div>
   <button type="button" class="corazon" title={fav ? t("fav.quitar") : t("fav.deseo")} aria-label={(fav ? t("fav.quitar") : t("fav.deseo")) + " · " + g.nombre} aria-pressed={fav} onclick={onfav}><Corazon lleno={fav} tam={22} /></button>
   <div><h3><button type="button" class="abrir" onclick={onabrir}>{g.nombre}</button></h3><div class="pie">
     <span>{g.estilos} {t(g.estilos === 1 ? "estilo" : "estilos")}</span>

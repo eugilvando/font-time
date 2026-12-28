@@ -6,8 +6,8 @@
   import { contarCarpetas, dentro, filtrarCarpetas } from "../lib/carpetas.js";
   import { t } from "../lib/i18n.svelte.js";
 
-  // abierto: las raíces salen desplegadas aunque tengan muchas subcarpetas.
-  let { carpetas, actual, onir, abierto = false } = $props();
+  // todas: cuántas familias suman; si viene, la primera fila las abre juntas (onir("")).
+  let { carpetas, actual, onir, todas = null } = $props();
   const MUCHAS = 15;
   let q = $state("");
   // Lo que se abre o se cierra a mano manda sobre cómo sale cada carpeta.
@@ -16,7 +16,7 @@
   const buscando = $derived(conFiltro && !!q.trim());
   const visibles = $derived(buscando ? filtrarCarpetas(carpetas, q) : carpetas);
   const abierta = (c, id, nivel) =>
-    buscando || (elegidas.get(id) ?? ((nivel === 0 && (abierto || c.hijos.length <= MUCHAS)) || (!!actual && dentro(actual, c.ruta))));
+    buscando || (elegidas.get(id) ?? ((nivel === 0 && (c.hijos.length <= MUCHAS || (todas != null && actual === c.ruta))) || (!!actual && dentro(actual, c.ruta))));
 </script>
 
 {#snippet rama(c, raiz, nivel)}
@@ -62,6 +62,15 @@
   </div>
 {/if}
 <div class="ramas">
+  {#if todas != null}
+    <div class="rama">
+      <button type="button" class="item todas" class:activo={!actual} aria-current={actual ? undefined : "page"} onclick={() => onir("")}>
+        <Icono n="library_books" />
+        <span class="texto">{t("car.todas")}</span>
+        <span class="cuenta num">{todas.toLocaleString(ajustes.idioma)}</span>
+      </button>
+    </div>
+  {/if}
   {#each visibles as c (c.ruta)}{@render rama(c, c.ruta, 0)}{:else}{#if buscando}<p>{t("car.ninguna", { q: q.trim() })}</p>{/if}{/each}
 </div>
 
@@ -78,6 +87,7 @@
   }
   .item:hover { background: var(--hov); color: var(--ink); }
   .item.activo { background: var(--primary-container); color: var(--ink); font-weight: 600; }
+  .item.todas { gap: 10px; padding-left: 12px; color: var(--ink); font-weight: 600; }
   .texto { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cuenta { font-size: var(--fs-meta); }
   .desplegar, .hueco { flex: 0 0 26px; height: 38px; }

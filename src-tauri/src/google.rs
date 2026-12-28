@@ -45,6 +45,8 @@ pub struct Entrada {
     fecha: String,
     /// «400», «700i»…: para ver la familia antes de instalarla.
     variantes: Vec<String>,
+    /// Código de la escritura principal («Latn», «Kore»…), si viene.
+    escritura: String,
     autores: Vec<String>,
 }
 
@@ -75,6 +77,7 @@ fn compactar(v: &Value) -> Vec<Entrada> {
                         popularidad: f["popularity"].as_i64().unwrap_or(i64::MAX),
                         fecha: f["dateAdded"].as_str().unwrap_or("").to_string(),
                         variantes: f["fonts"].as_object().map(|o| o.keys().cloned().collect()).unwrap_or_default(),
+                        escritura: f["primaryScript"].as_str().unwrap_or("").to_string(),
                         autores: f["designers"].as_array().map(|a| a.iter().filter_map(|d| d.as_str().map(String::from)).collect()).unwrap_or_default(),
                     })
                 })
@@ -124,7 +127,15 @@ fn elegir(refs: &[Value]) -> Vec<(String, String)> {
     if raiz.is_empty() { todos } else { raiz }
 }
 
-/// Baja los archivos de una familia a `destino`. `progreso(0..=100)`.
+/// Los textos de licencia vienen escritos en la misma respuesta («OFL.txt», «LICENSE.txt»…).
+fn licencias(manifiesto: &Value) -> Vec<(String, String)> {
+    manifiesto["files"].as_array().into_iter().flatten()
+        .filter_map(|f| Some((f["filename"].as_str()?.to_string(), f["contents"].as_str()?.to_string())))
+        .filter(|(n, texto)| !n.contains(['/', '\\']) && !texto.is_empty() && crate::importar::es_licencia(Path::new(n)))
+        .collect()
+}
+
+/// Baja los archivos de una familia a `destino`, con su licencia. `progreso(0..=100)`.
 pub async fn bajar(familia: &str, destino: &Path, mut progreso: impl FnMut(f64)) -> Result<Vec<PathBuf>, String> {
     let c = cliente()?;
     let url = format!("{LISTA}{}", familia.replace(' ', "+"));
@@ -154,12 +165,25 @@ pub async fn bajar(familia: &str, destino: &Path, mut progreso: impl FnMut(f64))
         fs::write(&ruta, &bytes).map_err(|e| e.to_string())?;
         fuera.push(ruta);
     }
+    for (nombre, texto) in licencias(&v["manifest"]) {
+        let ruta = destino.join(crate::importar::nombre_licencia(familia, &nombre));
+        fs::write(&ruta, texto).map_err(|e| e.to_string())?;
+        fuera.push(ruta);
+    }
     Ok(fuera)
 }
 
 #[cfg(test)]
 mod pruebas {
     use super::*;
+
+    #[test]
+    fn la_licencia_viene_en_la_lista() {
+        let v = serde_json::json!({ "files": [{ "filename": "OFL.txt", "contents": "texto" }, { "filename": "README.txt", "contents": "x" }, { "filename": "../OFL.txt", "contents": "x" }] });
+        assert_eq!(licencias(&v), [("OFL.txt".to_string(), "texto".to_string())]);
+        assert!(licencias(&serde_json::json!({})).is_empty());
+        assert_eq!(crate::importar::nombre_licencia("Open Sans", "OFL.txt"), "Open Sans - OFL.txt");
+    }
 
     #[test]
     fn el_catalogo_trae_estilos_y_autores() {
@@ -169,6 +193,7 @@ mod pruebas {
         assert_eq!(l[0].estilos, 2);
         assert!(l[0].variantes.contains(&"400".to_string()) && l[0].variantes.contains(&"700i".to_string()));
         assert_eq!(l[0].autores, ["Cyreal"]);
+        assert_eq!((l[0].escritura.as_str(), l[1].escritura.as_str()), ("Latn", ""));
         assert!(l[1].variantes.is_empty() && l[1].autores.is_empty());
     }
 }

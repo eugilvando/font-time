@@ -5,6 +5,8 @@
   import Corazon from "../componentes/Corazon.svelte";
   import { pedirFamilia } from "../lib/descubrir.svelte.js";
   import { leerEstilos } from "../lib/estilosGoogle.js";
+  import { pintarCategoria } from "../lib/colores.js";
+  import { letraDe, muestraDe } from "../lib/escrituras.js";
   import { t } from "../lib/i18n.svelte.js";
   let { g, muestra, pct, fav, volver, onvolver, onfav, oninstalar } = $props();
 
@@ -12,14 +14,16 @@
   const familia = $derived(`"${g.nombre}", var(--sans)`);
   // La portada, con el estilo normal; si no hay, con el primero.
   const base = $derived(estilos.find((e) => e.peso === 400 && !e.cursiva) ?? estilos[0]);
+  const letra = $derived(letraDe(g.nombre, g.categoria, g.escritura));
+  const propia = $derived(g.categoria === "otros" ? muestraDe(g.escritura) : "");
   const JUEGOS = [["mayusculas", "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ"], ["minusculas", "abcdefghijklmnñopqrstuvwxyz"], ["numeros", "0123456789 ¿?¡!@#€%&()«»"]];
-  $effect(() => pedirFamilia(g.nombre, estilos, muestra + t("paragraph") + JUEGOS.map((j) => j[1]).join("")));
+  $effect(() => pedirFamilia(g.nombre, estilos, muestra + letra + propia + t("paragraph") + JUEGOS.map((j) => j[1]).join("")));
 </script>
 
 <div class="previa">
   <button type="button" class="volver" onclick={onvolver}><Icono n="arrow_back" />{volver}</button>
   <div class="arriba">
-    <Portada color="violeta" sobre={t("cat." + g.categoria) + " · " + estilos.length + " " + t(estilos.length === 1 ? "estilo" : "estilos")} titulo={g.nombre} texto={t("g.previa")} letra={{ texto: "Aa", familia, peso: base.peso, cursiva: base.cursiva }}>
+    <Portada color="violeta" sobre={t("cat." + g.categoria) + " · " + estilos.length + " " + t(estilos.length === 1 ? "estilo" : "estilos")} titulo={g.nombre} texto={t("g.previa")} letra={{ texto: letra, familia, peso: base.peso, cursiva: base.cursiva }}>
       <button type="button" class="btn principal" disabled={pct != null} onclick={oninstalar}>{#if pct != null}<span class="num">{Math.round(pct)}%</span>{:else}<Icono n="add" />{t("g.instalar")}{/if}</button>
       <button type="button" class="btn" aria-pressed={fav} onclick={onfav}><Corazon lleno={fav} tam={18} />{t(fav ? "fav.es" : "fam.favoritar")}</button>
     </Portada>
@@ -28,7 +32,7 @@
       <dl>
         <dt>{t("fam.origen")}</dt><dd>Google Fonts</dd>
         {#if g.autores?.length}<dt>{t("g.autoria")}</dt><dd>{g.autores.join(", ")}</dd>{/if}
-        <dt>{t("cmp.categoria")}</dt><dd>{t("cat." + g.categoria)}</dd>
+        <dt>{t("cmp.categoria")}</dt><dd><span class="cat" style={pintarCategoria(g.categoria)}>{t("cat." + g.categoria)}</span></dd>
         <dt>{t("sheet.styles")}</dt><dd>{estilos.length}</dd>
       </dl>
     </section>
@@ -44,6 +48,7 @@
     {/each}
   </div>
   <div class="juegos" style:--letra={familia} style:--peso={base.peso} style:--estilo={base.cursiva ? "italic" : "normal"}>
+    {#if propia}<section class="ficha ancha"><h3>{t("cat.otros")}</h3><p class="chars">{propia}</p></section>{/if}
     <section class="ficha ancha"><h3>{t("muestra.titulo")}</h3><p>{t("paragraph")}</p></section>
     {#each JUEGOS as [k, chars] (k)}<section class="ficha"><h3>{t(k)}</h3><p class="chars">{chars}</p></section>{/each}
   </div>
@@ -59,6 +64,7 @@
   dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 11px 20px; margin: 0; }
   dt { color: var(--ink2); }
   dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+  .cat { padding: 3px 12px; border-radius: 999px; background: var(--cat); color: var(--cat-ink); font: 600 var(--fs-meta)/1.4 var(--sans); }
   .titulo { margin: 32px 0 16px; font-size: 30px; line-height: 1.15; }
   .hoja { border: 1px solid var(--line); border-radius: 24px; background: var(--card); overflow: clip; }
   .estilo { display: grid; grid-template-columns: clamp(130px, 22%, 200px) minmax(0, 1fr); align-items: center; gap: 24px; min-height: 76px; padding: 8px 24px; }

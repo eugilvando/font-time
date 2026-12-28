@@ -11,6 +11,7 @@
   import { avisar } from "../lib/avisos.svelte.js";
   import { respaldadas, restaurarSistema, fuentes, llamar } from "../lib/fuentes.svelte.js";
   import { comboDe } from "../lib/atajos.js";
+  import { PANTALLAS } from "../lib/pantallas.js";
   import { nueva, buscarApp, actualizadorDisponible } from "../lib/actualizador.svelte.js";
   import { FRECUENCIAS } from "../lib/frecuencia.js";
   import { muestrasActuales } from "../lib/organizacion.svelte.js";
@@ -94,11 +95,28 @@
 
   // ---- atajos ----
   let grabando = $state(null);
-  const bonita = (k) => (k === "Space" ? t("atajos.espacio") : k);
+  const FLECHAS = { ArrowLeft: "←", ArrowRight: "→", ArrowUp: "↑", ArrowDown: "↓" };
+  const bonita = (k) => (k === "Space" ? t("atajos.espacio") : FLECHAS[k] ?? k);
   const atajos = $derived([
+    { grupo: t("atajos.g.app") },
+    { id: "ajustes", que: t("atajos.ajustes") },
     { id: "buscar", que: t("atajos.buscar") },
+    { id: "instalar", que: t("home.instalar") },
+    { id: "nuevaColeccion", que: t("col.nueva") },
+    { grupo: t("atajos.g.ir") },
+    { id: "inicio", que: t("nav.home") },
+    { id: "biblioteca", que: t("nav.library") },
+    { id: "explorar", que: t("nav.explore") },
+    { id: "colecciones", que: t("nav.collections") },
+    { id: "carpetas", que: t("nav.folders") },
+    { id: "volver", que: t("atajos.volver") },
+    { grupo: t("atajos.g.lista") },
+    { id: "filtros", que: t("atajos.filtros") },
+    { id: "vista", que: t("atajos.vista") },
     { id: "todas", que: t("atajos.todas") },
     { id: "alternar", que: t("atajos.alternar") },
+    { id: "favorita", que: t("atajos.favorita") },
+    { id: "comparar", que: t("atajos.comparar") },
     { fijo: t("atajos.dobleClic"), que: t("atajos.doble") },
     { fijo: "Esc", que: t("atajos.esc") },
   ]);
@@ -164,19 +182,25 @@
           </div>
           {@render llave(t("aj.tchan"), t("aj.tchanPista"), ajustes.tchan, (v) => (ajustes.tchan = v))}
           {@render opciones(t("ui.scale"), t("ui.scaleHint"), ajustes.escala, (v) => (ajustes.escala = v), [90, 100, 110, 125, 150].map((v) => [v, v + "%"]))}
-          {@render opciones(t("aj.navegacion"), t("aj.navegacionPista"), ajustes.navegacion, (v) => (ajustes.navegacion = v), [["lateral", t("aj.lateral")], ["superior", t("aj.superior")]])}
+          {@render opciones(t("aj.navegacion"), t("aj.navegacionPista"), ajustes.navegacion, (v) => (ajustes.navegacion = v), [["superior", t("aj.superior")], ["lateral", t("aj.lateral")]])}
           {@render opciones(t("aj.idioma"), "", ajustes.idioma, ponerIdioma, [["pt-BR", "Português"], ["en", "English"], ["es", "Español"]])}
           <div class="fila columna">
             {@render texto(t("aj.asi"))}
             <div class="asi" inert>
               <TarjetaViva color="rosa" titulo={t("nav.favorites")} icono="favorite" />
-              <TarjetaViva color="violeta" titulo={t("filter.variable")} icono="tune" />
+              <TarjetaViva color="violeta" titulo={t("nav.system")} icono="lock" />
               <TarjetaViva color="ambar" titulo={t("filter.duplicada")} icono="content_copy" />
-              <TarjetaViva color="verde" titulo={t("filter.color")} icono="palette" />
+              <TarjetaViva color="verde" titulo={t("sec.recientes")} icono="schedule" />
             </div>
           </div>
         {:else if pestana === "comportamiento"}
-          {@render opciones(t("aj.abrir"), t("aj.abrirHint"), ajustes.alAbrir, (v) => (ajustes.alAbrir = v), [["instaladas", t("nav.library")], ["favoritas", t("nav.favorites")], ...(ajustes.carpetaPrincipal ? [["carpeta", t("mainFolder")]] : [])])}
+          <div class="fila">
+            {@render texto(t("aj.abrir"), t("aj.abrirHint"))}
+            <select class="elegir" aria-label={t("aj.abrir")} bind:value={ajustes.primeraPantalla}>
+              {#each Object.entries(PANTALLAS) as [id, clave] (id)}<option value={id}>{t(clave)}</option>{/each}
+              {#if ajustes.carpetaPrincipal}<option value="carpeta">{t("mainFolder")}</option>{/if}
+            </select>
+          </div>
           {#if esWindows}
             {@render opciones(t("aj.cerrar"), t("aj.cerrarHint"), ajustes.alCerrar, (v) => (ajustes.alCerrar = v), [["bandeja", t("aj.bandeja")], ["salir", t("aj.salir")]])}
             {@render llave(t("aj.inicio"), t("aj.inicioHint"), inicioWin, ponerInicio)}
@@ -229,15 +253,15 @@
           <div class="fila">{@render texto(t("aj.complemento"), t("org.adobeInstall"))}<button type="button" class="btn principal" onclick={guardarScript}><Icono n={guardado ? "check" : "download"} />{t(guardado ? "aj.complementoHecho" : "aj.complementoBoton")}</button></div>
           {#if ajustes.adobe && adobe.error}<p class="nota" role="alert"><Icono n="error" />{adobe.error}</p>{/if}
         {:else if pestana === "atajos"}
-          {#each atajos as a (a.que)}
-            <div class="fila">
+          {#each atajos as a (a.id ?? a.grupo ?? a.que)}
+            {#if a.grupo}<h2>{a.grupo}</h2>{:else}<div class="fila">
               {@render texto(a.que, a.id ? "" : t("atajos.fijo"))}
               {#if a.id}
                 <button type="button" class="teclas" class:grabando={grabando === a.id} title={t("atajos.cambiar")} aria-label={a.que + ": " + ajustes.atajos[a.id].split("+").map(bonita).join("+") + ". " + t("atajos.cambiar")} onclick={() => (grabando = grabando === a.id ? null : a.id)}>
                   {#if grabando === a.id}{t("atajos.pulsa")}{:else}{#each ajustes.atajos[a.id].split("+") as k (k)}<kbd>{bonita(k)}</kbd>{/each}{/if}
                 </button>
               {:else}<span class="teclas"><kbd>{a.fijo}</kbd></span>{/if}
-            </div>
+            </div>{/if}
           {/each}
           <div class="fila">{@render texto("", t("atajos.hint"))}{#if cambiados}<button type="button" class="btn" onclick={() => ((ajustes.atajos = { ...ATAJOS }), (grabando = null), avisar("ok", t("ok.atajosRestaurados")))}>{t("atajos.reset")}</button>{/if}</div>
         {:else}
@@ -260,7 +284,7 @@
           {/if}
           <h2>{t("acerca.proyecto")}</h2>
           <div class="fila">{@render texto(t("nov.titulo"), t("acerca.novedadesPista"))}<button type="button" class="btn" onclick={onnovedades}>{t("acerca.verNovedades")}</button></div>
-          {@render enlace(t("acerca.todas"), t("acerca.versionesPista"), "release", t("acerca.versiones"))}
+          {@render enlace(t("acerca.todas"), t("acerca.versionesPista"), "novedades", t("act.novedades"))}
           {@render enlace(t("acerca.fallo"), t("acerca.falloPista"), "fallo", t("acerca.abrirFallo"))}
           <div class="fila">{@render texto(t("acerca.original"), t("acerca.originalTexto"))}<div class="varios"><button type="button" class="btn" onclick={() => onweb("original")}><Icono n="open_in_new" />{t("acerca.verOriginal")}</button><button type="button" class="btn" onclick={() => onweb("licencia")}>{t("acerca.licencia")}</button></div></div>
           {@render enlace(t("acerca.terceros"), t("acerca.tercerosPista"), "terceros", t("acerca.verAvisos"))}
@@ -304,7 +328,7 @@
   .asi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 100px; gap: 10px; }
   .asi :global(.viva) { padding: 16px; border-radius: 24px; }
   .asi :global(.titulo) { font-size: 16px; }
-  .asi :global(.fantasma) { left: auto; right: -6px; bottom: -14px; }
+  .asi :global(.fantasma) { right: -6px; bottom: -14px; }
   .asi :global(.fantasma svg) { width: 74px; height: 74px; }
   .varios { display: flex; flex-wrap: wrap; gap: 8px; }
   .deslizar input { width: 140px; flex: none; }
@@ -327,6 +351,7 @@
   .viva .nombre h2 { margin: 0 0 4px; font-size: 38px; line-height: 1; }
   .nombre b { font-weight: 600; }
   .letras { right: 14px; bottom: -34px; font: 800 210px/1 var(--titulos); letter-spacing: -0.06em; }
+  .elegir { min-width: 200px; height: 44px; padding: 0 16px; border: 1px solid var(--line2); border-radius: 22px; background: var(--card); color: var(--ink); font: 500 var(--fs-body) var(--sans); }
   .teclas { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 4px; border: 0; border-radius: 20px; background: transparent; font: 600 var(--fs-body) var(--sans); }
   button.teclas:hover { background: var(--hov); }
   .teclas.grabando, .teclas.grabando:hover { padding: 0 18px; background: var(--primary-container); box-shadow: 0 0 0 2px var(--primary); }

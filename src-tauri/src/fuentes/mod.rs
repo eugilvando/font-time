@@ -17,6 +17,7 @@ pub mod leer;
 pub mod registro;
 #[cfg(windows)]
 pub mod sistema;
+mod trazado;
 
 use serde::{Deserialize, Serialize};
 use std::{

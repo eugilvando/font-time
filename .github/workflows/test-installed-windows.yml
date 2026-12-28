@@ -21,7 +21,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Download and verify installers
@@ -60,7 +60,7 @@ jobs:
           if ($installer.ExitCode) { throw "Install exited with $($installer.ExitCode)" }
           New-Item -ItemType Directory -Path $profileDir -Force | Out-Null
           ConvertTo-Json -InputObject @($fonts) | Set-Content (Join-Path $profileDir carpetas.json) -Encoding utf8NoBOM
-          @{idioma='pt-BR'; idiomaElegido=$true; carpetaPrincipal=$fonts; alCerrar='salir'; buscarActualizaciones=$false; desactivarAlSalir=$false} | ConvertTo-Json | Set-Content (Join-Path $profileDir ajustes.json) -Encoding utf8NoBOM
+          @{idioma='pt-BR'; idiomaElegido=$true; carpetaPrincipal=$fonts; alCerrar='salir'; buscarActualizaciones=$false; desactivarAlSalir=$false; bienvenida=$true; navegacion='lateral'} | ConvertTo-Json | Set-Content (Join-Path $profileDir ajustes.json) -Encoding utf8NoBOM
           @{favoritas=@('Gochi Hand'); colecciones=@(@{id='test'; nombre='Editorial'; fuentes=@('Gochi Hand')})} | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $profileDir biblioteca.json) -Encoding utf8NoBOM
           $installer = Start-Process $next -ArgumentList '/S','/UPDATE' -PassThru -Wait -WindowStyle Hidden
           if ($installer.ExitCode) { throw "Update exited with $($installer.ExitCode)" }

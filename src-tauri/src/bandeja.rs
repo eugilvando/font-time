@@ -12,7 +12,7 @@ use serde::Serialize;
 use serde_json::json;
 use std::{
     sync::{
-        atomic::{AtomicU64, Ordering},
+        atomic::{AtomicU64, AtomicU8, Ordering},
         Mutex,
     },
     thread,
@@ -79,6 +79,7 @@ pub fn crear(app: &AppHandle, tema: &str, idioma: &str) -> tauri::Result<()> {
     });
 
     let icono = TrayIconBuilder::with_id("font-time").tooltip("Font Time").on_tray_icon_event(|icono, ev| {
+        repintar(icono.app_handle());
         if let TrayIconEvent::Click { button, button_state: MouseButtonState::Up, position, .. } = ev {
             match button {
                 MouseButton::Left => mostrar(icono.app_handle()),
@@ -87,8 +88,22 @@ pub fn crear(app: &AppHandle, tema: &str, idioma: &str) -> tauri::Result<()> {
             }
         }
     });
-    icono.icon(tauri::include_image!("icons/32x32.png")).build(app)?;
+    icono.icon(dibujo()).build(app)?;
     Ok(())
+}
+
+/// El símbolo claro sobre una barra de tareas oscura, y el oscuro sobre una clara. Es el
+/// tema de la barra de Windows, que puede no ser el de la app.
+fn dibujo() -> tauri::image::Image<'static> {
+    if crate::barra_oscura() { tauri::include_image!("icons/bandeja-clara.png") } else { tauri::include_image!("icons/32x32.png") }
+}
+
+/// Lo que se pintó la última vez, para no cambiar el icono por nada.
+static PINTADO: AtomicU8 = AtomicU8::new(u8::MAX);
+pub fn repintar(app: &AppHandle) {
+    let oscura = crate::barra_oscura() as u8;
+    if PINTADO.swap(oscura, Ordering::Relaxed) == oscura { return; }
+    if let Some(icono) = app.tray_by_id("font-time") { let _ = icono.set_icon(Some(dibujo())); }
 }
 
 /// El menú sale con su esquina inferior derecha en el cursor (la barra de
@@ -188,6 +203,7 @@ pub fn poner_bandeja(app: AppHandle, estado: String, carpetas: u32, tema: String
     if let Some(b) = app.try_state::<Bandeja>() {
         *b.0.lock().unwrap() = nuevo.clone();
     }
+    repintar(&app);
     let _ = app.emit_to("menu", "menu-estado", nuevo);
 }
 
