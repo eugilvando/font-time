@@ -172,7 +172,7 @@ jobs:
           $cuerpo | Set-Content notas.md -Encoding utf8
           $archivos = @(Get-ChildItem salida -File | ForEach-Object FullName)
           # Con un tag, tiene que existir; desde el botón, el borrador apunta al commit compilado.
-          $destino = if ($env:ES_TAG -eq "true") { @("--verify-tag") } else { @("--target", $env:GITHUB_SHA) }
+          [string[]]$destino = if ($env:ES_TAG -eq "true") { @("--verify-tag") } else { @("--target", $env:GITHUB_SHA) }
           gh release create $env:TAG --draft @destino --title "Font Time $env:TAG" --notes-file notas.md @archivos
 
   attach-desktop:
