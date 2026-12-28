@@ -8,17 +8,17 @@ fn importar_sin_sobrescribir_ni_duplicar() {
     let fuente=tmp.path().join("font.ttf");
     fs::write(&fuente,b"nuevo").unwrap();
     fs::write(dir.join("font.ttf"),b"original").unwrap();
-    copiar_importacion(&fuente,&dir).unwrap();
-    copiar_importacion(&fuente,&dir).unwrap();
+    importar::copiar(&fuente,&dir,"").unwrap();
+    importar::copiar(&fuente,&dir,"").unwrap();
     assert_eq!(fs::read(dir.join("font (2).ttf")).unwrap(),b"nuevo");
     assert_eq!(fs::read(dir.join("font.ttf")).unwrap(),b"original");
     assert_eq!(fs::read_dir(&dir).unwrap().count(),2);
     let sub=dir.join("sub");
     fs::create_dir(&sub).unwrap();
     fs::write(sub.join("dentro.ttf"),b"dentro").unwrap();
-    copiar_importacion(&sub.join("dentro.ttf"),&dir).unwrap();
+    importar::copiar(&sub.join("dentro.ttf"),&dir,"").unwrap();
     assert!(!dir.join("dentro.ttf").exists());
-    assert!(copiar_importacion(&fuente,&tmp.path().join("offline")).is_err());
+    assert!(importar::copiar(&fuente,&tmp.path().join("offline"),"").is_err());
 }
 
 #[test]

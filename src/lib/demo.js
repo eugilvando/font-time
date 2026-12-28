@@ -61,8 +61,23 @@ export function demo(cmd, args = {}) {
       ejes: [{ tag: "wght", label: "Weight", min: 100, max: 900, value: 400 }, { tag: "opsz", label: "Optical Size", min: 9, max: 144, value: 14 }],
       instancias: PESOS.toSorted((a, b) => a - b).map((p) => ({ nombre: PESO[p], valores: { wght: p, opsz: 14 } })),
     };
-    case "previa_importacion": return args.rutas.map((r, i) => ({ ruta: r, archivo: r.split("\\").pop(), bytes: 98000 * (i + 1), familia: "Lora", estilo: "Italic", caras: 1, error: /rota/.test(r) ? "x" : null }));
+    // Un ZIP o una carpeta traen subcarpetas y licencia; lo demás, un archivo cada uno.
+    case "previa_importacion": return args.rutas.flatMap((r, i) => {
+      const nombre = (ruta) => ruta.split("\\").pop();
+      const fuente = (ruta, destino, familia, estilo) => ({ ruta, destino, archivo: nombre(ruta), bytes: 98000 * (i + 1), familia, estilo, caras: 1, error: /rota/.test(ruta) ? "x" : null });
+      if (/clave\.zip$/.test(r)) return [{ ruta: r, destino: "", archivo: nombre(r), bytes: 98000, caras: 0, zip: true, error: "ZIP file is password-protected" }];
+      if (/\.(ttf|otf|ttc|otc)$/i.test(r)) return [fuente(r, "", "Lora", "Italic")];
+      const base = nombre(r).replace(/\.zip$/i, "");
+      return [
+        fuente(r + "\\Cormorant-Regular.otf", base + "/OTF", "Cormorant", "Regular"),
+        fuente(r + "\\Cormorant-Bold.otf", base + "/OTF", "Cormorant", "Bold"),
+        fuente(r + "\\Cormorant.ttf", base + "/Web/TTF", "Cormorant", "Regular"),
+        { ruta: r + "\\OFL.txt", destino: base, archivo: "OFL.txt", bytes: 4000, licencia: true },
+      ];
+    });
+    case "limpiar_importacion": return null;
     case "elegir_fuentes": return ["C:\\Downloads\\Lora-Italic.ttf", "C:\\Downloads\\rota.otf"];
+    case "elegir_carpeta": return ["C:\\Downloads\\Cormorant", "C:\\Downloads\\Convites com clave.zip"];
     case "importar_colecciones": return JSON.stringify({ format: "font-time-collections", version: 1, collections: [{ name: "Editorial", families: ["Lora", "Recoleta"] }, { name: "Convites", families: ["Great Vibes"] }] });
     case "google_catalogo": return GOOGLE;
     case "trazos_glifos": return {};

@@ -1,6 +1,6 @@
 // Pone una versión publicada en los enlaces del README o en el sitio.
-//   node scripts/version-publicada.mjs 1.0.2 README.md
-//   node scripts/version-publicada.mjs 1.0.2 js/config.js index.html en/index.html
+//   node scripts/version-publicada.mjs 1.1.0 README.md
+//   node scripts/version-publicada.mjs 1.1.0 js/config.js index.html en/index.html
 // Solo toca los sitios conocidos: enlaces a la release, nombres de archivo y rótulos.
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";

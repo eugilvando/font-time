@@ -74,7 +74,7 @@ const POR_DEFECTO = {
   vista: "lista",
   tamano: 28,
   // lateral | superior: dónde va la navegación.
-  navegacion: "lateral",
+  navegacion: "superior",
   vistaExplorar: "cuadricula",
   // Último valor del diálogo Instalar fontes.
   activarAlCopiar: false,

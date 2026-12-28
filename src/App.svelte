@@ -360,10 +360,14 @@
     avisar("ok", t("ok.carpeta"), t("ok.carpetaTexto"));
   }
 
-  async function instalarArchivos(rutas, activar) {
+  // Lo que se sacó de los ZIP para la vista previa, si no lo está usando otro diálogo.
+  const limpiarImportacion = () => { if (!instalando) llamar("limpiar_importacion").catch(() => {}); };
+
+  async function instalarArchivos(copias, activar) {
     const destino = ajustes.carpetaPrincipal;
     instalando = null;
-    const r = await agregarArchivos(rutas);
+    const r = await agregarArchivos(copias);
+    limpiarImportacion();
     if (!r || !r.instaladas.length) return;
     const titulo = r.instaladas.length === 1 ? t("ok.instalada", { n: r.instaladas[0] }) : t("ok.instaladas", { n: r.instaladas.length });
     const hechas = activar ? await alternar(r.instaladas, true, ajustes.desbloqueadas) : null;
@@ -969,7 +973,7 @@
 <Ajustes {carpetas} onanadirCarpeta={() => anadirCarpeta()} onquitarCarpeta={quitarCarpeta} onelegirCarpeta={() => anadirCarpeta(true)} bind:pestana={ajustesEn} oncerrar={() => (ajustesEn = null)} onweb={abrirWeb} onnovedades={() => ((ajustesEn = null), (novedades = true))} />
   {/if}
 
-  {#if instalando}<DialogoInstalar rutas={instalando} {soltando} destino={ajustes.carpetaPrincipal} oncerrar={() => (instalando = null)} oncopiar={instalarArchivos} />{/if}
+  {#if instalando}<DialogoInstalar rutas={instalando} {soltando} destino={ajustes.carpetaPrincipal} oncerrar={() => { if (instalando) { instalando = null; limpiarImportacion(); } }} oncopiar={instalarArchivos} />{/if}
   {#if intercambio.entrada && !ajustesEn}<DialogoImportar />{/if}
   {#if panelFiltros && vistaNormal && !enDescubrir}<Filtros bind:filtros busqueda={q} estilos={estilosBase} {estadoFijo} total={lista.length + favGoogle.length} onlimpiar={limpiarFiltros} oncerrar={() => (panelFiltros = false)} />{/if}
   {#if novedades && !splash}<Novedades oncerrar={() => (novedades = false)} onweb={abrirWeb} />{/if}

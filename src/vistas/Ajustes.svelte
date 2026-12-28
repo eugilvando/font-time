@@ -182,7 +182,7 @@
           </div>
           {@render llave(t("aj.tchan"), t("aj.tchanPista"), ajustes.tchan, (v) => (ajustes.tchan = v))}
           {@render opciones(t("ui.scale"), t("ui.scaleHint"), ajustes.escala, (v) => (ajustes.escala = v), [90, 100, 110, 125, 150].map((v) => [v, v + "%"]))}
-          {@render opciones(t("aj.navegacion"), t("aj.navegacionPista"), ajustes.navegacion, (v) => (ajustes.navegacion = v), [["lateral", t("aj.lateral")], ["superior", t("aj.superior")]])}
+          {@render opciones(t("aj.navegacion"), t("aj.navegacionPista"), ajustes.navegacion, (v) => (ajustes.navegacion = v), [["superior", t("aj.superior")], ["lateral", t("aj.lateral")]])}
           {@render opciones(t("aj.idioma"), "", ajustes.idioma, ponerIdioma, [["pt-BR", "Português"], ["en", "English"], ["es", "Español"]])}
           <div class="fila columna">
             {@render texto(t("aj.asi"))}

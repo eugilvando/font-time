@@ -3,8 +3,10 @@
 //   FONT_TIME_EXE  ejecutable        CAPTURAS  carpeta donde dejar capturas (opcional)
 //   ACTUALIZAR=1   además baja la última versión publicada y la programa para la salida
 const { chromium } = require("playwright-core");
-const { spawn } = require("node:child_process");
+const { spawn, execFileSync } = require("node:child_process");
 const { setTimeout: delay } = require("node:timers/promises");
+const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 const assert = require("node:assert/strict");
 
@@ -82,6 +84,7 @@ const estado = (app, v) => app.fixture.locator(`[role="switch"][aria-checked="${
   assert.equal(previa.length, 1);
   assert.equal(previa[0].familia, "Gochi Hand");
   assert.ok(previa[0].bytes > 1000);
+  assert.equal(previa[0].destino, path.basename(dir));
   await assert.rejects(invocar(page, "mostrar_carpeta", { ruta: "C:\\Windows" }));
   await assert.rejects(invocar(page, "abrir_web", { cual: "https://example.com" }));
   assert.match(String(await invocar(page, "acento_windows")), /^(#[0-9a-f]{6}|null)$/);
@@ -104,6 +107,23 @@ const estado = (app, v) => app.fixture.locator(`[role="switch"][aria-checked="${
   await page.keyboard.press("Escape");
   await foto(page, "colecoes-escuro");
   assert.deepEqual(app.errores, []);
+
+  // Una carpeta con subcarpetas y un ZIP dentro entran con su estructura (1.1).
+  const origen = fs.mkdtempSync(path.join(os.tmpdir(), "ft-import-"));
+  const familia = path.join(origen, "Gochi");
+  fs.mkdirSync(path.join(familia, "Pesos", "Extra"), { recursive: true });
+  const ttf = fs.readdirSync(dir).find((n) => /\.ttf$/i.test(n));
+  fs.copyFileSync(path.join(dir, ttf), path.join(familia, "Pesos", "Extra", "uno.ttf"));
+  fs.writeFileSync(path.join(familia, "OFL.txt"), "licencia");
+  execFileSync("powershell", ["-NoProfile", "-Command", `Compress-Archive -Path '${familia}' -DestinationPath '${path.join(origen, "Pacote.zip")}'`]);
+  const traidas = await invocar(page, "previa_importacion", { rutas: [familia, path.join(origen, "Pacote.zip")] });
+  assert.deepEqual(traidas.map((x) => x.destino + "/" + x.archivo).sort(), ["Gochi/OFL.txt", "Gochi/Pesos/Extra/uno.ttf", "Pacote/Gochi/OFL.txt", "Pacote/Gochi/Pesos/Extra/uno.ttf"]);
+  await invocar(page, "agregar_archivos", { copias: traidas.map(({ ruta, destino }) => ({ ruta, destino })) });
+  for (const x of traidas) assert.ok(fs.existsSync(path.join(dir, x.destino, x.archivo)), x.destino);
+  await assert.rejects(invocar(page, "agregar_archivos", { copias: "nada" }));
+  await invocar(page, "limpiar_importacion");
+  assert.ok(!fs.existsSync(traidas.find((x) => x.destino.startsWith("Pacote")).ruta));
+  for (const n of ["Gochi", "Pacote"]) fs.rmSync(path.join(dir, n), { recursive: true });
 
   if (process.env.ACTUALIZAR) {
     const nueva = await invocar(page, "act_buscar");

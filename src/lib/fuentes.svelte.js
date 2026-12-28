@@ -130,10 +130,11 @@ export async function alternar(nombres, activar, desbloqueadas, estilos = []) {
   }
 }
 
-export async function agregarArchivos(rutas) {
+/** copias: [{ ruta, destino }], con la subcarpeta de la biblioteca donde va cada una. */
+export async function agregarArchivos(copias) {
   fuentes.ocupado = true;
   try {
-    const r = await llamar("agregar_archivos", { rutas });
+    const r = await llamar("agregar_archivos", { copias });
     poner(r.familias);
     return resumen(r);
   } catch (e) {

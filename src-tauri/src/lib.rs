@@ -5,6 +5,7 @@ mod inicio;
 pub mod fuentes;
 mod google;
 mod glifos;
+mod importar;
 mod excluir;
 #[cfg(test)]
 mod pruebas_biblioteca;
@@ -196,14 +197,14 @@ async fn alternar(app: AppHandle, familias: Vec<String>, estilos: Option<Vec<Sel
     .await
 }
 
-/// Importa archivos sueltos al catálogo local; las carpetas vigiladas se leen en su sitio.
+/// Copia a la biblioteca lo elegido en el diálogo (ver importar.rs); las carpetas vigiladas se leen en su sitio.
 #[tauri::command]
-async fn agregar_archivos(app: AppHandle, rutas: Vec<PathBuf>) -> Result<Salida, String> {
+async fn agregar_archivos(app: AppHandle, copias: Vec<importar::Copia>) -> Result<Salida, String> {
     fondo(move || {
         let estado = app.state::<Estado>();
         let _op = estado.operaciones.lock().unwrap();
         let destino = destino_importacion(&app, &estado)?;
-        let resultado = catalogar(&destino, &rutas);
+        let resultado = catalogar(&destino, &copias);
         let (familias, _, _) = estado.refrescar();
         Ok(Salida { familias, resultado })
     }).await
@@ -223,37 +224,19 @@ fn destino_importacion(app: &AppHandle, estado: &Estado) -> Result<PathBuf, Stri
     Ok(dir)
 }
 
-fn copiar_importacion(ruta: &Path, dir: &Path) -> Result<(), String> {
-    let raiz = dir.canonicalize().map_err(err)?;
-    if ruta.canonicalize().map_err(err)?.starts_with(&raiz) { return Ok(()); }
-    let nombre = ruta.file_name().ok_or("Missing filename")?;
-    let base = ruta.file_stem().unwrap_or(nombre).to_string_lossy();
-    let ext = ruta.extension().map(|x| format!(".{}",x.to_string_lossy())).unwrap_or_default();
-    let mut temporal = tempfile::NamedTempFile::new_in(&raiz).map_err(err)?;
-    std::io::copy(&mut fs::File::open(ruta).map_err(err)?, temporal.as_file_mut()).map_err(err)?;
-    for n in 1u64.. {
-        let destino = if n == 1 { raiz.join(nombre) } else { raiz.join(format!("{base} ({n}){ext}")) };
-        match temporal.persist_noclobber(&destino) {
-            Ok(_) => return Ok(()),
-            Err(e) if e.error.kind() == std::io::ErrorKind::AlreadyExists => {
-                temporal = e.file;
-                if destino.is_file() && fs::metadata(&destino).map_err(err)?.len() == temporal.as_file().metadata().map_err(err)?.len()
-                    && fs::read(&destino).map_err(err)? == fs::read(temporal.path()).map_err(err)? { return Ok(()); }
-            }
-            Err(e) => return Err(err(e.error)),
-        }
-    }
-    unreachable!()
-}
-
-fn catalogar(dir: &Path, rutas: &[PathBuf]) -> cambios::Resultado {
+fn catalogar(dir: &Path, copias: &[importar::Copia]) -> cambios::Resultado {
     let mut resultado = cambios::Resultado::default();
-    for ruta in rutas {
+    for importar::Copia { ruta, destino } in copias {
+        // Las licencias acompañan a sus fuentes, pero no cuentan como tales.
+        if importar::es_licencia(ruta) {
+            if let Err(e) = importar::copiar(ruta, dir, destino) { resultado.errores.push(format!("{}: {e}", ruta.display())); }
+            continue;
+        }
         let agregar = || -> Result<String, String> {
             if !fuentes::es_fuente(ruta) { return Err("Unsupported font format".into()); }
             let caras = fuentes::leer::caras(ruta)?;
             let familia = caras.first().ok_or("No font faces")?.familia.clone();
-            copiar_importacion(ruta, dir)?;
+            importar::copiar(ruta, dir, destino)?;
             Ok(familia)
         };
         match agregar() {
@@ -365,7 +348,7 @@ async fn elegir_fuentes(app: AppHandle) -> Result<Vec<PathBuf>, String> {
     let elegidas = app
         .dialog()
         .file()
-        .add_filter("TTF, OTF, TTC, OTC", &["ttf", "otf", "ttc", "otc"])
+        .add_filter("TTF, OTF, TTC, OTC, ZIP", &["ttf", "otf", "ttc", "otc", "zip"])
         .blocking_pick_files()
         .unwrap_or_default();
     elegidas.into_iter().map(|f| f.into_path().map_err(err)).collect()
@@ -449,7 +432,7 @@ async fn google_instalar(app: AppHandle, familia: String) -> Result<Salida, Stri
         let estado = app2.state::<Estado>();
         let _op = estado.operaciones.lock().unwrap();
         if destino_importacion(&app2, &estado)? != principal { return Err("Import destination changed".into()); }
-        let r = catalogar(&principal, &archivos);
+        let r = catalogar(&principal, &archivos.into_iter().map(Into::into).collect::<Vec<_>>());
         drop(temporal);
         let (familias, _, _) = estado.refrescar();
         Ok(Salida { familias, resultado: r })
@@ -514,27 +497,13 @@ fn mostrar_carpeta(app: AppHandle, ruta: PathBuf) -> Result<(), String> {
 /// enseñarlo antes de copiar nada.
 #[tauri::command]
 async fn previa_importacion(rutas: Vec<PathBuf>) -> Result<Vec<Value>, String> {
-    fondo(move || Ok(previa(&rutas))).await
+    fondo(move || Ok(importar::previa(&rutas))).await
 }
 
-fn previa(rutas: &[PathBuf]) -> Vec<Value> {
-    let mut vistas = std::collections::HashSet::new();
-    rutas.iter()
-        .flat_map(|r| if r.is_dir() { fuentes::listar(r, true) } else { vec![r.clone()] })
-        .filter(|r| fuentes::es_fuente(r) && vistas.insert(fuentes::clave_ruta(r)))
-        .map(|r| {
-            let caras = fuentes::leer::caras(&r).and_then(|c| if c.is_empty() { Err("No font faces".into()) } else { Ok(c) });
-            json!({
-                "ruta": r,
-                "archivo": r.file_name().unwrap_or_default().to_string_lossy(),
-                "bytes": fs::metadata(&r).map(|m| m.len()).unwrap_or(0),
-                "familia": caras.as_ref().ok().map(|c| c[0].familia.clone()),
-                "estilo": caras.as_ref().ok().map(|c| c[0].estilo.clone()),
-                "caras": caras.as_ref().map(Vec::len).unwrap_or(0),
-                "error": caras.err(),
-            })
-        })
-        .collect()
+/// Al cerrar el diálogo: borra lo que se sacó de los ZIP.
+#[tauri::command]
+async fn limpiar_importacion() -> Result<(), String> {
+    fondo(move || { importar::limpiar(); Ok(()) }).await
 }
 
 /// Abre el Explorador con el archivo de una fuente seleccionado. Solo acepta
@@ -741,7 +710,7 @@ pub fn run() {
             adobe::adobe_script, adobe::adobe_actualizar, adobe::adobe_mantener,
             intercambio::importar_colecciones, intercambio::exportar_colecciones,
             intercambio::configurar_sync, intercambio::diario_sync, intercambio::etiquetas_publicas, intercambio::ejes_fuente,
-            mostrar_en_explorador, mostrar_carpeta, previa_importacion, glifos::abrir_licencia,
+            mostrar_en_explorador, mostrar_carpeta, previa_importacion, limpiar_importacion, glifos::abrir_licencia,
         ])
         .setup(|app| {
             let handle = app.handle().clone();
@@ -853,6 +822,7 @@ pub fn run() {
 
     app.run(|app, ev| {
         if let RunEvent::Exit = ev {
+            importar::limpiar();
             {
                 let estado = app.state::<Estado>();
                 let _op = estado.operaciones.lock().unwrap();

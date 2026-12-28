@@ -6,7 +6,7 @@ export function seccionInicial(elegida, principal) {
   if (elegida === "carpeta") return principal ? "car:" + principal : "inicio";
   return Object.hasOwn(PANTALLAS, elegida) ? elegida : "inicio";
 }
-/** Antes de la 1.0.2 se guardaba en alAbrir, y añadir una carpeta la ponía sola: de aquello
+/** Antes de la 1.1.0 se guardaba en alAbrir, y añadir una carpeta la ponía sola: de aquello
     solo se respeta lo que nadie más que tú pudo elegir. */
 export const pantallaDe = (guardados) => guardados?.primeraPantalla ?? (guardados?.alAbrir === "favoritas" ? "favoritas" : "inicio");
 
