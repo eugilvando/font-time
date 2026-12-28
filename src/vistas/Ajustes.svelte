@@ -260,7 +260,7 @@
           {/if}
           <h2>{t("acerca.proyecto")}</h2>
           <div class="fila">{@render texto(t("nov.titulo"), t("acerca.novedadesPista"))}<button type="button" class="btn" onclick={onnovedades}>{t("acerca.verNovedades")}</button></div>
-          {@render enlace(t("acerca.todas"), t("acerca.versionesPista"), "release", t("acerca.versiones"))}
+          {@render enlace(t("acerca.todas"), t("acerca.versionesPista"), "novedades", t("act.novedades"))}
           {@render enlace(t("acerca.fallo"), t("acerca.falloPista"), "fallo", t("acerca.abrirFallo"))}
           <div class="fila">{@render texto(t("acerca.original"), t("acerca.originalTexto"))}<div class="varios"><button type="button" class="btn" onclick={() => onweb("original")}><Icono n="open_in_new" />{t("acerca.verOriginal")}</button><button type="button" class="btn" onclick={() => onweb("licencia")}>{t("acerca.licencia")}</button></div></div>
           {@render enlace(t("acerca.terceros"), t("acerca.tercerosPista"), "terceros", t("acerca.verAvisos"))}

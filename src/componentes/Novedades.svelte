@@ -10,7 +10,7 @@
 <Dialogo titulo={t("nov.titulo")} ancho={600} {oncerrar} onenviar={oncerrar}>
   <div class="portada" aria-hidden="true"><span>Font Time 1.0</span><b>1.0</b></div>
   <ul>{#each LISTA as [icono, k] (k)}<li><Icono n={icono} tam={22} /><div><b>{t("nov." + k)}</b><span>{t("nov." + k + "Texto")}</span></div></li>{/each}</ul>
-  {#snippet botones(cerrar)}<button type="button" class="btn todas" onclick={() => onweb("release")}><Icono n="open_in_new" />{t("nov.notas")}</button><button type="button" class="btn principal" data-foco onclick={cerrar}>{t("act.entendido")}</button>{/snippet}
+  {#snippet botones(cerrar)}<button type="button" class="btn todas" onclick={() => onweb("novedades")}><Icono n="open_in_new" />{t("nov.notas")}</button><button type="button" class="btn principal" data-foco onclick={cerrar}>{t("act.entendido")}</button>{/snippet}
 </Dialogo>
 
 <style>

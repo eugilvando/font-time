@@ -12,7 +12,7 @@
     {
       disponible: nueva.portable
         ? ["open_in_new", null, t("act.hay", v), t("act.portable"), [[t("act.despues"), cerrar], [t("act.abrirDescarga"), bajarApp, true]]]
-        : ["arrow_downward", null, t("act.hay", v), t("act.usas", v), [[t("act.despues"), cerrar], [t("act.novedades"), () => onweb("release")], [t("act.actualizar"), bajarApp, true]]],
+        : ["arrow_downward", null, t("act.hay", v), t("act.usas", v), [[t("act.despues"), cerrar], [t("act.novedades"), () => onweb("novedades")], [t("act.actualizar"), bajarApp, true]]],
       bajando: ["arrow_downward", null, t("act.bajandoV", v), t("act.sigue"), [[t("act.esconder"), cerrar], [t("cancelar"), cancelarBajada]]],
       lista: ["restart_alt", "violeta", t("act.lista", v), t("act.listaTexto"), [[t("act.alCerrar"), () => programar(true)], [t("act.reiniciar"), instalarApp, true]]],
       programada: ["schedule", null, t("act.programada", v), t("act.programadaTexto"), [[t("act.deshacer"), () => programar(false)], [t("act.entendido"), cerrar, true]]],

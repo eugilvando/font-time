@@ -475,6 +475,9 @@ fn abrir_web(cual: String) -> Result<(), String> {
         "release" => "https://github.com/eugilvando/font-time/releases/latest",
         "fallo" => "https://github.com/eugilvando/font-time/issues/new/choose",
         "sitio" => "https://eugilvando.github.io/font-time/",
+        // Las novedades de cada versión, en el sitio: en portugués y en inglés.
+        "novedades" => "https://eugilvando.github.io/font-time/novidades/",
+        "novedades-en" => "https://eugilvando.github.io/font-time/en/release-notes/",
         "repo" => "https://github.com/eugilvando/font-time",
         "licencia" => "https://github.com/eugilvando/font-time/blob/main/LICENSE",
         "terceros" => "https://github.com/eugilvando/font-time/blob/main/THIRD-PARTY-NOTICES.md",

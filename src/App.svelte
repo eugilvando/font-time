@@ -74,7 +74,9 @@
   let panelFiltros = $state(false);
   // Diálogo Instalar fontes: null si está cerrado; si no, las rutas recién soltadas.
   let novedades = $state(estrenaVersion());
-  const abrirWeb = (cual) => llamar("abrir_web", { cual }).catch((e) => avisar("err", t("err.una"), String(e)));
+  // El sitio está en portugués y en inglés.
+  const direccion = (cual) => (cual === "novedades" && ajustes.idioma !== "pt-BR" ? "novedades-en" : cual);
+  const abrirWeb = (cual) => llamar("abrir_web", { cual: direccion(cual) }).catch((e) => avisar("err", t("err.una"), String(e)));
   let instalando = $state.raw(null);
   let soltando = $state(false);
   let carpetas = $state([]);
