@@ -61,3 +61,16 @@ export function arbolCarpetas(raices, directorios, familias) {
     return raiz;
   });
 }
+
+export const contarCarpetas = (nodos) => nodos.reduce((n, c) => n + 1 + contarCarpetas(c.hijos), 0);
+
+/** Carpetas cuyo nombre contiene el texto, con el camino hasta ellas. */
+export function filtrarCarpetas(nodos, texto) {
+  const llano = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const q = llano(texto.trim());
+  const pasar = (lista) => lista.flatMap((c) => {
+    const hijos = pasar(c.hijos);
+    return hijos.length || llano(c.nombre).includes(q) ? [{ ...c, hijos }] : [];
+  });
+  return pasar(nodos);
+}

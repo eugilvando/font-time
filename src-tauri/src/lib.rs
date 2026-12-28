@@ -474,6 +474,7 @@ fn abrir_web(cual: String) -> Result<(), String> {
     let url = match cual.as_str() {
         "release" => "https://github.com/eugilvando/font-time/releases/latest",
         "fallo" => "https://github.com/eugilvando/font-time/issues/new/choose",
+        "sitio" => "https://eugilvando.github.io/font-time/",
         "repo" => "https://github.com/eugilvando/font-time",
         "licencia" => "https://github.com/eugilvando/font-time/blob/main/LICENSE",
         "terceros" => "https://github.com/eugilvando/font-time/blob/main/THIRD-PARTY-NOTICES.md",

@@ -1,11 +1,12 @@
 <script>
-  // Panel de filtros, al lado de la lista.
+  // Filtros de la biblioteca. Se aplican al momento; el botón principal dice cuántas quedan.
   import Icono from "./Icono.svelte";
-  import { t } from "../lib/i18n.svelte.js";
+  import Dialogo from "./Dialogo.svelte";
+  import { t, cuantas } from "../lib/i18n.svelte.js";
   import { ajustes } from "../lib/ajustes.svelte.js";
   import { avisar } from "../lib/avisos.svelte.js";
   import { cantidad, categorias, medidas, distribucion } from "../lib/filtros.js";
-  let { filtros = $bindable(), estilos, busqueda, estadoFijo = false, onlimpiar, oncerrar } = $props();
+  let { filtros = $bindable(), estilos, busqueda, estadoFijo = false, total, onlimpiar, oncerrar } = $props();
   const id = $props.id();
   let nombre = $state("");
   const datos = $derived(Object.fromEntries(medidas.map((k) => [k, distribucion(estilos, k)])));
@@ -34,11 +35,7 @@
   <button type="button" class="btn chip" aria-pressed={activa} {disabled} {onclick}>{texto}</button>
 {/snippet}
 
-<section class="panel" aria-labelledby="{id}-t">
-  <header>
-    <h2 id="{id}-t">{t("filter.title")}</h2>
-    <button type="button" class="cerrar" aria-label={t("close")} title={t("close")} onclick={oncerrar}><Icono n="close" /></button>
-  </header>
+<Dialogo titulo={t("filter.title")} ancho={720} {oncerrar} onenviar={oncerrar}>
   <div class="chips">
     {#each ["favoritas", "variable", "color", "duplicada"] as k (k)}{@render opcion(t("filter." + k), filtros[k], () => (filtros[k] = !filtros[k]))}{/each}
     {#each ["activas", "inactivas"] as k (k)}{@render opcion(t("vista." + k), filtros.estado === k, () => (filtros.estado = filtros.estado === k ? "todas" : k), estadoFijo)}{/each}
@@ -71,23 +68,20 @@
     {/each}
   </div>
 
-  <footer>
-    <button type="button" class="btn" disabled={cantidad(filtros) - (estadoFijo ? 1 : 0) <= 0} onclick={onlimpiar}>{t("filter.limpiar")}</button>
-    <form onsubmit={(e) => (e.preventDefault(), guardar())}>
-      <div class="campo-texto"><input bind:value={nombre} aria-label={t("filter.name")} placeholder={t("filter.name")} maxlength="80" /></div>
-      <button class="btn principal" disabled={!nombre.trim()}>{t("org.save")}</button>
-    </form>
-  </footer>
-</section>
+  <!-- No es un <form>: el diálogo ya lo es. -->
+  <div class="guardar">
+    <div class="campo-texto"><input bind:value={nombre} aria-label={t("filter.name")} placeholder={t("filter.name")} maxlength="80" onkeydown={(e) => e.key === "Enter" && (e.preventDefault(), guardar())} /></div>
+    <button type="button" class="btn" disabled={!nombre.trim()} onclick={guardar}>{t("filter.guardar")}</button>
+  </div>
+
+  {#snippet botones()}
+    <button type="button" class="btn limpiar" disabled={cantidad(filtros) - (estadoFijo ? 1 : 0) <= 0} onclick={onlimpiar}>{t("filter.limpiar")}</button>
+    <button class="btn principal" aria-live="polite">{total ? cuantas("filter.ver", total) : t("filter.cero")}</button>
+  {/snippet}
+</Dialogo>
 
 <style>
-  .panel { flex: none; align-self: flex-start; width: 420px; max-height: calc(100% - 24px); margin: 0 0 24px 40px; padding: 24px; overflow-y: auto; border: 1px solid var(--line); border-radius: 36px; background: var(--card); animation: tf-fade 0.15s ease-out; }
-  @container (max-width: 900px) { .panel { position: absolute; z-index: 7; left: 20px; margin: 0; width: min(420px, calc(100% - 40px)); } }
-  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-  h2 { margin: 0; font-size: 26px; font-weight: 800; }
   h3 { margin: 22px 0 10px; font: 600 var(--fs-body) var(--sans); letter-spacing: 0; }
-  .cerrar { width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; }
-  .cerrar:hover { background: var(--hov); }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .medidas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; padding: 0 8px; }
   .rotulo { display: flex; justify-content: space-between; gap: 8px; font-size: var(--fs-small); }
@@ -102,8 +96,7 @@
   .doble input::-webkit-slider-runnable-track { background: none; }
   .doble input::-webkit-slider-thumb { appearance: none; pointer-events: auto; width: 20px; height: 20px; border: 3px solid var(--card); border-radius: 50%; background: var(--primary); cursor: grab; }
   .doble input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--ink); }
-  footer { display: flex; gap: 8px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
-  footer .btn { padding: 0 16px; }
-  form { flex: 1; min-width: 0; display: flex; gap: 8px; }
-  form .campo-texto { flex: 1; }
+  .guardar { display: flex; gap: 8px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .guardar .campo-texto { flex: 1; }
+  .limpiar { margin-right: auto; }
 </style>

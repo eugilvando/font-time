@@ -3,13 +3,13 @@
   import Icono from "./Icono.svelte";
   import Corazon from "./Corazon.svelte";
   import { t } from "../lib/i18n.svelte.js";
-  let { g, color, muestra, instalada, pct, fav, onfav, oninstalar } = $props();
+  let { g, color, muestra, instalada, pct, fav, onabrir, onfav, oninstalar } = $props();
 </script>
 
 <article style:background="var(--vivo-{color})" style:color="var(--vivo-{color}-ink)" style:--fondo="var(--vivo-{color})" style:--tinta="var(--vivo-{color}-ink)">
   <div class="muestra" class:propia={muestra} style:font-family={`"${g.nombre}", var(--sans)`}>{muestra || (g.categoria === "otros" ? "あ" : "Aa")}</div>
   <button type="button" class="corazon" title={fav ? t("fav.quitar") : t("fav.deseo")} aria-label={(fav ? t("fav.quitar") : t("fav.deseo")) + " · " + g.nombre} aria-pressed={fav} onclick={onfav}><Corazon lleno={fav} tam={22} /></button>
-  <div><h3>{g.nombre}</h3><div class="pie">
+  <div><h3><button type="button" class="abrir" onclick={onabrir}>{g.nombre}</button></h3><div class="pie">
     <span>{g.estilos} {t(g.estilos === 1 ? "estilo" : "estilos")}</span>
     {#if pct != null}<b class="num">{Math.round(pct)}%</b>
     {:else if instalada}<b class="hecha"><Icono n="check" />{t("g.instalada")}</b>
@@ -24,6 +24,14 @@
   .propia { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; font-size: 28px; line-height: 1.3; white-space: normal; overflow-wrap: anywhere; }
   .corazon { position: absolute; top: 16px; right: 16px; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; }
   .corazon:hover { background: color-mix(in srgb, var(--tinta) 14%, transparent); }
+  /* Toda la tarjeta abre la fuente; el corazón e Instalar quedan por encima. */
+  .abrir { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; }
+  .abrir::after { content: ""; position: absolute; inset: 0; border-radius: 36px; }
+  .abrir:focus-visible { outline: 0; }
+  .abrir:focus-visible::after { outline: 3px solid var(--tinta); outline-offset: -6px; }
+  article:hover .abrir { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .corazon, .btn { z-index: 1; }
+  .btn { position: relative; }
   .pie { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
   h3 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; margin: 0 0 2px; overflow-wrap: anywhere; font-size: 21px; font-weight: 700; line-height: 1.1; }
   .pie span { font-size: var(--fs-small); }

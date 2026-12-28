@@ -5,6 +5,7 @@ import { traducirError } from "./errores.svelte.js";
 import { enTauri } from "./ajustes.svelte.js";
 import { avisar } from "./avisos.svelte.js";
 import { t } from "./i18n.svelte.js";
+import { urlFamilia } from "./estilosGoogle.js";
 
 export const descubrir = $state({
   lista: [],
@@ -59,6 +60,25 @@ export function pedirVistas(familias, texto) {
       encodeURIComponent([...todo].join(""));
     document.head.appendChild(l);
   }
+}
+
+// familia -> caracteres ya pedidos con todos sus estilos
+const enteras = new Map();
+/** La familia con todos sus estilos, para su página. */
+export function pedirFamilia(familia, estilos, texto) {
+  const ya = enteras.get(familia) ?? new Set();
+  const chars = [...texto].filter((c) => c.trim());
+  if (chars.every((c) => ya.has(c))) return;
+  // Lo ya pedido va también: la regla nueva sustituye a la de las tarjetas.
+  const todo = new Set([...(pedidos.get(familia) ?? []), ...ya, ...chars, "A", "a"]);
+  const l = document.createElement("link");
+  l.rel = "stylesheet";
+  l.href = urlFamilia(familia, estilos, [...todo].join(""));
+  // Sin red se vuelve a intentar la próxima vez.
+  l.onerror = () => (l.remove(), enteras.delete(familia));
+  enteras.set(familia, todo);
+  if (estilos.some((e) => e.peso === 400 && !e.cursiva)) pedidos.set(familia, todo);
+  document.head.appendChild(l);
 }
 
 /** En segundo plano tras abrir: el catálogo y las vistas de las más populares. */

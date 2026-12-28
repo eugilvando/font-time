@@ -43,6 +43,9 @@ pub struct Entrada {
     estilos: usize,
     popularidad: i64,
     fecha: String,
+    /// «400», «700i»…: para ver la familia antes de instalarla.
+    variantes: Vec<String>,
+    autores: Vec<String>,
 }
 
 fn categoria(f: &Value) -> &'static str {
@@ -71,6 +74,8 @@ fn compactar(v: &Value) -> Vec<Entrada> {
                         estilos: f["fonts"].as_object().map_or(1, |o| o.len()),
                         popularidad: f["popularity"].as_i64().unwrap_or(i64::MAX),
                         fecha: f["dateAdded"].as_str().unwrap_or("").to_string(),
+                        variantes: f["fonts"].as_object().map(|o| o.keys().cloned().collect()).unwrap_or_default(),
+                        autores: f["designers"].as_array().map(|a| a.iter().filter_map(|d| d.as_str().map(String::from)).collect()).unwrap_or_default(),
                     })
                 })
                 .collect()
@@ -150,4 +155,20 @@ pub async fn bajar(familia: &str, destino: &Path, mut progreso: impl FnMut(f64))
         fuera.push(ruta);
     }
     Ok(fuera)
+}
+
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+
+    #[test]
+    fn el_catalogo_trae_estilos_y_autores() {
+        let v = json_de(r#")]}'
+{"familyMetadataList":[{"family":"Lora","category":"Serif","primaryScript":"Latn","fonts":{"400":{},"700i":{}},"designers":["Cyreal"],"popularity":3},{"family":"Sola"}]}"#).unwrap();
+        let l = compactar(&v);
+        assert_eq!(l[0].estilos, 2);
+        assert!(l[0].variantes.contains(&"400".to_string()) && l[0].variantes.contains(&"700i".to_string()));
+        assert_eq!(l[0].autores, ["Cyreal"]);
+        assert!(l[1].variantes.is_empty() && l[1].autores.is_empty());
+    }
 }

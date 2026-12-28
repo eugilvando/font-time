@@ -1,9 +1,9 @@
-# Pruebas de cada etapa de la 1.0: interfaz en Linux y Rust en Windows.
+# Pruebas de cada versión en preparación: interfaz en Linux y Rust en Windows.
 # También abre la app en Windows, la usa y la actualiza a la última publicada. No publica nada.
 name: Check
 on:
   push:
-    branches: ["v1.0-**"]
+    branches: ["v1.*"]
   workflow_dispatch:
 
 permissions:

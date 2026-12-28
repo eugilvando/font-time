@@ -1,7 +1,6 @@
 <script>
   // Ajustes, en un diálogo con sus apartados a la izquierda. «Sobre» es el último.
   import { onMount } from "svelte";
-  import Marca from "../componentes/Marca.svelte";
   import Icono from "../componentes/Icono.svelte";
   import Interruptor from "../componentes/Interruptor.svelte";
   import Segmentado from "../componentes/Segmentado.svelte";
@@ -184,17 +183,6 @@
             {@render llave(t("aj.oculto"), t("aj.ocultoPista"), ajustes.inicioOculto, (v) => (ajustes.inicioOculto = v), !inicioWin)}
           {/if}
           {@render llave(t("aj.desactivarSalir"), t("aj.desactivarSalirHint"), ajustes.desactivarAlSalir, (v) => (ajustes.desactivarAlSalir = v))}
-          {#if actualizadorDisponible}
-            <h2>{t("aj.act")}</h2>
-            {@render opciones(t("aj.frecuencia"), t("aj.frecuenciaPista"), ajustes.actFrecuencia, (v) => (ajustes.actFrecuencia = v), FRECUENCIAS.map((f) => [f, t("aj.f." + f)]))}
-            {@render llave(t("aj.bajar"), t("aj.bajarPista"), ajustes.actBajar, (v) => (ajustes.actBajar = v))}
-            {@render llave(t("aj.alSalir"), t("aj.alSalirPista"), ajustes.actAlSalir, (v) => (ajustes.actAlSalir = v))}
-            <div class="fila">
-              <div role="status">{@render texto(t("aj.version", { v: version }), estadoAct)}</div>
-              {#if pendiente}<button type="button" class="btn" onclick={verAviso}>{t("act.verAviso")}</button>
-              {:else}<button type="button" class="btn" disabled={nueva.estado === "buscando" || !enTauri} onclick={() => buscarApp(true)}><Icono n="sync" />{t("act.buscarAhora")}</button>{/if}
-            </div>
-          {/if}
         {:else if pestana === "sistema"}
           {@render opciones(t("aj.ver"), t("aj.verHint"), ajustes.verBloqueadas, (v) => (ajustes.verBloqueadas = v), [[false, t("aj.ocultas")], [true, t("aj.visibles")]])}
           {#if esWindows}{@render llave(t("aj.desbloquearTitulo"), t("aj.sistemaHint"), ajustes.desbloqueadas, desbloquear)}{/if}
@@ -253,18 +241,28 @@
           {/each}
           <div class="fila">{@render texto("", t("atajos.hint"))}{#if cambiados}<button type="button" class="btn" onclick={() => ((ajustes.atajos = { ...ATAJOS }), (grabando = null), avisar("ok", t("ok.atajosRestaurados")))}>{t("atajos.reset")}</button>{/if}</div>
         {:else}
-          <div class="marca"><Marca ancho={236} /><b class="num">{version} · {esWindows ? "Windows" : plataforma === "macos" ? "macOS" : "Ubuntu"}</b><p>{t("tagline")}</p></div>
-          <section class="viva" style:background="var(--vivo-violeta)" style:color="var(--vivo-violeta-ink)" style:--fondo="var(--vivo-violeta)" style:--tinta="var(--vivo-violeta-ink)">
-            <span class="fantasma" style:color="var(--vivo-violeta-ghost)" aria-hidden="true"><Icono n="fork_right" tam={170} /></span>
-            <span>{t("acerca.original")}</span>
-            <h2>Tuna Fonts</h2>
-            <p>{t("acerca.originalTexto")}</p>
-            <div class="varios"><button type="button" class="btn principal" onclick={() => onweb("original")}><Icono n="open_in_new" />{t("acerca.verOriginal")}</button><button type="button" class="btn" onclick={() => onweb("licencia")}>{t("acerca.licencia")}</button></div>
+          <section class="viva principal" style:background="var(--vivo-violeta)" style:color="var(--vivo-violeta-ink)" style:--fondo="var(--vivo-violeta)" style:--tinta="var(--vivo-violeta-ink)">
+            <span class="fantasma letras" style:color="var(--vivo-violeta-ghost)" aria-hidden="true">Aa</span>
+            <div class="nombre"><img src="/icon.svg" width="64" height="64" alt="" draggable="false" /><div><h2>Font Time</h2><b class="num">{version} · {esWindows ? "Windows" : plataforma === "macos" ? "macOS" : "Ubuntu"}</b></div></div>
+            <p>{t("tagline")}</p>
+            <div class="varios"><button type="button" class="btn principal" onclick={() => onweb("sitio")}><Icono n="open_in_new" />{t("acerca.abrir")}</button><button type="button" class="btn" onclick={() => onweb("repo")}>{t("acerca.codigo")}</button></div>
           </section>
+          {#if actualizadorDisponible}
+            <h2>{t("aj.act")}</h2>
+            {@render opciones(t("aj.frecuencia"), t("aj.frecuenciaPista"), ajustes.actFrecuencia, (v) => (ajustes.actFrecuencia = v), FRECUENCIAS.map((f) => [f, t("aj.f." + f)]))}
+            {@render llave(t("aj.bajar"), t("aj.bajarPista"), ajustes.actBajar, (v) => (ajustes.actBajar = v))}
+            {@render llave(t("aj.alSalir"), t("aj.alSalirPista"), ajustes.actAlSalir, (v) => (ajustes.actAlSalir = v))}
+            <div class="fila">
+              <div role="status">{@render texto(t("aj.version", { v: version }), estadoAct)}</div>
+              {#if pendiente}<button type="button" class="btn" onclick={verAviso}>{t("act.verAviso")}</button>
+              {:else}<button type="button" class="btn" disabled={nueva.estado === "buscando" || !enTauri} onclick={() => buscarApp(true)}><Icono n="sync" />{t("act.buscarAhora")}</button>{/if}
+            </div>
+          {/if}
+          <h2>{t("acerca.proyecto")}</h2>
           <div class="fila">{@render texto(t("nov.titulo"), t("acerca.novedadesPista"))}<button type="button" class="btn" onclick={onnovedades}>{t("acerca.verNovedades")}</button></div>
-          {@render enlace(t("acerca.codigo"), "github.com/eugilvando/font-time", "repo", "GitHub")}
-          {@render enlace(t("aj.act"), t("acerca.versionesPista"), "release", t("acerca.versiones"))}
+          {@render enlace(t("acerca.todas"), t("acerca.versionesPista"), "release", t("acerca.versiones"))}
           {@render enlace(t("acerca.fallo"), t("acerca.falloPista"), "fallo", t("acerca.abrirFallo"))}
+          <div class="fila">{@render texto(t("acerca.original"), t("acerca.originalTexto"))}<div class="varios"><button type="button" class="btn" onclick={() => onweb("original")}><Icono n="open_in_new" />{t("acerca.verOriginal")}</button><button type="button" class="btn" onclick={() => onweb("licencia")}>{t("acerca.licencia")}</button></div></div>
           {@render enlace(t("acerca.terceros"), t("acerca.tercerosPista"), "terceros", t("acerca.verAvisos"))}
         {/if}
       </div>
@@ -324,12 +322,14 @@
   .viva .btn.principal { background: var(--tinta); color: var(--fondo); }
   .viva .btn:focus-visible { outline-color: var(--tinta); }
   .fantasma { position: absolute; right: 4px; bottom: -30px; color: var(--vivo-verde-ghost); pointer-events: none; }
+  .nombre { display: flex; align-items: center; gap: 18px; margin-bottom: 16px; }
+  .nombre img { flex: none; border-radius: 16px; }
+  .viva .nombre h2 { margin: 0 0 4px; font-size: 38px; line-height: 1; }
+  .nombre b { font-weight: 600; }
+  .letras { right: 14px; bottom: -34px; font: 800 210px/1 var(--titulos); letter-spacing: -0.06em; }
   .teclas { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 4px; border: 0; border-radius: 20px; background: transparent; font: 600 var(--fs-body) var(--sans); }
   button.teclas:hover { background: var(--hov); }
   .teclas.grabando, .teclas.grabando:hover { padding: 0 18px; background: var(--primary-container); box-shadow: 0 0 0 2px var(--primary); }
   kbd { min-width: 34px; padding: 6px 12px; border: 1px solid var(--line2); border-radius: 10px; background: var(--track); font: 600 var(--fs-small)/1.3 var(--sans); text-align: center; }
-  .marca { padding: 10px 0 18px; }
-  .marca b { display: block; margin-top: 14px; font-weight: 600; }
-  .marca p { max-width: 52ch; margin: 6px 0 0; color: var(--ink2); line-height: 1.5; }
   @media (max-width: 860px) { .marco { grid-template-columns: 74px minmax(0, 1fr); } .lado h2, .lado button span { display: none; } .lado button { justify-content: center; padding: 0; } }
 </style>

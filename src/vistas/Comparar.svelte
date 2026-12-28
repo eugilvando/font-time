@@ -56,8 +56,7 @@
   header button { flex: none; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; }
   header button:hover { background: color-mix(in srgb, var(--t) 10%, transparent); }
   .linea { margin: 18px 0 14px; line-height: 1.3; overflow-wrap: anywhere; }
-  p { margin: 0; }
-  article p { margin-bottom: 20px; color: var(--t2); font-size: 16px; line-height: 1.5; }
+  article p { margin: 0 0 20px; color: var(--t2); font-size: 16px; line-height: 1.5; }
   dl { display: grid; grid-template-columns: auto 1fr; margin: auto 0 0; }
   dt, dd { margin: 0; padding: 11px 0; border-top: 1px solid var(--l); }
   dt { color: var(--t2); }

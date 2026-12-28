@@ -48,5 +48,6 @@
   h2 { flex: 1; min-width: 0; margin: 2px 0 12px; font-size: var(--fs-title); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
   .cerrar { flex: none; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; }
   .cerrar:hover { background: var(--hov); }
-  footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  /* Los botones siguen a la vista aunque el contenido no quepa. */
+  footer { position: sticky; bottom: -28px; z-index: 1; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin: 10px -28px -28px; padding: 14px 28px 28px; background: var(--card); }
 </style>

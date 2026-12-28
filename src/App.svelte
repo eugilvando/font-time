@@ -6,6 +6,7 @@
   import { SvelteSet } from "svelte/reactivity";
 
   import Filtros from "./componentes/Filtros.svelte";
+  import Arbol from "./componentes/Arbol.svelte";
   import { vacios,cantidad,coincideEstilo,puestos } from "./lib/filtros.js";
   import FajaColecciones from "./componentes/FajaColecciones.svelte";
   import DialogoInstalar from "./componentes/DialogoInstalar.svelte";
@@ -36,6 +37,7 @@
   import BarraSeleccion from "./componentes/BarraSeleccion.svelte";
   import Ajustes from "./vistas/Ajustes.svelte";
   import Especimen from "./vistas/Especimen.svelte";
+  import PreviaGoogle from "./vistas/PreviaGoogle.svelte";
   import Comparar from "./vistas/Comparar.svelte";
 
   import { ajustes, esWindows, enTauri, temaActual, estrenaVersion } from "./lib/ajustes.svelte.js";
@@ -92,7 +94,11 @@
   const enDescubrir = $derived(seccion === "descubrir");
   const coleccion = $derived(seccion.startsWith("col:") ? biblioteca.colecciones.find((c) => "col:" + c.id === seccion) : null);
   const carpeta = $derived(seccion.startsWith("car:") ? seccion.slice(4) : null);
-  const detalleF = $derived(detalle ? fuentes.lista.find((f) => f.nombre === detalle) : null);
+  // deGoogle: se abrió desde Explorar. Si no está en la biblioteca se ve su previa, y al
+  // instalarla la misma página pasa a ser la de la familia.
+  let deGoogle = $state(false);
+  const detalleF = $derived(detalle ? fuentes.lista.find((f) => f.nombre === detalle || (deGoogle && f.nombre.toLowerCase() === detalle.toLowerCase())) : null);
+  const detalleG = $derived(detalle && deGoogle && !detalleF ? descubrir.lista.find((g) => g.nombre === detalle) : null);
   const comparadas = $derived(comparar.map((n) => fuentes.lista.find((f) => f.nombre === n)).filter(Boolean));
 
   const bloqueada = (f) => f.estiloVista ? !f.estiloVista.editable : f.externa || f.error === "cloud-only" || f.origen === "sis" && (!ajustes.desbloqueadas || f.imprescindible);
@@ -220,29 +226,14 @@
     }
     if (seccion === "colecciones" || seccion === "carpetas") seccion = "instaladas";
   }
-  // Con el menú arriba no hay árbol a la vista: raíces, el camino hasta aquí y lo que cuelga.
-  const migas = $derived.by(() => {
-    if (!carpeta) return [];
-    const salida = [];
-    const bajar = (nodos) => {
-      for (const n of nodos) {
-        const dentroDeEsta = n.ruta === carpeta || dentro(carpeta, n.ruta);
-        if (nodos === carpetasCuenta || dentroDeEsta || dentro(n.ruta, carpeta)) salida.push(n);
-        if (dentroDeEsta) {
-          if (n.ruta === carpeta) salida.push(...n.hijos);
-          else bajar(n.hijos);
-        }
-      }
-    };
-    bajar(carpetasCuenta);
-    return salida;
-  });
   // Importar desde Ajustes: el resumen ocupa su sitio (nunca un diálogo sobre otro).
   $effect(() => {
     if (intercambio.entrada) ajustesEn = null;
   });
+  // Con el menú arriba no hay barra lateral: el árbol va al lado de la lista.
+  const arbolAlLado = $derived(!!carpeta && !lateral);
   const irACarpetas = () => irA(carpetas.length ? "car:" + carpetas[0].ruta : "carpetas");
-  const vistaNormal = $derived(!detalleF && !comparadas.length);
+  const vistaNormal = $derived(!detalleF && !detalleG && !comparadas.length);
 
   // Vistas previas de Descubrir: solo lo que se ve.
   let vistasGoogle = [];
@@ -282,9 +273,17 @@
 
   function abrirFamilia(f) {
     estiloInicial = f.estiloVista ?? null;
+    deGoogle = false;
     detalle = f.nombre;
     sel.clear();
     biblioteca.recientes = [f.nombre, ...biblioteca.recientes.filter((n) => n !== f.nombre)].slice(0, 100);
+  }
+
+  function abrirGoogle(g) {
+    estiloInicial = null;
+    deGoogle = true;
+    detalle = g.nombre;
+    sel.clear();
   }
 
   async function alternarUna(f) {
@@ -435,7 +434,6 @@
     if (e.key === "Escape") {
       if (escribiendo) return e.target.blur();
       if (colAbierta) colAbierta = false;
-      else if (panelFiltros && vistaNormal) panelFiltros = false;
       else if (comparar.length) comparar = [];
       else if (detalle) detalle = null;
       else sel.clear();
@@ -574,6 +572,7 @@
     instalada={instaladasNombres.has(g.nombre.toLowerCase())}
     pct={descubrir.descargas[g.nombre]}
     fav={favs.has(g.nombre)}
+    onabrir={() => abrirGoogle(g)}
     onfav={() => alternarFavorita(g.nombre)}
     oninstalar={() => instalarGoogle(g.nombre, ponerLista)}
   />
@@ -587,6 +586,7 @@
     instalada={instaladasNombres.has(g.nombre.toLowerCase())}
     pct={descubrir.descargas[g.nombre]}
     fav={favs.has(g.nombre)}
+    onabrir={() => abrirGoogle(g)}
     onfav={() => alternarFavorita(g.nombre)}
     oninstalar={() => instalarGoogle(g.nombre, ponerLista)}
   />
@@ -610,6 +610,7 @@
       instalada={false}
       pct={descubrir.descargas[it.nombre]}
       fav={favs.has(it.nombre)}
+      onabrir={() => abrirGoogle(it.google)}
       onfav={() => alternarFavorita(it.nombre)}
       oninstalar={() => instalarGoogle(it.nombre, ponerLista)}
     />
@@ -625,6 +626,7 @@
       g={it.google}
       pct={descubrir.descargas[it.nombre]}
       fav={favs.has(it.nombre)}
+      onabrir={() => abrirGoogle(it.google)}
       onfav={() => alternarFavorita(it.nombre)}
       oninstalar={() => instalarGoogle(it.nombre, ponerLista)}
     />
@@ -642,7 +644,7 @@
           {#if enInicio}<button type="button" class="btn chip" aria-pressed="false" onclick={() => irA("sistema")}>{t("nav.system")}</button>{/if}
         </div>
       {/if}
-      <button type="button" class="btn" class:abierto={panelFiltros} aria-expanded={panelFiltros} onclick={() => (panelFiltros = !panelFiltros)}><Icono n="filter_list" />{t("filter.title")}</button>
+      <button type="button" class="btn" aria-haspopup="dialog" onclick={() => (panelFiltros = true)}><Icono n="filter_list" />{t("filter.title")}</button>
       {#each puestos(filtros, t) as p (p.id)}<button type="button" class="puesto" aria-label={t("filter.quitar", { n: p.texto })} onclick={p.quitar}>{p.texto}<Icono n="close" tam={16} /></button>{/each}
       {#if cantidad(filtros) - (estadoFijo ? 1 : 0) > 0}<button type="button" class="enlace" onclick={limpiarFiltros}>{t("filter.clear")}</button>{/if}
       {#if !lateral && enInicio}
@@ -681,6 +683,13 @@
   <button type="button" class="btn principal" disabled={fuentes.ocupado} onclick={() => (instalando = [])}><Icono n="add" />{t("home.instalar")}</button>
 {/snippet}
 
+{#snippet barraCarpetas()}
+  <div class="encabezado carpeta">
+    <Segmentado etiqueta={t("nav.collections")} opciones={[{ valor: "col", etiqueta: t("nav.collections") }, { valor: "car", etiqueta: t("nav.folders") }]} valor="car" onelegir={() => irA("colecciones")} />
+    <button type="button" class="btn" onclick={() => anadirCarpeta()}><Icono n="create_new_folder" />{t("nav.add")}</button>
+  </div>
+{/snippet}
+
 {#snippet cabezaLista()}
   {#if coleccion}
     <button type="button" class="volver" onclick={() => irA("colecciones")}><Icono n="arrow_back" />{t("nav.collections")}</button>
@@ -692,16 +701,8 @@
     </Portada>
     {@render herramientas(true)}
   {:else if carpeta}
-    <div class="encabezado carpeta">
-      <Segmentado etiqueta={t("nav.collections")} opciones={[{ valor: "col", etiqueta: t("nav.collections") }, { valor: "car", etiqueta: t("nav.folders") }]} valor="car" onelegir={() => irA("colecciones")} />
-      <button type="button" class="btn" onclick={() => anadirCarpeta()}><Icono n="create_new_folder" />{t("nav.add")}</button>
-    </div>
-    {#if !lateral}
-      <div class="rutas">
-        {#each migas as c (c.ruta)}<button type="button" class="btn chip" aria-pressed={c.ruta === carpeta} title={c.ruta} onclick={() => irA("car:" + c.ruta)}><Icono n="folder" />{c.nombre}<span class="num">{c.cuenta.toLocaleString(ajustes.idioma)}</span></button>{/each}
-      </div>
-    {/if}
-    <Portada color="ambar" titulo={nombreDe(carpeta)} texto={carpeta + " · " + cuantas("familias", base.length)} icono="folder_open">
+    {#if lateral}{@render barraCarpetas()}{/if}
+    <Portada color="ambar" titulo={nombreDe(carpeta)} texto={carpeta + " · " + cuantas("familias", base.length)} icono="folder_open" baja>
       <button type="button" class="btn principal" onclick={() => llamar("mostrar_carpeta", { ruta: carpeta }).catch((e) => avisar("err", t("err.una"), String(e)))}>{t(esWindows ? "car.mostrar" : "car.mostrarOtro")}</button>
       {#if raizElegida}<button type="button" class="btn" onclick={() => quitarCarpeta(carpeta)}>{t("car.parar")}</button>{/if}
     </Portada>
@@ -709,6 +710,7 @@
   {:else}
     <div class="encabezado">
       <div>
+        {#if !lateral && !enInicio && !enDescubrir}<button type="button" class="volver" onclick={() => irA("instaladas")}><Icono n="arrow_back" />{t("home.titulo")}</button><br />{/if}
         <h1>{titulo}</h1>
         <p>
           {#if enDescubrir}{t("explorar.sub")}
@@ -732,7 +734,7 @@
         </div>
       </div>
     {:else}
-      {#if enInicio && !ql && !panelFiltros}
+      {#if enInicio && !ql}
         <section class="atajos" aria-label={t("home.atajos")}>
           <div class="doble"><TarjetaViva grande titulo={t("home.activas")} texto={t(esWindows ? "home.activasTexto" : "home.activasTextoOtros")} numero={activasN} boton={t("home.verActivas")} onclick={() => irA("activas")} /></div>
           <TarjetaViva color="rosa" titulo={t("nav.favorites")} texto={cuantas("familias", biblioteca.favoritas.length)} icono="favorite" onclick={() => irA("favoritas")} />
@@ -821,6 +823,17 @@
         onalternar={() => alternarUna(detalleF)}
         onfav={() => alternarFavorita(detalleF.nombre)}
       />
+    {:else if detalleG}
+      <PreviaGoogle
+        g={detalleG}
+        {muestra}
+        pct={descubrir.descargas[detalleG.nombre]}
+        fav={favs.has(detalleG.nombre)}
+        volver={volverA}
+        onvolver={() => (detalle = null)}
+        onfav={() => alternarFavorita(detalleG.nombre)}
+        oninstalar={() => instalarGoogle(detalleG.nombre, ponerLista)}
+      />
     {:else if comparadas.length}
       <Comparar
         familias={comparadas}
@@ -835,13 +848,19 @@
     {:else if seccion === "carpetas"}
       <Vacio icono="create_new_folder" color="ambar" titulo={t("car.vacioTitulo")} texto={t("car.vacioTexto")} boton={t("nav.add")} onboton={() => anadirCarpeta()} />
     {:else}
-      <div class="cuerpo">
-      {#if panelFiltros && !enDescubrir}<Filtros bind:filtros busqueda={q} estilos={estilosBase} {estadoFijo} onlimpiar={limpiarFiltros} oncerrar={() => (panelFiltros = false)} />{/if}
+      {#if arbolAlLado}<div class="sobre-arbol">{@render barraCarpetas()}</div>{/if}
+      <div class="cuerpo" class:con-arbol={arbolAlLado}>
+      {#if arbolAlLado}
+        <section class="arbol" aria-label={t("nav.folders")}>
+          <div class="ramaje"><Arbol abierto carpetas={carpetasCuenta} actual={carpeta} onir={(ruta) => irA("car:" + ruta)} /></div>
+          <div class="leyenda" aria-hidden="true"><span><i class="punto todo"></i>{t("car.activa")}</span><span><i class="punto parte"></i>{t("car.parcial")}</span><span><i class="punto"></i>{t("car.inactiva")}</span></div>
+        </section>
+      {/if}
       {#key seccion + (enDescubrir ? ajustes.vistaExplorar : ajustes.vista)}
         {#if enDescubrir && ajustes.vistaExplorar === "cuadricula"}
-          <ListaVirtual items={listaGoogle} alto={250} minAncho={230} gap={20} clave={(g) => g.nombre} fila={tarjetaExplorar} cabeza={cabezaLista} vacio={sinGoogle} reinicio={q + orden + filtros.categorias} alVer={alVerGoogle} />
+          <ListaVirtual bind:posicion items={listaGoogle} alto={250} minAncho={230} gap={20} clave={(g) => g.nombre} fila={tarjetaExplorar} cabeza={cabezaLista} vacio={sinGoogle} reinicio={q + orden + filtros.categorias} alVer={alVerGoogle} />
         {:else if enDescubrir}
-          <ListaVirtual hoja items={listaGoogle} alto={altoFila} clave={(g) => g.nombre} fila={filaGoogle} cabeza={cabezaLista} vacio={sinGoogle} reinicio={q + orden + filtros.categorias} alVer={alVerGoogle} />
+          <ListaVirtual bind:posicion hoja items={listaGoogle} alto={altoFila} clave={(g) => g.nombre} fila={filaGoogle} cabeza={cabezaLista} vacio={sinGoogle} reinicio={q + orden + filtros.categorias} alVer={alVerGoogle} />
         {:else if ajustes.vista === "cuadricula"}
           <ListaVirtual bind:this={vistaLista} bind:posicion items={listaVista} alto={200} minAncho={220} gap={16} clave={claveUnica} fila={tarjetaFav} cabeza={cabezaLista} vacio={sinNada} reinicio={q + JSON.stringify(filtros)} alVer={alVerFav} />
         {:else}
@@ -902,6 +921,7 @@
 
   {#if instalando}<DialogoInstalar rutas={instalando} {soltando} destino={ajustes.carpetaPrincipal} oncerrar={() => (instalando = null)} oncopiar={instalarArchivos} />{/if}
   {#if intercambio.entrada && !ajustesEn}<DialogoImportar />{/if}
+  {#if panelFiltros && vistaNormal && !enDescubrir}<Filtros bind:filtros busqueda={q} estilos={estilosBase} {estadoFijo} total={lista.length + favGoogle.length} onlimpiar={limpiarFiltros} oncerrar={() => (panelFiltros = false)} />{/if}
   {#if novedades && !splash}<Novedades oncerrar={() => (novedades = false)} onweb={abrirWeb} />{/if}
   {#if dialogoCol}<DialogoColeccion que={dialogoCol} oncerrar={() => (dialogoCol = null)} oncrear={crearColeccion} onrenombrar={renombrar} oneliminar={borrarColeccion} />{/if}
 
@@ -926,11 +946,27 @@
   .franja { flex: none; height: 56px; display: flex; align-items: center; justify-content: flex-end; padding: 0 12px; }
 
   .cuerpo { flex: 1; min-height: 0; position: relative; display: flex; }
-  .btn.abierto { background: var(--ink); color: var(--surface); }
+  .sobre-arbol { flex: none; padding: 0 40px; }
+  .arbol { flex: none; align-self: flex-start; display: flex; flex-direction: column; width: 320px; max-height: calc(100% - 24px); margin: 0 -16px 24px 40px; border: 1px solid var(--line); border-radius: 30px; background: var(--card); overflow: hidden; }
+  .ramaje { min-height: 0; padding: 14px 14px 10px; overflow-y: auto; }
+  .ramaje :global(.filtro) { position: sticky; top: 0; z-index: 1; }
+  .leyenda { flex: none; display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 20px; padding: 14px 0 16px; border-top: 1px solid var(--line); color: var(--ink2); font-size: var(--fs-meta); }
+  .leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+  .con-arbol .herramientas { margin-top: 24px; }
+  @container (max-width: 1100px) { .arbol { width: 264px; } }
+  /* A partir de aquí la lista trae márgenes de 20 px (ListaVirtual). */
+  @container (max-width: 1020px) { .arbol { margin-right: 0; } }
+  /* Muy estrecha (o muy ampliada), el árbol pasa encima de la lista. */
+  @container (max-width: 760px) {
+    .con-arbol { flex-direction: column; }
+    .arbol { align-self: stretch; width: auto; max-height: 34%; margin: 0 40px 14px; }
+    .leyenda { display: none; }
+  }
+  @container (max-width: 719px) { .sobre-arbol { padding: 0 20px; } .arbol { margin: 0 20px 14px; } }
   .puesto { display: inline-flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px 0 14px; border: 0; border-radius: 999px; background: var(--primary-container); font: 600 var(--fs-small) var(--sans); }
   .puesto:hover { box-shadow: inset 0 0 0 1px var(--primary); }
   .herramientas { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px 16px; margin-bottom: 20px; }
-  .chips, .prueba, .rutas { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .chips, .prueba { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
   .prueba { gap: 10px; min-width: 0; }
   .texto-prueba { width: 280px; }
   .reset { flex: none; width: 28px; height: 28px; margin-right: -8px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink2); }
@@ -943,7 +979,6 @@
   .enlace:hover { text-decoration: underline; text-underline-offset: 3px; }
   .volver ~ .herramientas, .carpeta ~ .herramientas { margin-top: 28px; }
   .carpeta { align-items: center; margin-bottom: 16px; }
-  .rutas { margin-bottom: 16px; }
 
   .atajos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 190px; gap: 20px; }
   .doble { grid-column: span 2; }
