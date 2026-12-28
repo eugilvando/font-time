@@ -36,6 +36,7 @@
   import MenuFuentes from "./componentes/MenuFuentes.svelte";
   import BarraSeleccion from "./componentes/BarraSeleccion.svelte";
   import Ajustes from "./vistas/Ajustes.svelte";
+  import Inicio from "./vistas/Inicio.svelte";
   import Especimen from "./vistas/Especimen.svelte";
   import PreviaGoogle from "./vistas/PreviaGoogle.svelte";
   import Comparar from "./vistas/Comparar.svelte";
@@ -49,12 +50,13 @@
   import { completarCategorias, descubrir, cargarCatalogo, pedirVistas, precargar, instalarGoogle } from "./lib/descubrir.svelte.js";
   import { arrastre, empezarArrastre } from "./lib/arrastre.svelte.js";
   import { comboDe } from "./lib/atajos.js";
+  import { seccionAnterior, seccionInicial } from "./lib/pantallas.js";
   import { tramo } from "./lib/seleccion.js";
 
   // ---- estado de la vista ----
   // instaladas | activas | inactivas | sistema | recientes | favoritas | descubrir
   // | colecciones | carpetas (solo si no hay ninguna) | col:<id> | car:<ruta>
-  let seccion = $state(ajustes.alAbrir === "carpeta" && ajustes.carpetaPrincipal ? "car:" + ajustes.carpetaPrincipal : ajustes.alAbrir === "favoritas" ? "favoritas" : "instaladas");
+  let seccion = $state(seccionInicial(ajustes.primeraPantalla, ajustes.carpetaPrincipal));
   let filtros = $state(vacios());
   let q = $state("");
   let muestraPropia = $state("");
@@ -213,11 +215,10 @@
   // «Todas as fontes» de la página Pastas: las de todas las carpetas vigiladas.
   const enVigiladas = $derived(fuentes.lista.filter((f) => carpetas.some((c) => enCarpeta(f, c.ruta))));
 
-  const enInicio = $derived(seccion === "instaladas");
+  const enBiblioteca = $derived(seccion === "instaladas");
   const lateral = $derived(ajustes.navegacion !== "superior");
   const titulo = $derived(
-    seccion === "instaladas" ? t(ql ? "nav.library" : "home.titulo")
-      : t({ activas: "nav.active", inactivas: "sec.inactivas", sistema: "sec.sistema", recientes: "sec.recientes", favoritas: "nav.favorites", descubrir: "nav.explore", carpetas: "nav.folders", duplicadas: "filter.duplicada" }[seccion] ?? "nav.library"),
+    t({ inicio: "nav.home", activas: "nav.active", inactivas: "sec.inactivas", sistema: "sec.sistema", recientes: "sec.recientes", favoritas: "nav.favorites", descubrir: "nav.explore", carpetas: "nav.folders", duplicadas: "filter.duplicada" }[seccion] ?? "nav.library"),
   );
   const volverA = $derived(coleccion ? coleccion.nombre : carpeta ? nombreDe(carpeta) : titulo);
   const colorColeccion = $derived(coloresDe(biblioteca.colecciones.map((c) => c.id)));
@@ -229,7 +230,7 @@
       detalle = null;
       comparar = [];
     }
-    if (seccion === "colecciones" || (seccion === "carpetas" && !carpetas.length)) seccion = "instaladas";
+    if (seccion === "inicio" || seccion === "colecciones" || (seccion === "carpetas" && !carpetas.length)) seccion = "instaladas";
   }
   // Importar desde Ajustes: el resumen ocupa su sitio (nunca un diálogo sobre otro).
   $effect(() => {
@@ -347,7 +348,6 @@
     carpetas = seleccion.carpetas;
     if (principal === true || !ajustes.carpetaPrincipal) {
       ajustes.carpetaPrincipal = seleccion.ruta;
-      ajustes.alAbrir = "carpeta";
     }
     ajustesEn = null;
     irA("car:" + seleccion.ruta);
@@ -374,7 +374,7 @@
     carpetas = await llamar("quitar_carpeta", { ruta });
     if (ajustes.carpetaPrincipal === ruta) {
       ajustes.carpetaPrincipal = "";
-      if (ajustes.alAbrir === "carpeta") ajustes.alAbrir = "instaladas";
+      if (ajustes.primeraPantalla === "carpeta") ajustes.primeraPantalla = "inicio";
     }
     await actualizarFuentes();
     if (carpeta && (carpeta === ruta || dentro(carpeta, ruta)) && !carpetas.some((c) => carpeta === c.ruta || dentro(carpeta, c.ruta))) irA(lateral ? "instaladas" : "carpetas");
@@ -423,6 +423,46 @@
   });
 
   // ---- teclado ----
+  const conLista = $derived(vistaNormal && !["inicio", "colecciones"].includes(seccion) && !(seccion === "carpetas" && !carpetas.length));
+  function favoritasDeSeleccion() {
+    const n = familiasSeleccionadas;
+    aFavoritas(n);
+    sel.clear();
+    avisar("ok", t("ok.aFavoritas", { n: n.length }), "");
+  }
+  function compararSeleccion() {
+    if (familiasSeleccionadas.length < 2 || familiasSeleccionadas.length > 4) return;
+    comparar = familiasSeleccionadas;
+    sel.clear();
+  }
+  // Lo que hace cada atajo de Ajustes, aparte de buscar y de los de la selección.
+  const ACCIONES = {
+    ajustes: () => (ajustesEn = "aspecto"),
+    inicio: () => irA("inicio"),
+    biblioteca: () => irA("instaladas"),
+    explorar: () => irA("descubrir"),
+    colecciones: () => irA("colecciones"),
+    carpetas: () => irA(lateral && carpetas.length ? "car:" + carpetas[0].ruta : "carpetas"),
+    volver() {
+      if (comparar.length) return (comparar = []);
+      if (detalle) return (detalle = null);
+      const antes = seccionAnterior(seccion, lateral);
+      if (antes) irA(antes);
+    },
+    filtros: () => conLista && !enDescubrir && (panelFiltros = true),
+    vista() {
+      if (!conLista) return;
+      const clave = enDescubrir ? "vistaExplorar" : "vista";
+      ajustes[clave] = ajustes[clave] === "lista" ? "cuadricula" : "lista";
+    },
+    favorita() {
+      if (detalleF || detalleG) alternarFavorita((detalleF ?? detalleG).nombre);
+      else if (conLista && familiasSeleccionadas.length) favoritasDeSeleccion();
+    },
+    comparar: () => conLista && compararSeleccion(),
+    instalar: () => fuentes.ocupado || (instalando = []),
+    nuevaColeccion: () => (dialogoCol = { tipo: "nueva" }),
+  };
   function tecla(e) {
     if (document.querySelector('dialog[open], [popover="auto"]:popover-open')) return;
     if (ajustesEn || splash) return;
@@ -443,7 +483,13 @@
       else sel.clear();
       return;
     }
-    if (escribiendo || !vistaNormal || enDescubrir || seccion === "colecciones") return;
+    // El resto: los que van solos (espacio, por ejemplo) no se tocan mientras se escribe.
+    const accion = (!escribiendo || /^(Ctrl|Alt)\+/.test(combo)) && Object.keys(ACCIONES).find((k) => ajustes.atajos[k] === combo);
+    if (accion && !(escribiendo && ["favorita", "volver"].includes(accion))) {
+      e.preventDefault();
+      return ACCIONES[accion]();
+    }
+    if (escribiendo || !vistaNormal || enDescubrir || ["inicio", "colecciones"].includes(seccion)) return;
     // Con el foco en un botón, espacio lo pulsa.
     if (tag === "BUTTON" && e.key === " ") return;
     if (combo === ajustes.atajos.todas) {
@@ -478,6 +524,7 @@
     const dejarActualizador = iniciarActualizador();
     iniciarFuentes();
     precargar(muestra);
+    if (seccion === "descubrir") cargarCatalogo();
     llamar("carpetas").then((l) => (carpetas = l));
     if (!enTauri) return dejarActualizador;
     // Fuentes instaladas o quitadas con otros programas: se comprueban al volver a
@@ -530,7 +577,7 @@
 </script>
 
 <svelte:window onkeydown={tecla} />
-<MenuFuentes lista={listaVista} seleccion={seleccionadas} {bloqueada} onalternar={alternarVarias} onabrir={abrirFamilia}/>
+<MenuFuentes lista={listaVista} seleccion={seleccionadas} {bloqueada} onalternar={alternarVarias} onabrir={abrirFamilia} oncoleccion={aCol}/>
 
 {#snippet fila(f)}
   <Fila onetiqueta={s=>filtros.etiqueta=s}
@@ -651,7 +698,7 @@
       <button type="button" class="btn" aria-haspopup="dialog" onclick={() => (panelFiltros = true)}><Icono n="filter_list" />{t("filter.title")}</button>
       {#each puestos(filtros, t).filter((p) => p.id !== "variable") as p (p.id)}<button type="button" class="puesto" aria-label={t("filter.quitar", { n: p.texto })} onclick={p.quitar}>{p.texto}<Icono n="close" tam={16} /></button>{/each}
       {#if cantidad(filtros) - (estadoFijo ? 1 : 0) > 0}<button type="button" class="enlace" onclick={limpiarFiltros}>{t("filter.clear")}</button>{/if}
-      {#if !lateral && enInicio}
+      {#if !lateral && enBiblioteca}
         {#each ajustes.filtrosGuardados as g (g.nombre)}<button type="button" class="btn chip" onclick={() => aplicarGuardado(g)}>{g.nombre}</button>{/each}
       {/if}
     </div>
@@ -718,16 +765,16 @@
   {:else}
     <div class="encabezado">
       <div>
-        {#if !enInicio && !enDescubrir && (!lateral || PAGINAS[seccion])}<button type="button" class="volver" onclick={() => irA("instaladas")}><Icono n="arrow_back" />{t("home.titulo")}</button><br />{/if}
+        {#if seccionAnterior(seccion, lateral) && (!lateral || PAGINAS[seccion])}<button type="button" class="volver" onclick={() => irA("inicio")}><Icono n="arrow_back" />{t("nav.home")}</button><br />{/if}
         <h1>{titulo}</h1>
         <p>
           {#if enDescubrir}{t("explorar.sub")}
           {:else if ql}{t("home.resultados", { q: q.trim() })} · {cuantas("familias", lista.length)}
-          {:else if enInicio}{t("home.sub", { n: cuantas("familias", instaladas.length), a: activasN.toLocaleString(ajustes.idioma) })}
+          {:else if enBiblioteca}{t("home.sub", { n: cuantas("familias", instaladas.length), a: activasN.toLocaleString(ajustes.idioma) })}
           {:else}{cuantas("familias", lista.length + favGoogle.length)}{/if}
         </p>
       </div>
-      {#if enInicio}<div class="acciones">{@render acciones()}</div>{/if}
+      {#if enBiblioteca}<div class="acciones">{@render acciones()}</div>{/if}
     </div>
     {#if enDescubrir}
       <div class="herramientas" data-barra>
@@ -742,16 +789,6 @@
         </div>
       </div>
     {:else}
-      {#if enInicio && !ql}
-        <section class="atajos" aria-label={t("home.atajos")}>
-          <div class="doble"><TarjetaViva grande titulo={t("home.activas")} texto={t(esWindows ? "home.activasTexto" : "home.activasTextoOtros")} numero={activasN} boton={t("home.verActivas")} onclick={() => irA("activas")} /></div>
-          <TarjetaViva color="rosa" titulo={t("nav.favorites")} texto={cuantas("familias", biblioteca.favoritas.length)} icono="favorite" onclick={() => irA("favoritas")} />
-          <TarjetaViva color="verde" titulo={t("sec.recientes")} texto={cuantas("familias", recientes.length)} icono="schedule" onclick={() => irA("recientes")} />
-          <TarjetaViva color="violeta" titulo={t("nav.system")} texto={cuantas("familias", cuentas.sistema)} icono="lock" onclick={() => irA("sistema")} />
-          <TarjetaViva color="ambar" titulo={t("filter.duplicada")} texto={t("home.revisar", { n: duplicadasN })} icono="content_copy" onclick={() => irA("duplicadas")} />
-        </section>
-        <div class="subtitulo"><h2>{t("home.todas")}</h2></div>
-      {/if}
       {@render herramientas(!estadoFijo)}
     {/if}
   {/if}
@@ -851,6 +888,20 @@
         onvolver={() => (comparar = [])}
         onquitar={(n) => (comparar = comparar.length <= 2 ? [] : comparar.filter((x) => x !== n))}
       />
+    {:else if seccion === "inicio"}
+      <Inicio
+        resumen={t("home.sub", { n: cuantas("familias", instaladas.length), a: activasN.toLocaleString(ajustes.idioma) })}
+        activas={activasN}
+        favoritas={biblioteca.favoritas.length}
+        {recientes}
+        sistema={cuentas.sistema}
+        duplicadas={duplicadasN}
+        colecciones={biblioteca.colecciones}
+        colores={colorColeccion}
+        {acciones}
+        onir={irA}
+        onabrir={(f) => abrirFamilia(f)}
+      />
     {:else if seccion === "colecciones"}
       <Colecciones onabrir={(id) => irA("col:" + id)} onnueva={() => (dialogoCol = { tipo: "nueva" })} />
     {:else if seccion === "carpetas" && !carpetas.length}
@@ -885,22 +936,13 @@
         bind:abierta={colAbierta}
         onactivar={() => alternarVarias(seleccionadas, true)}
         ondesactivar={() => alternarVarias(seleccionadas, false)}
-        onfavoritas={() => {
-          const n = familiasSeleccionadas;
-          aFavoritas(n);
-          sel.clear();
-          avisar("ok", t("ok.aFavoritas", { n: n.length }), "");
-        }}
+        onfavoritas={favoritasDeSeleccion}
         oncoleccion={(id) => {
           aCol(id, familiasSeleccionadas);
           if (id) sel.clear();
           colAbierta = false;
         }}
-        oncomparar={() => {
-          if (familiasSeleccionadas.length < 2 || familiasSeleccionadas.length > 4) return;
-          comparar = familiasSeleccionadas;
-          sel.clear();
-        }}
+        oncomparar={compararSeleccion}
         onlimpiar={() => sel.clear()}
       />
     {/if}
@@ -988,14 +1030,6 @@
   :global(section) + .herramientas { margin-top: 24px; }
   .carpeta { margin-bottom: 20px; }
 
-  .atajos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 190px; gap: 20px; }
-  .doble { grid-column: span 2; }
-  .subtitulo { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; margin: 44px 0 18px; }
-  .subtitulo h2 { margin: 0; font-size: 30px; line-height: 1.15; }
-  /* Más estrecha, los atajos pasan a dos filas (3 columnas). */
-  @container (max-width: 900px) {
-    .atajos { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 184px; }
-  }
 
   .soltar { position: absolute; inset: 0; z-index: 9; padding: 24px; background: var(--surface); animation: tf-fade 0.15s ease-out; }
   .marco { height: 100%; border: 3px dashed var(--primary); border-radius: 36px; background: var(--primary-container); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; }

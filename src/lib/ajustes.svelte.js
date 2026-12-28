@@ -4,6 +4,7 @@
 // idioma buenos, sin esperar a nada.
 import { LazyStore } from "@tauri-apps/plugin-store";
 import { version as versionPaquete } from "../../package.json";
+import { pantallaDe } from "./pantallas.js";
 import { frecuenciaDe } from "./frecuencia.js";
 import { ACENTO_INICIAL, acentoEnUso, variables } from "./colores.js";
 
@@ -17,7 +18,12 @@ const idiomaSistema = inicio.idiomaSistema ?? ({ pt: "pt-BR", es: "es" }[idiomaN
 export const enTauri = "__TAURI_INTERNALS__" in window;
 export const version = inicio.version;
 
-export const ATAJOS = { buscar: "Ctrl+F", todas: "Ctrl+A", alternar: "Space" };
+export const ATAJOS = {
+  buscar: "Ctrl+F", todas: "Ctrl+A", alternar: "Space", favorita: "Ctrl+D", comparar: "Ctrl+Shift+C",
+  filtros: "Ctrl+Shift+F", vista: "Ctrl+G",
+  inicio: "Ctrl+1", biblioteca: "Ctrl+2", explorar: "Ctrl+3", colecciones: "Ctrl+4", carpetas: "Ctrl+5", volver: "Alt+ArrowLeft",
+  instalar: "Ctrl+O", nuevaColeccion: "Ctrl+N", ajustes: "Ctrl+.",
+};
 
 const POR_DEFECTO = {
   // null = el de Windows la primera vez; luego, el que elijas.
@@ -33,8 +39,8 @@ const POR_DEFECTO = {
   idiomaElegido: false,
   // usuario | todos (pide permisos)
   desactivarAlSalir: false,
-  // instaladas | favoritas
-  alAbrir: "instaladas",
+  // Una de PANTALLAS (pantallas.js), o «carpeta»: la principal.
+  primeraPantalla: pantallaDe(inicio.ajustes),
   carpetaPrincipal: "",
   // bandeja | salir: qué hace la X (en la bandeja, las carpetas vigiladas siguen disponibles)
   alCerrar: "bandeja",

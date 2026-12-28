@@ -29,7 +29,7 @@
   }
 </script>
 
-{#snippet item(texto, activo, ir, { icono, cuenta, sub, titulo, coleccion, doble } = {})}
+{#snippet item(texto, activo, ir, { icono, cuenta, sub, titulo, coleccion, doble, nota } = {})}
   <button
     type="button"
     class="item"
@@ -44,6 +44,7 @@
   >
     {#if icono}<Icono n={icono} />{/if}
     <span class="texto">{texto}</span>
+    {#if nota}<span class="nota">{nota}</span>{/if}
     {#if cuenta != null && cuenta !== ""}<span class="cuenta num">{cuenta.toLocaleString(ajustes.idioma)}</span>{/if}
   </button>
 {/snippet}
@@ -53,14 +54,17 @@
   <Buscador bind:q bind:campo={buscador} google={seccion === "descubrir"} oninput={onbuscar} />
 
   <nav aria-label={t("nav.main")}>
+    {@render item(t("nav.home"), seccion === "inicio", () => onseccion("inicio"), { icono: "home" })}
+    {@render item(t("nav.explore"), seccion === "descubrir", () => onseccion("descubrir"), { icono: "explore", nota: "Google Fonts" })}
+
+    <h2 class="linea">{t("nav.library")}</h2>
     {@render item(t("nav.all"), seccion === "instaladas", () => onseccion("instaladas"), { icono: "library_books", cuenta: cuentas.instaladas })}
     {@render item(t("nav.active"), seccion === "activas", () => onseccion("activas"), { icono: "toggle_on", cuenta: cuentas.activas })}
     {@render item(t("nav.favorites"), seccion === "favoritas", () => onseccion("favoritas"), { icono: "favorite", cuenta: cuentas.favoritas })}
     {@render item(t("sec.recientes"), seccion === "recientes", () => onseccion("recientes"), { icono: "schedule", cuenta: cuentas.recientes })}
     {@render item(t("sec.inactivas"), seccion === "inactivas", () => onseccion("inactivas"), { icono: "toggle_off", cuenta: cuentas.inactivas })}
     {@render item(t("nav.system"), seccion === "sistema", () => onseccion("sistema"), { icono: "lock", cuenta: cuentas.sistema })}
-    {@render item(t("nav.explore"), seccion === "descubrir", () => onseccion("descubrir"), { icono: "explore" })}
-
+    <hr />
     {@render item(t("nav.collections"), seccion === "colecciones", () => onseccion("colecciones"), { icono: "folder_special", cuenta: colecciones.length })}
     {#each colecciones as c (c.id)}
       {#if renombrando === c.id}
@@ -83,12 +87,12 @@
     {/each}
     <button type="button" class="item sub suave" onclick={() => onnueva()}>{t("col.nueva")}</button>
 
-    <h2>{t("nav.folders")}</h2>
+    <h2 class="linea">{t("nav.folders")}</h2>
     <Arbol {carpetas} actual={seccion.startsWith("car:") ? seccion.slice(4) : ""} onir={(ruta) => onseccion("car:" + ruta)} />
     <button type="button" class="item suave" onclick={() => onanadirCarpeta()}><Icono n="create_new_folder" />{t("nav.add")}</button>
 
     {#if guardados.length}
-      <h2>{t("filter.smart")}</h2>
+      <h2 class="linea">{t("filter.smart")}</h2>
       {#each guardados as g (g.nombre)}
         <div class="guardado">
           {@render item(g.nombre, false, () => onguardado(g), { icono: "filter_list" })}
@@ -110,6 +114,10 @@
   nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 10px -14px 0; padding: 0 14px 12px; display: flex; flex-direction: column; gap: 2px; }
   nav > :global(*) { flex-shrink: 0; }
   h2 { margin: 12px 14px 4px; font: 600 var(--fs-meta) var(--sans); letter-spacing: 0; color: var(--ink2); }
+  /* Cada grupo empieza con una línea. */
+  .linea { margin: 12px 0 2px; padding: 14px 14px 0; border-top: 1px solid var(--line); }
+  hr { width: 100%; margin: 12px 0 10px; border: 0; border-top: 1px solid var(--line); }
+  .nota { margin-left: auto; font-size: var(--fs-meta); font-weight: 500; }
   .item {
     display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; height: 38px; padding: 0 14px;
     border: 0; border-radius: 19px; background: transparent; color: var(--ink2);

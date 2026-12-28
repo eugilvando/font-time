@@ -85,3 +85,9 @@ export function aColeccion(id, nombres) {
   }
   return n;
 }
+
+/** Las saca de la colección; las fuentes no se tocan. */
+export function sacarDeColeccion(id, nombres) {
+  const c = biblioteca.colecciones.find((c) => c.id === id);
+  if (c) c.fuentes = c.fuentes.filter((n) => !nombres.includes(n));
+}

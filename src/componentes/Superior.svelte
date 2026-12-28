@@ -9,8 +9,10 @@
   let { seccion, q = $bindable(), buscador = $bindable(), onseccion, onajustes, onbuscar } = $props();
   const enColecciones = $derived(seccion === "colecciones" || seccion.startsWith("col:"));
   const enCarpetas = $derived(seccion === "carpetas" || seccion.startsWith("car:"));
+  // Ativas, Favoritas, Recentes… se abren desde el inicio y cuelgan de él.
   const sitios = $derived([
-    ["instaladas", "nav.library", "library_books", seccion !== "descubrir" && !enColecciones && !enCarpetas],
+    ["inicio", "nav.home", "home", seccion !== "instaladas" && seccion !== "descubrir" && !enColecciones && !enCarpetas],
+    ["instaladas", "nav.library", "library_books", seccion === "instaladas"],
     ["descubrir", "nav.explore", "explore", seccion === "descubrir"],
     ["colecciones", "nav.collections", "folder_special", enColecciones],
     ["carpetas", "nav.folders", "folder", enCarpetas],
@@ -41,14 +43,14 @@
   .lado { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
   .lado :global(label) { flex: 0 1 200px; background: var(--card); }
   /* Más estrecha: el menú deja de ir centrado para que quepa la búsqueda. */
-  @container (max-width: 1220px) { header { grid-template-columns: auto auto minmax(0, 1fr); } }
+  @container (max-width: 1420px) { header { grid-template-columns: auto auto minmax(0, 1fr); } }
   /* Del logo queda el símbolo. */
-  @container (max-width: 1020px) {
+  @container (max-width: 1120px) {
     .marca { width: 38px; overflow: hidden; }
     .marca :global(img) { max-width: none; }
   }
   /* Muy estrecha o muy ampliada: del menú, solo el nombre de donde estás. */
-  @container (max-width: 900px) {
+  @container (max-width: 1000px) {
     header { padding-left: 20px; gap: 12px; }
     nav button:not(.activo) span { display: none; }
   }
