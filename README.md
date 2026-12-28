@@ -5,7 +5,7 @@
 
 # Font Time
 
-O Font Time é um gerenciador de fontes para quem guarda muitas famílias tipográficas e usa apenas algumas em cada projeto. Adicione a pasta onde sua biblioteca já está, veja como um texto fica em cada família e ative as fontes que quiser usar em outros aplicativos. Os arquivos originais continuam na pasta que você escolheu, inclusive quando ela fica no OneDrive.
+O Font Time é um gerenciador de fontes para quem guarda muitas famílias tipográficas e usa apenas algumas em cada projeto. Adicione a pasta onde sua biblioteca já está, veja como um texto fica em cada família e ative as fontes que quiser usar em outros aplicativos. Os arquivos originais continuam na pasta que você escolheu, inclusive quando ela é sincronizada por uma nuvem, como OneDrive, Google Drive, Dropbox ou iCloud.
 
 ![Biblioteca do Font Time, com atalhos coloridos e a lista de famílias](docs/font-time-biblioteca.png)
 
@@ -26,7 +26,7 @@ Os arquivos SHA-256 para conferir os downloads e as novidades de cada versão fi
 
 ## Usar uma pasta como biblioteca
 
-1. Clique em **Adicionar pasta** e selecione a pasta das suas fontes. Para usar o OneDrive, escolha a pasta sincronizada no computador e mantenha disponíveis localmente os arquivos que quiser visualizar ou ativar.
+1. Clique em **Adicionar pasta** e selecione a pasta das suas fontes. Se elas ficam em uma nuvem, escolha a pasta que ela sincroniza no computador e mantenha disponíveis localmente os arquivos que quiser visualizar ou ativar.
 2. Em **Pastas**, navegue pelas subpastas. Digite uma frase no campo de amostra para ver o mesmo texto em todas as famílias.
 3. Ligue o interruptor ao lado de uma família para ativá-la. **Ativas** reúne as que estão em uso.
 4. Para incluir fontes novas, clique em **Instalar fontes** ou arraste arquivos e pastas para a janela. Confira a lista e copie. Elas vão para a pasta principal e só são ativadas se você ligar **Ativar ao copiar**.
@@ -41,7 +41,7 @@ Os arquivos SHA-256 para conferir os downloads e as novidades de cada versão fi
 | Seleção e menu de contexto | Selecionar intervalos com Shift+clique e ativar, favoritar, organizar, comparar ou enviar à lixeira. |
 | Família | Ver estilos, cascata, glifos, eixos, licença e arquivos. Copiar qualquer glifo. |
 | Comparar | Colocar até quatro famílias lado a lado com o mesmo texto. |
-| Coleções | Reunir fontes por projeto, ativar todas de uma vez, importar, exportar e sincronizar por uma pasta do OneDrive. |
+| Coleções | Reunir fontes por projeto, ativar todas de uma vez, importar, exportar e sincronizar por uma pasta em qualquer nuvem. |
 | Google Fonts | Explorar o catálogo e instalar famílias pelo aplicativo. |
 | Aparência e idioma | Tema claro ou escuro, sete cores de destaque ou a do Windows, barra lateral ou menu no topo, escala de 90% a 150%. Português do Brasil, inglês e espanhol. |
 | Atualização | Verificar, baixar e instalar pelo próprio app, com assinatura conferida. |
