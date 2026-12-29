@@ -271,6 +271,11 @@
             <p>{t("tagline")}</p>
             <div class="varios"><button type="button" class="btn principal" onclick={() => onweb("sitio")}><Icono n="open_in_new" />{t("acerca.abrir")}</button><button type="button" class="btn" onclick={() => onweb("repo")}>{t("acerca.codigo")}</button></div>
           </section>
+          <section class="viva apoyo" style:background="var(--vivo-rosa)" style:color="var(--vivo-rosa-ink)" style:--fondo="var(--vivo-rosa)" style:--tinta="var(--vivo-rosa-ink)">
+            <span class="fantasma" style:color="var(--vivo-rosa-ghost)" aria-hidden="true"><Icono n="favorite" tam={190} /></span>
+            <div><h2>{t("apoyo.titulo")}</h2><p>{t("apoyo.texto")}</p></div>
+            <button type="button" class="btn principal" onclick={() => onweb("apoyar")}><Icono n="open_in_new" />{t("apoyo.boton")}</button>
+          </section>
           {#if actualizadorDisponible}
             <h2>{t("aj.act")}</h2>
             {@render opciones(t("aj.frecuencia"), t("aj.frecuenciaPista"), ajustes.actFrecuencia, (v) => (ajustes.actFrecuencia = v), FRECUENCIAS.map((f) => [f, t("aj.f." + f)]))}
@@ -346,6 +351,10 @@
   .viva .btn.principal { background: var(--tinta); color: var(--fondo); }
   .viva .btn:focus-visible { outline-color: var(--tinta); }
   .fantasma { position: absolute; right: 4px; bottom: -30px; color: var(--vivo-verde-ghost); pointer-events: none; }
+  .apoyo { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 24px; padding: 22px 28px; }
+  .apoyo div { flex: 1 1 300px; }
+  .apoyo h2 { margin: 0 0 6px; font-size: 24px; }
+  .apoyo .fantasma { right: -26px; bottom: -70px; }
   .nombre { display: flex; align-items: center; gap: 18px; margin-bottom: 16px; }
   .nombre img { flex: none; border-radius: 16px; }
   .viva .nombre h2 { margin: 0 0 4px; font-size: 38px; line-height: 1; }

@@ -2,13 +2,16 @@
   // Lo nuevo de esta versión: sale una vez después de actualizar, y desde «Sobre».
   import Dialogo from "./Dialogo.svelte";
   import Icono from "./Icono.svelte";
+  import { version } from "../lib/ajustes.svelte.js";
   import { t } from "../lib/i18n.svelte.js";
   let { oncerrar, onweb } = $props();
-  const LISTA = [["palette", "aspecto"], ["drag_pan", "arrastrar"], ["upload_file", "instalar"], ["restart_alt", "actualizar"]];
+  // Al cambiar de serie (1.2 → 1.3), poner aquí lo que cuenta: el número sale solo.
+  const LISTA = [["upload_file", "zip"], ["search", "busca"], ["home", "inicio"], ["favorite", "apoyo"]];
+  const serie = version.split(".").slice(0, 2).join(".");
 </script>
 
 <Dialogo titulo={t("nov.titulo")} ancho={600} {oncerrar} onenviar={oncerrar}>
-  <div class="portada" aria-hidden="true"><span>Font Time 1.0</span><b>1.0</b></div>
+  <div class="portada" aria-hidden="true"><span>Font Time {serie}</span><b>{serie}</b></div>
   <ul>{#each LISTA as [icono, k] (k)}<li><Icono n={icono} tam={22} /><div><b>{t("nov." + k)}</b><span>{t("nov." + k + "Texto")}</span></div></li>{/each}</ul>
   {#snippet botones(cerrar)}<button type="button" class="btn todas" onclick={() => onweb("novedades")}><Icono n="open_in_new" />{t("nov.notas")}</button><button type="button" class="btn principal" data-foco onclick={cerrar}>{t("act.entendido")}</button>{/snippet}
 </Dialogo>

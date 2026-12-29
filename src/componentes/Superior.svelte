@@ -7,7 +7,7 @@
   import Controles from "./Controles.svelte";
   import { esWindows } from "../lib/ajustes.svelte.js";
   import { t } from "../lib/i18n.svelte.js";
-  let { sinBusca = false, seccion, q = $bindable(), buscador = $bindable(), onseccion, onajustes, onbuscar } = $props();
+  let { sinBusca = false, seccion, q = $bindable(), buscador = $bindable(), onseccion, onapoyar, onajustes, onbuscar } = $props();
   const enColecciones = $derived(seccion === "colecciones" || seccion.startsWith("col:"));
   const enCarpetas = $derived(seccion === "carpetas" || seccion.startsWith("car:"));
   // Ativas, Favoritas, Recentes… se abren desde el inicio y cuelgan de él.
@@ -29,6 +29,7 @@
   </nav>
   <div class="lado">
     {#if !sinBusca}<Buscador bind:q bind:campo={buscador} google={seccion === "descubrir"} oninput={onbuscar} />{/if}
+    <button type="button" class="btn redondo apoyo" aria-label={t("apoyo.abrir")} title={t("apoyo.abrir")} onclick={onapoyar}><Icono n="favorite" /></button>
     <button type="button" class="btn redondo" aria-label={t("nav.settings")} title={t("nav.settings")} onclick={onajustes}><Icono n="settings" /></button>
     {#if esWindows}<Controles />{/if}
   </div>
@@ -51,9 +52,10 @@
     .marca :global(img) { max-width: none; }
   }
   /* Muy estrecha o muy ampliada: del menú, solo el nombre de donde estás. */
-  @container (max-width: 1000px) {
+  @container (max-width: 1060px) {
     header { padding-left: 20px; gap: 12px; }
     nav button:not(.activo) span { display: none; }
   }
   .lado .btn { background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+  .lado .apoyo { color: var(--accent-text); }
 </style>

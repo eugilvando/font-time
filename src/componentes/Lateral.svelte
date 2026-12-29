@@ -11,7 +11,7 @@
   // seccion: instaladas | activas | favoritas | … | descubrir | colecciones | carpetas | col:<id> | car:<ruta>
   let {
     seccion, cuentas, guardados, onguardado, colecciones, carpetas, q = $bindable(), buscador = $bindable(), renombrando = $bindable(),
-    onseccion, onnueva, onrenombrar, onanadirCarpeta, onajustes, onacerca, onbuscar,
+    onseccion, onnueva, onrenombrar, onanadirCarpeta, onapoyar, onajustes, onacerca, onbuscar,
   } = $props();
 
   let borrador = $state("");
@@ -103,6 +103,7 @@
   </nav>
 
   <div class="pie">
+    <button type="button" class="item apoyo" title={t("apoyo.abrir")} onclick={onapoyar}><Icono n="favorite" /><span class="texto">{t("apoyo.corto")}</span></button>
     {@render item(t("nav.settings"), false, onajustes, { icono: "settings" })}
     <button type="button" class="item" onclick={onacerca}><Icono n="info" /><span class="texto">{t("nav.about")}</span><span class="cuenta num">{version}</span></button>
   </div>
@@ -136,5 +137,6 @@
   .quitar { flex: none; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink2); }
   .quitar:hover { background: var(--hov); color: var(--ink); }
   .renombrar { height: 36px; margin-left: 28px; padding: 0 14px; border: 2px solid var(--primary); border-radius: 18px; background: var(--card); color: var(--ink); font: 600 var(--fs-small) var(--sans); outline: 0; min-width: 0; }
+  .apoyo :global(svg) { color: var(--accent-text); }
   .pie { flex: none; display: flex; flex-direction: column; gap: 2px; padding-top: 12px; border-top: 1px solid var(--line); }
 </style>
