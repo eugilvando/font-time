@@ -461,6 +461,10 @@ fn abrir_web(cual: String) -> Result<(), String> {
         // Las novedades de cada versión, en el sitio: en portugués y en inglés.
         "novedades" => "https://eugilvando.github.io/font-time/novidades/",
         "novedades-en" => "https://eugilvando.github.io/font-time/en/release-notes/",
+        // La donación se hace en el sitio, que es donde están los enlaces de PayPal: en reales
+        // en la página en portugués y en dólares en la inglesa.
+        "apoyar" => "https://eugilvando.github.io/font-time/#apoiar",
+        "apoyar-en" => "https://eugilvando.github.io/font-time/en/#apoiar",
         "repo" => "https://github.com/eugilvando/font-time",
         "licencia" => "https://github.com/eugilvando/font-time/blob/main/LICENSE",
         "terceros" => "https://github.com/eugilvando/font-time/blob/main/THIRD-PARTY-NOTICES.md",

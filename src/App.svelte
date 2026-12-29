@@ -85,7 +85,7 @@
     irA(seccionInicial(ajustes.primeraPantalla, ajustes.carpetaPrincipal));
   }
   // El sitio está en portugués y en inglés.
-  const direccion = (cual) => (cual === "novedades" && ajustes.idioma !== "pt-BR" ? "novedades-en" : cual);
+  const direccion = (cual) => (["novedades", "apoyar"].includes(cual) && ajustes.idioma !== "pt-BR" ? cual + "-en" : cual);
   const abrirWeb = (cual) => llamar("abrir_web", { cual: direccion(cual) }).catch((e) => avisar("err", t("err.una"), String(e)));
   let instalando = $state.raw(null);
   let soltando = $state(false);
@@ -855,6 +855,7 @@
     <Lateral
       {seccion}
       {cuentas}
+      onapoyar={() => abrirWeb("apoyar")}
       bind:q
       bind:buscador
       onbuscar={alBuscar}
@@ -870,7 +871,7 @@
       onacerca={() => (ajustesEn = "acerca")}
     />
   {:else}
-    <Superior sinBusca={seccion === "inicio" && vistaNormal} {seccion} bind:q bind:buscador onbuscar={alBuscar} onseccion={irA} onajustes={() => (ajustesEn = "aspecto")} />
+    <Superior sinBusca={seccion === "inicio" && vistaNormal} {seccion} bind:q bind:buscador onbuscar={alBuscar} onseccion={irA} onapoyar={() => abrirWeb("apoyar")} onajustes={() => (ajustesEn = "aspecto")} />
   {/if}
 
   <main>
