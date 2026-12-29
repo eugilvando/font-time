@@ -6,5 +6,5 @@ window.FONT_TIME_SITE = {
   // Versão dos botões de download. Troque ao lançar uma nova.
   versao: '1.2.0',
   // Versão do arquivo de macOS, que às vezes chega depois dos outros.
-  versaoMac: '1.1.0'
+  versaoMac: '1.2.0'
 };
