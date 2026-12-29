@@ -9,16 +9,16 @@ O Font Time é um gerenciador de fontes para quem guarda muitas famílias tipogr
 
 ![Página Início do Font Time, com a fonte do dia e um card para cada seção](docs/font-time-inicio.png)
 
-**[Conheça o site do Font Time](https://eugilvando.github.io/font-time/)** · [Novidades da versão 1.1.0](https://github.com/eugilvando/font-time/releases/tag/v1.1.0)
+**[Conheça o site do Font Time](https://eugilvando.github.io/font-time/)** · [Novidades da versão 1.2.0](https://github.com/eugilvando/font-time/releases/tag/v1.2.0)
 
 ## Baixar o Font Time
 
-| Sistema | Download da versão 1.1.0 | Como usar |
+| Sistema | Download da versão 1.2.0 | Como usar |
 | --- | --- | --- |
-| Windows 10 e 11 · 64 bits | [Instalador (.exe)](https://github.com/eugilvando/font-time/releases/download/v1.1.0/font-time_1.1.0_x64-setup.exe) | Execute para instalar ou atualizar. |
-| Windows 10 e 11 · 64 bits | [Edição portátil (.zip)](https://github.com/eugilvando/font-time/releases/download/v1.1.0/font-time_1.1.0_x64-portable.zip) | Extraia o ZIP e abra `font-time.exe`. |
-| macOS (experimental) · Apple Silicon e Intel | [Instalador universal (.dmg)](https://github.com/eugilvando/font-time/releases/download/v1.1.0/font-time_1.1.0_macos-universal.dmg) | Abra a imagem e arraste o Font Time para Aplicativos. |
-| Ubuntu 24.04 LTS (experimental) · AMD64/x86-64 | [Pacote Debian (.deb)](https://github.com/eugilvando/font-time/releases/download/v1.1.0/font-time_1.1.0_ubuntu-24.04_amd64.deb) | Na pasta do download, execute `sudo apt install ./font-time_1.1.0_ubuntu-24.04_amd64.deb`. |
+| Windows 10 e 11 · 64 bits | [Instalador (.exe)](https://github.com/eugilvando/font-time/releases/download/v1.2.0/font-time_1.2.0_x64-setup.exe) | Execute para instalar ou atualizar. |
+| Windows 10 e 11 · 64 bits | [Edição portátil (.zip)](https://github.com/eugilvando/font-time/releases/download/v1.2.0/font-time_1.2.0_x64-portable.zip) | Extraia o ZIP e abra `font-time.exe`. |
+| macOS (experimental) · Apple Silicon e Intel | [Instalador universal (.dmg) · 1.1.0](https://github.com/eugilvando/font-time/releases/download/v1.1.0/font-time_1.1.0_macos-universal.dmg) | Abra a imagem e arraste o Font Time para Aplicativos. |
+| Ubuntu 24.04 LTS (experimental) · AMD64/x86-64 | [Pacote Debian (.deb)](https://github.com/eugilvando/font-time/releases/download/v1.2.0/font-time_1.2.0_ubuntu-24.04_amd64.deb) | Na pasta do download, execute `sudo apt install ./font-time_1.2.0_ubuntu-24.04_amd64.deb`. |
 
 **macOS e Ubuntu são edições experimentais**, feitas para testar. A de macOS não tem a certificação da Apple, por isso o sistema mostra um alerta ao abrir. A cor do Windows, a bandeja e a atualização automática existem só no Windows.
 
