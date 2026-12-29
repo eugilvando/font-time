@@ -229,7 +229,7 @@
   }
 
   // Apoio pelo PayPal: sem link válido, o bloco não aparece no site publicado
-  const link = (config.paypal ?? '').trim();
+  const link = (texto(config.paypal, config.paypalEn) ?? '').trim();
   const valido = /^https:\/\/(www\.)?(paypal\.com|paypal\.me)\/\S+$/.test(link);
   const visivel = valido || !location.hostname.endsWith('.github.io');
   const doar = um('[data-paypal]');
